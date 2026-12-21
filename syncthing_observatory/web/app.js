@@ -165,8 +165,6 @@ function overview(filtered) {
   const local = !stale(reports[0]) ? reports[0].data : null;
   const peers = local ? Object.keys(local.links).filter(id => local.links[id] &&
     !reports.some(r => r.data?.id === id && !stale(r))) : [];
-  const intro = local ? '<div class="peer-intro"><p>' + quantity(peers.length,"connected peer") +
-    '</p><a href="#devices">View swarm</a></div>' : '';
   const columns = {name:row => row.name, size:row => row.size};
   const header = (key,label,hint="",isLocal=false) => {
     const sort = sortState.get("overview");
@@ -197,7 +195,7 @@ function overview(filtered) {
   });
   const visible = sorted("overview",filtered,columns);
   if (pins.size) visible.sort((a,b) => Number(pins.has(b.id)) - Number(pins.has(a.id)));
-  return intro + '<div class="panel"><table><thead><tr>' + header("name","Folder") +
+  return '<div class="panel"><table><thead><tr>' + header("name","Folder") +
     directHeaders.join("") + peerHeaders.join("") +
     '</tr></thead><tbody>' + visible.map(row => '<tr><td><div class="folder-name">' + pinButton(row) +
       '<div>' + folder(row) + '<small>' + bytes(row.size) + ' indexed</small></div></div></td>' +
@@ -441,8 +439,7 @@ function versionText(item) {
   const {value,last} = item.version;
   return !value ? "Version unknown" : (last ? "Last seen · " : "") + value;
 }
-function swarm(known, visible) {
-  const selected = known.get(chosenDevice);
+function swarmGraph(known, {selected, showInactive, showMatches, filter, compact} = {}) {
   const links = new Map(), adjacent = new Set();
   for (const r of reports) {
     if (!r.data || stale(r)) continue;
@@ -450,18 +447,18 @@ function swarm(known, visible) {
     for (const to of Object.keys(r.data.names)) {
       if (from === to || !known.has(to)) continue;
       const live = r.data.links[to];
-      const incident = from === chosenDevice || to === chosenDevice;
-      if (!live && !(incident && (includeKnown || (!selected?.report && !selected?.links.length)))) continue;
+      const incident = from === selected?.id || to === selected?.id;
+      if (!live && !(incident && (showInactive || (!selected.report && !selected.links.length)))) continue;
       const key = JSON.stringify([from,to].sort());
       if (!links.has(key) || live) links.set(key,{from,to,live,incident});
-      if (incident) adjacent.add(from === chosenDevice ? to : from);
+      if (incident) adjacent.add(from === selected.id ? to : from);
     }
   }
   const all = [...known.values()].sort((a,b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   const sources = all.filter(x => x.report);
   const peers = all.filter(x => !x.report && x.links.length);
   const quiet = all.filter(x => !x.report && !x.links.length &&
-    (includeKnown || x === selected || ((deviceGroup === 2 || $("input").value.trim()) && visible.includes(x))));
+    (showInactive || x === selected || (showMatches && filter.has(x.id))));
   const positions = new Map();
   const width = Math.max(1000,Math.ceil(peers.length/2)*148,sources.length*110);
   const height = Math.max(444,Math.ceil(peers.length/2)*77,sources.length*70);
@@ -474,12 +471,16 @@ function swarm(known, visible) {
   orbit(sources,sources.length === 1 ? 0 : width*.155,height*.195,
     sources.length === 2 ? Math.PI : -Math.PI/2);
   if (sources.length === 1) positions.set(sources[0].id,[width/2,height/2-9]);
-  orbit(peers,width/2-99,height/2-47,-Math.PI/2);
+  // Stagger the outer ring so the larger preview icons clear the inner ring.
+  if (compact) {
+    const angle = peers.length < 2 ? 0 : -Math.PI/2 + Math.PI/peers.length;
+    const rx = width * (peers.length === 4 ? .52 : .4);
+    orbit(peers,rx,height/2-52,angle);
+  } else orbit(peers,width/2-99,height/2-47,-Math.PI/2);
   const columns = Math.floor(width/166);
   quiet.forEach((item,i) => positions.set(item.id,
     [(i%columns+.5)*width/columns,height+44+Math.floor(i/columns)*78]));
   const fullHeight = height+Math.ceil(quiet.length/columns)*78+(quiet.length ? 18 : 0);
-  const filter = new Set(visible.map(item => item.id));
   const edges = [...links.values()].sort((a,b) => Number(a.incident)-Number(b.incident));
   const live = edges.filter(link => link.live && (!selected || link.incident)).length;
   const paths = edges.map(({from,to,live,incident}) => {
@@ -488,10 +489,39 @@ function swarm(known, visible) {
     const bend = (known.get(from).report && known.get(to).report) ? 0 : Math.abs(u-x) > width*.42 ? .26 : .115;
     const path = 'M' + x + ' ' + y + ' Q' + ((x+u)/2+(y-v)*bend) + ' ' +
       ((y+v)/2+(u-x)*bend) + ' ' + u + ' ' + v;
-    const dim = selected ? !incident : !filter.has(from) && !filter.has(to);
+    const dim = selected ? !incident : filter && !filter.has(from) && !filter.has(to);
     return '<path class="wire' + (dim ? ' faint' : incident ? ' linked' : '') +
       (live ? '' : ' configured') + '" d="' + path + '"/>';
   }).join("");
+  return {all, positions, paths, width, fullHeight, live, edges, adjacent};
+}
+function swarmPreview() {
+  const known = swarmDevices();
+  if (!known.size) return "";
+  const {positions, paths, width, fullHeight, live} = swarmGraph(known, {compact:true});
+  const dense = positions.size > 12 || width > 1000;
+  const nodes = [...positions].map(([id,[x,y]]) => {
+    const item = known.get(id);
+    const direct = !!item.report;
+    const r = dense ? (direct ? 26 : 20) : (direct ? 37 : 31);
+    const icon = !dense && item.type !== "Unknown" ?
+      '<g transform="scale(2) translate(-10.5 -10.5)">' + deviceIcon(item.type) + '</g>' : '';
+    return '<g transform="translate(' + x + ' ' + y + ')" class="vertex' +
+      (direct ? ' direct' : '') + (direct && stale(item.report) ? ' quiet' : '') +
+      '"><circle class="halo" r="' + (r+8) + '"/><circle class="core" r="' + r + '"/>' + icon + '</g>';
+  }).join("");
+  const summary = quantity(positions.size,"device") + " · " + quantity(live,"live connection");
+  return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + summary + '">' +
+    '<div class="line"><h2>Swarm</h2><span>' + summary + '</span>' + fa("chevron-right") + '</div>' +
+    '<svg class="mini-map" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-hidden="true">' +
+    paths + nodes + '</svg></a>';
+}
+function swarm(known, visible) {
+  const selected = known.get(chosenDevice);
+  const filter = new Set(visible.map(item => item.id));
+  const showMatches = deviceGroup === 2 || $("input").value.trim();
+  const {all, positions, paths, width, fullHeight, live, edges, adjacent} =
+    swarmGraph(known, {selected, showInactive:includeKnown, showMatches, filter});
   function priority(item) {
     if (!selected) return Number(filter.has(item.id));
     return item === selected ? 2 : Number(adjacent.has(item.id));
@@ -572,7 +602,7 @@ function devicePanel(item) {
       sortButton(scope,"estimate","Lowest estimate")) + '</div>' +
     (shares || empty("No shared folders reported.")) + '</div></section>';
 }
-function devices() {
+function swarmDevices() {
   const known = new Map();
   function device(id, name) {
     if (!known.has(id)) known.set(id, {id, names:new Set(), links:[], seen:[], folders:new Set()});
@@ -594,11 +624,17 @@ function devices() {
       for (const member of [d.id, ...Object.keys(f.peers)]) device(member).folders.add(id);
     }
   }
+  for (const item of known.values()) {
+    item.name = item.report?.label || [...item.names][0] || item.id.slice(0,7);
+    Object.assign(item, classify(item));
+  }
+  return known;
+}
+function devices() {
+  const known = swarmDevices();
   const groups = [[],[],[]];
   for (const item of known.values()) {
     const labels = [...item.folders].map(id => rows.find(row => row.id === id)?.name);
-    item.name = item.report?.label || [...item.names][0] || item.id.slice(0,7);
-    Object.assign(item, classify(item));
     item.version = versionFor(item.id);
     if (!matches(...item.names, item.id, item.type, versionText(item), ...labels)) continue;
     groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
@@ -840,7 +876,9 @@ function render() {
   $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";
   $("#sources").hidden = view !== 0 && view !== 2;
   $("#copy-guide").hidden = view !== 5;
-  $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
+  const preview = view === 0 ? swarmPreview() : "";
+  $("#sources").innerHTML = $("#sources").hidden ? "" : preview + reports.map(source).join("");
+  if (focused.matches(".swarm-preview")) $(".swarm-preview")?.focus({preventScroll:true});
   if (focused.dataset.drive) focusDrive(focused.dataset.drive);
   if (focused.matches(".issue-link"))
     [...document.querySelectorAll(".issue-link")].find(a => a.href === focused.href)?.focus({preventScroll:true});
@@ -922,18 +960,34 @@ function showPage() {
   $("input").setAttribute("aria-label",prompt);
   nav.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === pages[view])));
   $("input").value = "";
-  const {drive, returnDrive, returnY} = history.state || {};
+  const {drive, returnDrive, returnY, openSwarm, returnSwarm} = history.state || {};
+  if (view === 4 && openSwarm) {
+    chosenDevice = null;
+    deviceGroup = -1;
+    includeKnown = false;
+  }
   if (view === 1 && drive) diskMap.open(drive);
   render();
-  if (issueDevice || (view === 1 && drive)) {
+  if (issueDevice || (view === 1 && drive) || (view === 4 && openSwarm)) {
     ($('.volume-bar [aria-pressed=true]') || $("#title")).focus({preventScroll:true});
     window.scrollTo(0, 0);
+  } else if (view === 0 && returnSwarm) {
+    $(".swarm-preview")?.focus({preventScroll:true});
+    window.scrollTo(0, returnY);
   } else if (returnDrive && !$("#sources").hidden) {
     focusDrive(returnDrive);
     window.scrollTo(0, returnY);
   }
 }
 $("#sources").onclick = e => {
+  if (e.target.closest(".swarm-preview")) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.replaceState({returnSwarm:true, returnY:window.scrollY}, "");
+    history.pushState({openSwarm:true}, "", "#devices");
+    showPage();
+    return;
+  }
   const drive = e.target.closest("[data-drive]")?.dataset.drive;
   if (!drive) return;
   history.replaceState({returnDrive:drive, returnY:window.scrollY}, "");

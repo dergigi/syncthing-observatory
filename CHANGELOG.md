@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Overview shows a compact map of the swarm’s live connections. Select it to open the interactive graph in Devices.
+
 - See and search Syncthing versions in Devices. Offline devices show the last version this browser saw.
 
 - Reports include the local Syncthing version and versions advertised by connected peers. Older reports still work.
