@@ -148,6 +148,55 @@ function activity(filtered) {
   return cards.length ? '<div class="grid">' + cards.join("") + '</div>' :
     empty(view === 2 ? "No matching transfers in current reports." : "No matching issues reported.");
 }
+function devices() {
+  const known = new Map();
+  function device(id, name) {
+    if (!known.has(id)) known.set(id, {id, names:new Set(), links:[], seen:[], folders:new Set()});
+    const item = known.get(id);
+    if (name) item.names.add(name);
+    return item;
+  }
+  for (const r of reports) {
+    if (!r.data) continue;
+    const d = r.data;
+    device(d.id, r.label).report = r;
+    for (const [id,name] of Object.entries(d.names)) {
+      const peer = device(id, name);
+      if (id === d.id || stale(r)) continue;
+      peer.seen.push(r.label);
+      if (d.links[id]) peer.links.push(r.label);
+    }
+    for (const [id,f] of entries(r)) {
+      for (const member of [d.id, ...Object.keys(f.peers)]) device(member).folders.add(id);
+    }
+  }
+  const groups = [[],[],[]];
+  for (const item of known.values()) {
+    const labels = [...item.folders].map(id => rows.find(row => row.id === id)?.name);
+    if (!matches(...item.names, item.id, ...labels)) continue;
+    item.name = item.report?.label || [...item.names][0] || item.id.slice(0,7);
+    groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
+  }
+  const headings = ["Direct reports", "Connected peers", "Other known peers"];
+  const sections = groups.map((group,i) => {
+    if (!group.length) return "";
+    group.sort((a,b) => a.name.localeCompare(b.name));
+    return '<section class="device-group"><h2>' + headings[i] + ' · ' + group.length +
+      '</h2><div class="grid">' + group.map(item => {
+        const {report,links,seen} = item;
+        const state = report ? stale(report) ? badge("Stale","hold") : badge("Reporting","good") :
+          links.length ? badge("Connected","good") : badge(seen.length ? "No connection" : "Unknown");
+        const note = report ? 'Last report ' + time(report.updated) : links.length ?
+          'Connected to ' + esc(links.join(", ")) : seen.length ? 'Known to ' + esc(seen.join(", ")) : 'Last known report only';
+        const shared = rows.filter(row => item.folders.has(row.id));
+        return '<article><div class="line"><h3>' + esc(item.name) + '</h3>' + state +
+          '</div><small>' + esc(item.id.slice(0,7)) + ' · ' + note + '</small><div class="shares">' +
+          (shared.map(folder).join("") || '<small>No known shared folders</small>') + '</div></article>';
+      }).join("") + '</div></section>';
+  }).join("");
+  return '<p>Overview shows devices that report directly. Peer connections and shared folders come from those reports. A peer can be online elsewhere.</p>' +
+    (sections || empty("No matching device reports."));
+}
 function detail() {
   const row = rows.find(x => x.id === selected);
   if (!row) return;
@@ -186,8 +235,8 @@ function render() {
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
   $("#live").textContent = disconnected ? "Dashboard disconnected" : live + " of " + reports.length + " sources live";
-  $("#sources").hidden = view === 1;
-  $("#sources").innerHTML = view === 1 ? "" : reports.map(source).join("");
+  $("#sources").hidden = view === 1 || view === 4;
+  $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
   const unique = new Map();
   for (const r of reports) for (const [id,f] of entries(r)) {
     const row = unique.get(id) || {id, name:f.label, words:[], active:false, size:null};
@@ -202,9 +251,9 @@ function render() {
     rank(a)-rank(b) || b.active-a.active || a.name.localeCompare(b.name));
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
-  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues"][view];
+  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues", "Devices"][view];
   const scroll = $(".panel")?.scrollLeft || 0;
-  $("#content").innerHTML = view === 0 ? overview(filtered) : view === 1 ? storage() : activity(filtered);
+  $("#content").innerHTML = [overview, storage, activity, activity, devices][view](filtered);
   if ($(".panel")) $(".panel").scrollLeft = scroll;
   if ($("dialog").open) detail();
   if (focusedId) {

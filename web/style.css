@@ -20,6 +20,13 @@ nav {border-bottom:1px solid var(--edge); gap:28px; margin:9px 0 22px; overflow:
 nav button {padding:15px 0 13px; border-bottom:3px solid transparent; font-weight:600; color:var(--muted)}
 nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 #sources,.grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr)); gap:15px}
+#sources[hidden] {display:none}
+.device-group h2 {margin:24px 0 10px}
+.device-group h3 {overflow-wrap:anywhere}
+.device-group .line {flex-wrap:wrap}
+.shares {display:flex; gap:5px; flex-wrap:wrap; margin-top:12px}
+.device-group .shares .folder {background:#f1f5f8; padding:4px 8px; border-radius:6px; font-size:12px; max-width:100%}
+.device-group .shares .folder:hover {background:#def6f0; color:var(--green)}
 article,.panel,dialog {background:white; border:1px solid var(--edge); border-radius:14px; box-shadow:0 2px 3px #162b3c05}
 article {padding:18px 20px; min-width:0}
 h1,h2,h3,p {margin:0}
@@ -80,7 +87,7 @@ dialog h3 {margin-top:22px}
 .row {padding:12px 0; border-bottom:1px solid var(--edge); overflow-wrap:anywhere}
 .row p {margin:4px 0}
 @media(max-width:680px){
-  nav {gap:16px; font-size:13px}
+  nav {gap:10px; font-size:12px; justify-content:space-between}
   .bar {gap:5px}
   .brand {font-size:19px}
   td,th {min-width:145px; padding:10px}
