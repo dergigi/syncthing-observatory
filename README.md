@@ -6,31 +6,37 @@ I kept opening [Syncthing](https://syncthing.net/) on one machine after another 
 
 I built Observatory so I could see the answers side by side. It’s a read-only dashboard that runs on one computer and shows what Syncthing knows about its peers. You can see which folders are still syncing, what’s stuck and where you might be down to your last copy.
 
-![Overview shows a fictional recording studio syncing seven folders across six devices, with two transfers in progress and one error.](docs/screenshots/overview.png)
-
-When I need a disk reading or an error message from another machine, I let Syncthing deliver it. An [optional reporter](#optional-synced-reports) on that machine writes a small JSON file into a shared folder. Each device keeps its own API key.
-
 ## Install
 
-Choose one method on the computer where you run Syncthing.
+**[Homebrew](https://github.com/dergigi/homebrew-tap)** · macOS or Linux
 
-| Platform | Command |
-| --- | --- |
-| macOS or Linux with [Homebrew](https://github.com/dergigi/homebrew-tap) | `brew install dergigi/tap/syncthing-observatory` |
-| Arch Linux with [AUR](https://aur.archlinux.org/packages/syncthing-observatory) and yay | `yay -S syncthing-observatory` |
-| From this checkout with Python 3.8+ and pipx | `pipx install .` |
+```sh
+brew install dergigi/tap/syncthing-observatory
+```
+
+**[AUR](https://aur.archlinux.org/packages/syncthing-observatory)** · Arch Linux with yay
+
+```sh
+yay -S syncthing-observatory
+```
 
 ## Run locally
 
-Start Syncthing, then run Observatory under the same user account.
+With Syncthing running, start Observatory under the same account.
 
 ```sh
 syncthing-observatory
 ```
 
-Observatory finds your Syncthing configuration and opens [the dashboard](http://127.0.0.1:8765/) in your browser. You can use it right away without setting up reporters. Press Ctrl-C to stop.
+[The dashboard](http://127.0.0.1:8765/) opens in your browser. Press Ctrl-C to stop.
 
-Use `--no-browser` to skip opening the browser, `--port` to change the listening port or `--version` to check the installed version. To run directly from a checkout, use `python3 -B -m syncthing_observatory`.
+![Overview shows a fictional recording studio syncing seven folders across six devices, with two transfers in progress and one error.](docs/screenshots/overview.png)
+
+When I need a disk reading or an error message from another machine, I let Syncthing deliver it. An [optional reporter](#optional-synced-reports) on that machine writes a small JSON file into a shared folder. Each device keeps its own API key.
+
+Use `--no-browser` to skip opening the browser, `--port` to change the listening port or `--version` to check the installed version.
+
+From a source checkout with Python 3.8+, run `pipx install .` or start directly with `python3 -B -m syncthing_observatory`.
 
 The dashboard listens on loopback. Other processes on the same computer can read its reports without signing in.
 

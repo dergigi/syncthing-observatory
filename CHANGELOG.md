@@ -8,6 +8,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 - The README shows how a fictional recording studio tracks transfers, checks folder copies and finds what uses disk space.
 
+### Changed
+
+- The README puts Homebrew, AUR and launch commands above the first screenshot.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
