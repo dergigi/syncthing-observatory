@@ -4,9 +4,9 @@ An independent, read-only companion for people running Syncthing. Start with one
 
 ## First use
 
-1. Connect the local Syncthing instance using its GUI address and API key. Explain where to find the key and validate the instance before saving anything. Default to a loopback-only companion.
+1. [Find the local instance automatically](reporting.md#first-launch-without-pairing). Offer manual configuration only when discovery fails. Default to a loopback-only companion.
 2. Show that instance's configured folders and peers immediately, including disconnected peers. Explain which figures are reported by a peer. Never assume that unobserved parts of a network are empty.
-3. Offer another direct connection when the user needs a remote device's own view. Only contact addresses the user explicitly supplies. Match full device and folder IDs across sources. Names are display labels and may differ or collide.
+3. Offer [optional direct reports](reporting.md#optional-direct-reports) when the user needs a remote device's own view. Match full device and folder IDs across sources. Names are display labels and may differ or collide.
 
 ## What to show
 
@@ -33,4 +33,4 @@ Folder labels and device names are private. Avoid collecting filenames by defaul
 
 ## Decisions for review
 
-Which view should open first? Should remote connections be part of the initial setup or offered only when a detail is missing? Packaging, supported platforms and implementation language remain open.
+Which view should open first? Packaging, supported platforms and implementation language remain open.

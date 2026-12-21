@@ -6,6 +6,8 @@ Open [the prototype](design/index.html) locally in a browser. Select **Map** or 
 
 [Folder overview](design/folders.svg) · [Device map](design/map.svg) · [Product proposal](design/README.md)
 
+[Connection design](design/reporting.md) covers automatic discovery on one device and optional direct reporting from other devices.
+
 **Design phase.** The first version should answer four questions from one place.
 
 - Where are my files, and which copies can I rely on?
