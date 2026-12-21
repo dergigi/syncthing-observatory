@@ -54,6 +54,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Redundancy includes fully synced peer estimates in copy totals and device-loss previews. Solid drives indicate direct reports and outlined drives indicate estimates.
+
 - Renamed the Redundancy filter from **Report issues** to **Needs review**. It includes ordinary sync activity as well as errors.
 
 - Missing and stale reports appear in Issues without repeating a banner on Activity and Redundancy.

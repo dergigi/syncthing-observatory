@@ -789,8 +789,7 @@ function devices() {
     '<div class="directory"><div class="roster">' + roster + '</div>' + devicePanel(current) + '</div>' :
     empty("No devices match this filter."));
 }
-// Count distinct Syncthing identities that report a complete local index.
-// A peer estimate is useful evidence to investigate, never a counted copy.
+// A device contributes at most one copy per folder. Its own report takes precedence.
 const copyTarget = 3;
 let copyFilter = "all", lostDevice = "", expandedCopy = null;
 function copyReason(r, f) {
@@ -844,6 +843,12 @@ function peerObservations(id,observations) {
   }
   return lines;
 }
+function completeEstimate({r,f,p}) {
+  return Number.isFinite(r.updated) && f.state !== "paused" &&
+    Number.isSafeInteger(f.globalFiles) && f.globalFiles > 0 && Number.isSafeInteger(f.globalBytes) &&
+    p.remoteState === "valid" && p.completion === 100 &&
+    p.needBytes === 0 && p.needItems === 0 && p.needDeletes === 0;
+}
 function coverage(row) {
   const sources = new Map(), peers = new Map(), totals = new Set();
   for (const r of reports) {
@@ -851,7 +856,7 @@ function coverage(row) {
     if (!id || !f) continue;
     const previous = sources.get(id);
     if (previous && previous.r.updated >= r.updated) continue;
-    sources.set(id, {id,r,f,reason:copyReason(r,f)});
+    sources.set(id, {id,name:r.label,r,f,reason:copyReason(r,f)});
   }
   for (const {r,f} of sources.values()) {
     if (stale(r)) continue;
@@ -864,13 +869,23 @@ function coverage(row) {
     }
   }
   const direct = [...sources.values()];
-  const counted = direct.filter(d => !d.reason && d.id !== lostDevice);
-  const lost = sources.get(lostDevice)?.reason === "";
-  const n = counted.length;
   const differs = totals.size > 1;
+  const estimated = [], unconfirmed = [];
+  for (const peer of peers.values()) {
+    const connected = peer.observations.filter(({r}) => r.data.links[peer.id]);
+    // Offline observers cannot corroborate or contradict a live observation.
+    if (connected.length) peer.observations = connected;
+    if (!differs && connected.length && connected.every(completeEstimate)) estimated.push(peer);
+    else unconfirmed.push(peer);
+  }
+  const copies = [...direct.filter(d => !d.reason), ...estimated];
+  const counted = copies.filter(d => d.id !== lostDevice);
+  const lost = counted.length !== copies.length;
+  const n = counted.length;
+  const estimates = estimated.filter(d => d.id !== lostDevice).length;
   const problems = [...new Set(direct.map(d => d.reason).filter(Boolean))];
   const check = differs || problems.length > 0;
-  return {row,direct,peers,counted,n,lost,differs,problems,check};
+  return {row,direct,estimated,unconfirmed,counted,n,estimates,lost,differs,problems,check};
 }
 function copyDetails(c) {
   const sources = c.direct.map(({id,r,f,reason}) => {
@@ -884,41 +899,57 @@ function copyDetails(c) {
     return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
       (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Up to date","good")) + '</div>';
   }).join("");
-  const estimates = [...c.peers.values()].map(({id,name,observations}) => {
-    const connected = observations.filter(({r}) => r.data.links[id]);
-    const lines = peerObservations(id,connected.length ? connected : observations);
-    return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
-      lines.join("<br>") + '</small></div></div>';
-  }).join("");
+  function peerSection(heading, peers) {
+    if (!peers.length) return "";
+    return '<h3>' + heading + '</h3>' + peers.map(({id,name,observations}) => {
+      const lines = peerObservations(id,observations);
+      return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
+        lines.join("<br>") + '</small></div>' + (id === lostDevice ? badge("Excluded in preview") : "") + '</div>';
+    }).join("");
+  }
+  const peers = peerSection("Estimated copies",c.estimated) + peerSection("Unconfirmed peers",c.unconfirmed);
   return '<div class="copy-detail">' +
     '<div class="copy-evidence"><section><h3>Device reports</h3>' + sources + '</section>' +
-    (estimates ? '<section><h3>Unconfirmed peers</h3>' + estimates + '</section>' : "") + '</div>' +
+    (peers ? '<section>' + peers + '</section>' : "") + '</div>' +
     '<button class="copy-compare" data-index="' + c.row.index + '" data-copy-key="compare-' + esc(c.row.id) +
     '">Compare folder details</button></div>';
 }
 function copyNotes(c) {
   const notes = [];
-  if (c.lost) notes.push(c.n ? "One fewer copy" : "Would lose last reported copy");
+  if (c.lost) notes.push(c.n ? "One fewer copy" : "Would lose last known copy");
   if (c.differs) notes.push("Totals differ");
   notes.push(...c.problems);
-  if (c.peers.size) notes.push(quantity(c.peers.size,"peer") + " unconfirmed");
+  if (c.estimates) notes.push(count(c.estimates) + " estimated");
+  if (c.unconfirmed.length) notes.push(quantity(c.unconfirmed.length,"peer") + " unconfirmed");
   if (!notes.length) notes.push(c.n === 1 ? "Single copy" : c.n < copyTarget ? "Two copies" : "Target reached");
   return notes;
+}
+function copyLabel({n,estimates}) {
+  if (!n) return "No confirmed current copy";
+  return count(n) + (n === 1 ? " copy" : " copies") +
+    (estimates ? " · " + count(n-estimates) + " direct, " + count(estimates) + " estimated" : " · direct");
+}
+function copyDrive(kind) {
+  const icon = kind === "estimated" ?
+    '<svg class="fa" width="1em" height="1em" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">' +
+      '<rect x="2" y="2" width="16" height="16" rx="2.5"/><path d="M2 11h16M10 14.5h1.7m1.6 0H15"/></svg>' :
+    fa("hard-drive");
+  return '<i class="' + kind + '">' + icon + '</i>';
 }
 function copyRow(c) {
   const {row,n,counted} = c;
   const open = expandedCopy === row.id;
   const notes = copyNotes(c);
   const primary = notes.shift();
-  const names = counted.map(d => esc(d.r.label)).join(", ");
+  const names = counted.map(d => esc(d.name)).join(", ");
   const tone = copyBand(c);
   const drives = Array.from({length:copyTarget},(_,i) =>
-    '<i class="' + (i<n ? "filled" : "") + '">' + fa("hard-drive") + '</i>').join("");
+    copyDrive(i >= n ? "vacant" : i < n-c.estimates ? "filled" : "estimated")).join("");
   return '<div class="copy-entry ' + tone + '"><button class="copy-row" aria-expanded="' + open +
     '" data-copy-key="row-' + esc(row.id) + '" data-copy-row="' + esc(row.id) + '">' +
     '<span class="copy-folder">' + fa(open ? "folder-open" : "folder") + '<b>' + esc(row.name) + '</b></span>' +
     '<span class="copy-size">' + (row.size == null ? "Size unknown" : bytes(row.size)) + '</span>' +
-    '<span class="copy-score" aria-label="' + count(n) + ' current copies reported"><b>' + count(n) +
+    '<span class="copy-score" role="img" aria-label="' + copyLabel(c) + '" title="' + copyLabel(c) + '"><b>' + count(n) +
     '</b>' + drives + '</span>' +
     '<span class="copy-names">' + (names || "Unconfirmed") + '</span>' +
     '<span class="copy-note">' + (c.check || (c.lost && !n) ? fa("triangle-exclamation") : "") +
@@ -939,8 +970,9 @@ function copySummary(all) {
   const bands = copyBands.map(([key,label]) => {
     const group = groups.get(key);
     const heading = filter(key,'<b>' + label + '</b><span>' + quantity(group.length,"folder") + '</span>');
-    const folders = group.map(({row,n}) => {
-      const description = esc(row.name) + " · " + (n ? count(n) + (n === 1 ? " current copy" : " current copies") : "No confirmed current copy");
+    const folders = group.map(c => {
+      const {row} = c;
+      const description = esc(row.name) + " · " + copyLabel(c);
       return '<button data-copy-jump="' + esc(row.id) + '" data-band="' + key + '" data-copy-key="jump-' + esc(row.id) +
         '" title="' + description + '" aria-label="' + description + '">' +
         fa(expandedCopy === row.id ? "folder-open" : "folder") + '</button>';
@@ -954,30 +986,39 @@ function copySummary(all) {
   const tools = '<div class="copy-filters">' +
     filter("all",fa("folder") + 'All folders <b>' + count(all.length) + '</b>') +
     filter("check",fa("triangle-exclamation") + 'Needs review <b>' + count(checks.length) + '</b>') +
-    (lostDevice ? filter("lost",fa("eye-slash") + 'Newly at zero <b>' + count(lost.length) + '</b>') : "") + '</div>';
+    (lostDevice ? filter("lost",fa("eye-slash") + 'Newly at zero <b>' + count(lost.length) + '</b>') : "") +
+    (all.some(c => c.estimates) ? '<span class="copy-key">' + copyDrive("filled") + 'Direct ' +
+      copyDrive("estimated") + 'Estimated</span>' : "") + '</div>';
   const visible = groups.get(copyFilter) || (copyFilter === "check" ? checks : copyFilter === "lost" ? lost : all);
   return {summary,tools,visible,lost:lost.length};
 }
 function redundancy(filtered) {
   const select = $("#loss-device");
-  const deviceOptions = reports.filter(r => r.data).map(r =>
-    '<option value="' + esc(r.data.id) + '">' + esc(r.label) + '</option>').join("");
+  const devices = new Map(reports.filter(r => r.data).map(r => [r.data.id,r.label]));
+  const coverageByRow = new Map();
+  for (const row of rows) {
+    const c = coverage(row);
+    coverageByRow.set(row,c);
+    for (const peer of c.estimated) if (!devices.has(peer.id)) devices.set(peer.id,peer.name);
+  }
+  const deviceOptions = [...devices].map(([id,name]) =>
+    '<option value="' + esc(id) + '">' + esc(name) + '</option>').join("");
   const options = '<option value="">Off</option>' + deviceOptions;
   if (select.innerHTML !== options) {
     select.innerHTML = options;
-    if (![...select.options].some(o => o.value === lostDevice)) {
+    if (lostDevice && !devices.has(lostDevice)) {
       lostDevice = "";
       copyFilter = "all";
     }
     select.value = lostDevice;
   }
   if (!rows.length) return empty(disconnected ? "Observatory disconnected." : "Waiting for folder reports…");
-  const all = filtered.map(coverage).sort((a,b) => a.n-b.n || Number(b.lost)-Number(a.lost) ||
+  const all = filtered.map(row => coverageByRow.get(row)).sort((a,b) => a.n-b.n || Number(b.lost)-Number(a.lost) ||
     Number(b.check)-Number(a.check) || (b.row.size || 0)-(a.row.size || 0));
   const {summary,tools,visible,lost} = copySummary(all);
   const ordered = sorted("copies",visible,{
     folder:c => c.row.name, size:c => c.row.size, copies:c => c.n,
-    device:c => c.counted.map(d => d.r.label).join(", ") || null,
+    device:c => c.counted.map(d => d.name).join(", ") || null,
     note:c => copyNotes(c)[0]
   });
   const header = '<div class="copy-head">' + sortButton("copies","folder","Folder") +
@@ -986,7 +1027,7 @@ function redundancy(filtered) {
   const preview = lostDevice ? '<div class="loss-result">' + fa("eye-slash") + '<b>Without ' + esc(select.selectedOptions[0].textContent) +
     '</b>, ' + quantity(lost,"folder") + ($("input").value.trim() ? " in this search" : "") +
     ' would lose ' + (lost === 1 ? "its" : "their") +
-    ' last reported copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
+    ' last known copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
   return preview + summary + tools + (ordered.length ?
     '<div class="copy-list">' + header + ordered.map(copyRow).join("") + '</div>' :
     '<div class="issue-empty">No folders match these filters. <button data-copy-clear>Clear filters</button></div>');

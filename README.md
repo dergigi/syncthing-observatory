@@ -39,15 +39,18 @@ The header shows average download and upload speeds for the Syncthing instance r
 
 ## Redundancy
 
-Each icon represents one folder. Select a folder to see which devices have a current copy, or select a group to filter the list. A single current copy needs attention. Two give you a second copy, and three or more meet the target. **Unconfirmed** means no current copy could be verified from the reports.
+Each folder icon represents one synced folder. Select a folder to see which devices have a current copy, or select a group to filter the list. A single current copy needs attention. Two give you a second copy, and three or more meet the target. **Unconfirmed** means no device qualifies for the count. The files may still be there.
 
-Choose a device under **Simulate device loss** below the list to see which folders would lose their last reported copy. The preview only changes the numbers on screen.
+Choose a device under **Simulate device loss** below the list to see which folders would lose their last known copy. The preview only changes the numbers on screen.
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
 
-Under **Unconfirmed peers**, the device after each estimate is the one that observed it. **Not sharing back** means the peer is connected but doesn’t share that folder with the observer. **Last seen** records contact with the local Syncthing instance, independent of any folder. These timestamps stay out of shared reports.
+Each device can contribute one copy per folder. A device’s own folder report takes precedence over peer estimates.
 
-Each Syncthing device ID can contribute one copy per folder ID. For **Up to date**, a recent direct report must show an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no errors or pending work. Observatory excludes peer estimates and encrypted replicas. Zero means no device reported an up-to-date copy. The files may still be there.
+- **Solid drive** — A recent report shows an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no errors or pending work. Encrypted replicas don’t qualify as direct copies.
+- **Outlined drive** — A connected peer shares the folder back and shows exactly 100% completion with zero pending bytes, items or deletions. The observer must have a recent report and a nonempty folder index. Conflicting folder totals or incomplete readings from connected observers leave the peer unconfirmed.
+
+Expand a folder to see which device supplied each estimate. **Last seen** records contact with the local Syncthing instance, independent of any folder. These timestamps stay out of shared reports.
 
 Each device compares against its own index. Check differences in folder totals and ignore rules before relying on the copies. Matching totals can’t prove identical contents, separate physical storage or an offsite location. [Syncthing can propagate deletions](https://docs.syncthing.net/pdf/FAQ.pdf#page=17), so keep an independent backup and test restoring it.
 

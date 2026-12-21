@@ -470,7 +470,10 @@ dialog h3 {margin-top:22px}
 .copy-summary button:focus-visible {outline-color:white}
 .copy-filters {display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:11px 0; font-size:13px}
 .copy-filters button {display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:7px; font-weight:550; color:var(--secondary)}
-.copy-filters .fa {opacity:.85}
+.copy-filters button .fa {opacity:.85}
+.copy-key {display:flex; align-items:center; gap:5px; margin-left:auto; color:var(--muted); font-size:12px}
+.copy-key i {display:flex; font-size:15px}
+.copy-key i+i {margin-left:8px}
 .copy-filters b {color:var(--green)}
 .copy-filters button:hover {background:var(--control)}
 .copy-filters button[aria-pressed=true] {background:var(--selected); color:var(--selected-ink)}
@@ -494,7 +497,7 @@ dialog h3 {margin-top:22px}
 .copy-score {gap:4px; color:var(--tone)}
 .copy-score b {min-width:1em; margin-right:4px; font-size:17px}
 .copy-score i {display:flex; font-size:18px; color:var(--empty-copy)}
-.copy-score .filled {color:var(--tone)}
+.copy-score .filled,.copy-score .estimated {color:var(--tone)}
 .copy-note {flex-wrap:wrap; gap:3px 6px; color:var(--secondary)}
 .copy-note .fa {color:var(--amber); font-size:12px}
 .zero .copy-note .fa {color:var(--red)}
@@ -528,6 +531,7 @@ dialog h3 {margin-top:22px}
   .folder-map button {width:28px; height:28px; font-size:16px}
   .copy-filters {margin:6px 0 9px; gap:4px; font-size:12px}
   .copy-filters button {min-height:40px; padding:6px 8px}
+  .copy-key {margin-block:2px 4px}
   .copy-head {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 4px; padding:0 11px}
   .copy-head .sort-button {gap:3px; font-size:12px}
   .copy-head .sort-button svg {width:8px}
