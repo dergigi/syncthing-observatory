@@ -624,7 +624,7 @@ function swarmGraph(known, {selected, showInactive, showMatches, filter, compact
 }
 function swarmPreview() {
   const known = swarmDevices();
-  if (!known.size) return "";
+  if (!known.size) return {html:"",devices:0};
   const {positions, paths, width, fullHeight, live} = swarmGraph(known, {compact:true});
   const dense = positions.size > 12 || width > 1000;
   const nodes = [...positions].map(([id,[x,y]]) => {
@@ -639,9 +639,10 @@ function swarmPreview() {
   }).join("");
   const state = swarmHealth();
   const summary = quantity(positions.size,"device") + " · " + quantity(live,"live connection");
-  return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + state.label + ', ' + summary + '">' +
+  const html = '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + state.label + ', ' + summary + '">' +
     '<svg class="mini-map" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-hidden="true">' +
     paths + nodes + '</svg></a>';
+  return {html, devices:positions.size};
 }
 function swarm(known, visible) {
   const selected = known.get(chosenDevice);
@@ -1051,6 +1052,13 @@ function renderIndicators() {
   bell.title = waiting ? "Issues" : "View " + quantity(total,"issue");
   bell.setAttribute("aria-label", bell.title);
 }
+function overviewTitle(shown,devices) {
+  if (!devices) return "Folders";
+  const folders = quantity(rows.length,"folder");
+  if (shown !== rows.length) return "Showing " + count(shown) + " of " + folders;
+  const live = rows.length && reports.some(r => r.data && !stale(r));
+  return (live ? "Syncing " : "") + folders + " across " + quantity(devices,"device");
+}
 function render() {
   const focused = document.activeElement;
   const focusedId = rows[focused.dataset.pin]?.id;
@@ -1058,7 +1066,8 @@ function render() {
   renderIndicators();
   $("#sources").hidden = view !== 0;
   $("#copy-guide").hidden = view !== 5;
-  $("#sources").innerHTML = view === 0 ? swarmPreview() + reports.map(source).join("") : "";
+  const preview = view === 0 ? swarmPreview() : null;
+  $("#sources").innerHTML = preview ? preview.html + reports.map(source).join("") : "";
   if (focused.matches(".swarm-preview")) $(".swarm-preview")?.focus({preventScroll:true});
   if (focused.dataset.drive) focusDrive(focused.dataset.drive);
   if (focused.matches(".issue-link"))
@@ -1077,7 +1086,8 @@ function render() {
     rank(a)-rank(b) || b.active-a.active || a.name.localeCompare(b.name));
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
-  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Activity", "Issues", "Devices", "Redundancy"][view];
+  $("#title").textContent = preview ? overviewTitle(filtered.length,preview.devices) :
+    pages[view][0].toUpperCase() + pages[view].slice(1);
   $("#all-issues").hidden = !issueDevice;
   if (issueDevice) {
     const report = reports.find(r => r.data?.id === issueDevice);

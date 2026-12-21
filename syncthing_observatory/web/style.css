@@ -367,6 +367,7 @@ dialog h3 {margin-top:22px}
   td:first-child,th:first-child {min-width:152px; max-width:160px}
   article {padding:14px}
   .toolbar {gap:8px}
+  #sources:not([hidden]) + .toolbar h1 {font-size:clamp(18px,5.2vw,23px); text-wrap:balance}
   .search {width:100%}
   dialog {padding:15px}
   .line {flex-wrap:wrap; gap:5px}

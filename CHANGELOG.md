@@ -52,6 +52,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Overview shows the folder total and the number of devices on the swarm map. Filtering shows how many folders match.
+
 - Activity groups transfers, waiting folders and paused folders by state. The device and drive overview stays on Overview.
 
 - Storage uses icons for disk and list views, volume selection, folder scans and navigation.
