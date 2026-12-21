@@ -44,13 +44,13 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .vertex.direct .core {fill:#8ac6ff}
 .vertex.quiet .core {fill:#91a7b6}
 .vertex.quiet .halo {fill:#223e52}
-.vertex rect {fill:#102c40}
+.vertex>rect {fill:#102c40}
 .vertex text {font-size:13px; font-weight:600; fill:white}
 .vertex.faint {opacity:.3}
 @media(prefers-reduced-motion:no-preference){.vertex,.wire {transition:opacity .15s,stroke .15s}}
 .vertex:hover,.vertex:focus-visible {opacity:1}
 .vertex[aria-pressed=true] .halo,.vertex:hover .halo,.vertex:focus-visible .halo {stroke:#fff; stroke-width:2px}
-.vertex[aria-pressed=true] .core,.vertex[aria-pressed=true] rect {fill:white}
+.vertex[aria-pressed=true] .core,.vertex[aria-pressed=true]>rect {fill:white}
 .vertex[aria-pressed=true] text {fill:#102c40}
 .map-key {padding:13px 20px; border-top:1px solid #264456; gap:18px}
 .map-key span {display:flex; gap:7px; align-items:center}
