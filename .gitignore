@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.local/
+*.log
+config.xml
+cert.pem
+key.pem
