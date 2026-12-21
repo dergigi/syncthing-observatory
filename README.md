@@ -2,28 +2,35 @@
 
 # Observatory for Syncthing
 
-Which devices have finished syncing this folder?
+I kept opening [Syncthing](https://syncthing.net/) on one machine after another to answer a simple question. Which devices actually have a copy of this folder?
 
-I kept opening [Syncthing](https://syncthing.net/) on one machine after another to figure that out. I wanted to open the folder once and see the progress on each device side by side. If a device was falling behind, I wanted to know how much was left to transfer and whether the disk at the other end had room for it.
+I built Observatory so I could see the answers side by side. It’s a read-only dashboard that runs on one computer and shows what Syncthing knows about its peers. You can see which folders are still syncing, what’s stuck and where you might be down to your last copy.
 
-That’s why I built Observatory. It’s an independent, read-only dashboard that works as soon as you run it alongside Syncthing. You can see what your computer knows about its peers without installing anything on them.
+When I need a disk reading or an error message from another machine, I let Syncthing deliver it. An [optional reporter](#optional-synced-reports) on that machine writes a small JSON file into a shared folder. Each device keeps its own API key.
 
-I didn’t want to give a dashboard login access to every machine. So when you need a disk reading from another device, you can have it write a small status report. Syncthing delivers that file just like any other.
+## Install
+
+Choose one method on the computer where you run Syncthing.
+
+| Platform | Command |
+| --- | --- |
+| macOS or Linux with [Homebrew](https://github.com/dergigi/homebrew-tap) | `brew install dergigi/tap/syncthing-observatory` |
+| Arch Linux with [AUR](https://aur.archlinux.org/packages/syncthing-observatory) and yay | `yay -S syncthing-observatory` |
+| From this checkout with Python 3.8+ and pipx | `pipx install .` |
 
 ## Run locally
 
-Start Syncthing under your own account. With Python 3.8 or newer and pipx installed, run these commands from this checkout.
+Start Syncthing, then run Observatory under the same user account.
 
 ```sh
-pipx install .
 syncthing-observatory
 ```
 
-You can also run `python3 -B -m syncthing_observatory` from the checkout without installing the package.
+Observatory finds your Syncthing configuration and opens [the dashboard](http://127.0.0.1:8765/) in your browser. You can use it right away without setting up reporters. Press Ctrl-C to stop.
 
-Observatory finds your local Syncthing configuration and opens in your browser. You don’t need to copy an API key or create a configuration file. Use `--no-browser` to skip opening the browser or `--port` to change the listening port. Press Ctrl-C to stop.
+Use `--no-browser` to skip opening the browser, `--port` to change the listening port or `--version` to check the installed version. To run directly from a checkout, use `python3 -B -m syncthing_observatory`.
 
-Run Observatory only on a computer you trust. Other local processes can read its reports without signing in.
+The dashboard listens on loopback. Other processes on the same computer can read its reports without signing in.
 
 ## Follow a folder
 
@@ -56,9 +63,9 @@ Each device compares against its own index. Check differences in folder totals a
 
 ## Devices
 
-Select the map in **Overview** to open **Devices**. Select a device to highlight its neighbors and see which folders they share. Select it again or choose **Show all** to reset the map.
+Select a device name in **Overview** to open its profile. The icon beside the short ID copies the full Syncthing device ID. Select the map to explore the whole swarm, then select a device to highlight its connections. Choose **Show all** to reset the map.
 
-**Needs attention** means a device reported an error or warning, or a report is unavailable. Red rings flag reported folder errors. Amber rings flag local changes, unknown folder status or disks with less than 5% free. Gray devices have no current report. **Healthy** means the available reports are current and show none of these problems. Peers without reporters can’t confirm their own health.
+Red rings flag folder errors. Amber rings flag local changes, unknown folder status or disks with less than 5% free. A clock marks a stale report. Peers without reporters can’t confirm their own health.
 
 A solid line means at least one device with a current report saw the connection. Dashed lines show which peers the selected device is configured to connect to. Turn on **Include inactive peers** to see other known devices. If neither end reports to Observatory, the map can’t tell whether they’re connected.
 
@@ -82,13 +89,13 @@ The scan includes ignored files and counts each hard link separately. It skips s
 
 ## Optional synced reports
 
-On macOS or Linux with systemd, install the package on each device you want reports from. Run this as your Syncthing user, without sudo.
+To see disk usage and folder errors from another computer, [install Observatory](#install) there too. On macOS or Linux with systemd, run the setup command as your Syncthing user, without sudo.
 
 ```sh
 syncthing-observatory install
 ```
 
-Choose trusted peers on the first device. On the others, confirm the invitation. Setup creates or reuses the `observatory` share and starts the reporter at login. Preview with `syncthing-observatory install --dry-run`.
+Run setup on the first computer and choose which trusted peers to invite. Run it on each invited computer to accept. Setup creates or reuses the `observatory` share and starts the reporter at login. Preview with `syncthing-observatory install --dry-run`.
 
 Everyone in the share can read device names, disk usage and folder labels, even for folders they don’t share. Writers can change any report.
 
@@ -96,9 +103,7 @@ For manual setup, share an empty folder with ID `observatory` outside other shar
 
 Each reporter updates a device-named JSON file about once a minute. Observatory shows the freshest report per device and uses its own local reading for itself.
 
-If you’re switching from a private one-way share, pause the old report share before starting the new publisher. The reporter won’t choose between two writable report folders.
-
-Observatory marks reports older than three minutes as stale. If you see that label, check whether the reporter is running and whether Syncthing has delivered the latest file.
+If a synced report is more than three minutes old, Observatory marks it as stale. Check whether the reporter is running and whether Syncthing has delivered the latest file.
 
 ## Local collection
 
@@ -115,5 +120,3 @@ Observatory follows [Semantic Versioning](https://semver.org/). Its public inter
 Observatory uses the [MIT License](LICENSE). The interface includes locally bundled [Font Awesome Free](https://fontawesome.com/) solid, regular and brand icons by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The SVGs are reduced to path data and dimensions.
 
 The [product goals](design/README.md) and [reporting design](design/reporting.md) explain how Observatory works. See the [changelog](CHANGELOG.md) for notable changes and [project conventions](AGENTS.md) for the development workflow.
-
-All examples are fictional. Keep deployment data and configuration outside this repository.

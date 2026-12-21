@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Install Observatory from the Homebrew tap or the Arch User Repository (AUR). Reporting remains optional.
+
 - Run `syncthing-observatory --version` to check the installed version without starting the dashboard.
 
 - Observatory is available under the MIT License. Bundled Font Awesome icons retain their CC BY 4.0 license.
