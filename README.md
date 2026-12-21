@@ -35,7 +35,7 @@ If a folder falls behind, check **Activity** for remaining work and paused folde
 
 ## Redundancy
 
-Which folders would lose their last reported copy if a device failed? Open **Redundancy** and choose a device under **Preview losing a device**. The preview only changes the counts on screen. Open a folder to see which devices count and why others don’t.
+Which folders would lose their last reported copy if a device failed? Open **Redundancy** and choose a device under **Preview losing a device**. The preview only changes the counts on screen. Select a count to filter the list and open a folder to see which devices count and why others don’t.
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
 
@@ -92,6 +92,8 @@ The Syncthing GUI must be reachable over TCP on IPv4 loopback. Observatory needs
 The local report refreshes about every 25 seconds. If a check fails, Observatory marks the previous report as stale. Reports omit credentials, full paths and file lists. They show folder labels, device names and volume names. When a volume has no name, Observatory uses the last part of its mount path. Folder scans run only on this computer.
 
 ## Project notes
+
+The interface includes locally bundled [Font Awesome Free](https://fontawesome.com/) solid icons by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The SVGs are reduced to path data and dimensions.
 
 The [product goals](design/README.md) and [reporting design](design/reporting.md) explain how Observatory works. See the [changelog](CHANGELOG.md) for notable changes and [project conventions](AGENTS.md) for the development workflow. No releases yet.
 

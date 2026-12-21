@@ -665,30 +665,74 @@ function copyDetails(c) {
   }).join("");
   const estimates = [...c.peers.values()].map(({name,estimate}) =>
     '<div class="copy-source"><span>' + esc(name) + '</span><small>' + (estimate || "No direct report") + '</small></div>').join("");
-  return '<div class="copy-detail"><p>' + copyHint(c) + '</p>' + sources +
-    (estimates ? '<h3>Other peers · excluded from the count</h3>' + estimates : "") +
+  return '<div class="copy-detail"><p>' + fa("circle-info") + copyHint(c) + '</p>' +
+    (c.differs && (!c.n || c.lost) ? '<p>Devices also report different folder totals.</p>' : '') +
+    '<div class="copy-evidence"><section><h3>Device reports</h3>' + sources + '</section>' +
+    (estimates ? '<section><h3>Unconfirmed peers</h3>' + estimates + '</section>' : "") + '</div>' +
     '<button class="copy-compare" data-index="' + c.row.index + '" data-copy-key="compare-' + esc(c.row.id) +
     '">Compare folder details</button></div>';
 }
+function copyNotes(c) {
+  const notes = [];
+  if (c.lost) notes.push(c.n ? "One fewer copy" : "Would lose last reported copy");
+  if (c.differs) notes.push("Totals differ");
+  notes.push(...c.problems);
+  if (c.peers.size) notes.push(quantity(c.peers.size,"peer") + " unconfirmed");
+  if (!notes.length) notes.push(c.n < copyTarget ? "Below target" : "Target reached");
+  return notes;
+}
 function copyRow(c) {
-  const {row,n,lost,problems,differs,counted,peers} = c;
+  const {row,n,counted} = c;
   const open = expandedCopy === row.id;
-  const note = [];
-  if (lost) note.push(n ? "One fewer copy" : "Would lose last reported copy");
-  if (differs) note.push("Totals differ");
-  note.push(...problems);
-  if (peers.size) note.push(quantity(peers.size,"peer") + " unconfirmed");
+  const notes = copyNotes(c);
+  const primary = notes.shift();
   const names = counted.map(d => esc(d.r.label)).join(", ");
-  const tone = n === 0 ? "none" : n === 1 ? "single" : n < copyTarget || c.check ? "partial" : "met";
-  const bars = Array.from({length:copyTarget},(_,i) => '<i' + (i<n ? ' class="filled"' : '') + '></i>').join("");
+  const tone = n === 0 ? "zero" : n === 1 ? "one" : n < copyTarget ? "two" : "three";
+  const drives = Array.from({length:copyTarget},(_,i) =>
+    '<i class="' + (i<n ? "filled" : "") + '">' + fa("hard-drive") + '</i>').join("");
   return '<div class="copy-entry ' + tone + '"><button class="copy-row" aria-expanded="' + open +
     '" data-copy-key="row-' + esc(row.id) + '" data-copy-row="' + esc(row.id) + '">' +
-    '<span class="copy-folder"><b>' + esc(row.name) + '</b><small>' +
-    (row.size == null ? "Size unknown" : bytes(row.size) + " indexed") + '</small></span>' +
-    '<span class="copy-score"><b>' + count(n) + ' reported</b><span aria-hidden="true">' + bars + '</span></span>' +
-    '<span class="copy-names">' + (names || "No current copy reported") + '</span>' +
-    '<span class="copy-note">' + (esc(note.join(" · ")) || (n < copyTarget ? "Below target" : "Target reached")) + '</span>' +
-    issueGlyph("m9 6 6 6-6 6") + '</button>' + (open ? copyDetails(c) : "") + '</div>';
+    '<span class="copy-folder">' + fa(open ? "folder-open" : "folder") + '<b>' + esc(row.name) + '</b></span>' +
+    '<span class="copy-size">' + (row.size == null ? "Size unknown" : bytes(row.size)) + '</span>' +
+    '<span class="copy-score" aria-label="' + count(n) + ' current copies reported"><b>' + count(n) +
+    '</b>' + drives + '</span>' +
+    '<span class="copy-names">' + (names || "None reported") + '</span>' +
+    '<span class="copy-note">' + (c.check || (c.lost && !n) ? fa("triangle-exclamation") : "") +
+    esc(primary) + (notes.length ? ' <small>+' + count(notes.length) + ' more</small>' : '') + '</span>' +
+    fa("chevron-right") + '</button>' + (open ? copyDetails(c) : "") + '</div>';
+}
+function copySummary(all) {
+  const filters = [
+    ["zero","None",c => !c.n], ["one","1 copy",c => c.n === 1],
+    ["two","2 copies",c => c.n === 2], ["three","3+ copies",c => c.n >= copyTarget]
+  ];
+  const lost = c => c.lost && !c.n;
+  function button(key,label,total,inside=false) {
+    return '<button class="' + key + '" data-copy-filter="' + key + '" data-copy-key="filter-' + key +
+      '" aria-pressed="' + (copyFilter === key) + '">' +
+      (inside ? '<i></i><b>' + count(total) + '</b><span>' + label + '</span>' : label + ' <b>' + count(total) + '</b>') + '</button>';
+  }
+  const tally = filters.map(([key,label,include]) => ({key,label,total:all.filter(include).length}));
+  let x = 0;
+  const strip = tally.map(({key,total}) => {
+    const rect = '<rect class="' + key + '" x="' + x + '" width="' + total + '" height="1"/>';
+    x += total;
+    return rect;
+  }).join("");
+  const summary = '<section class="copy-summary" aria-label="Folders by reported copy count">' +
+    '<div class="copy-toolbar"><h2>' + (lostDevice ? "Preview" : "Reported copies") + '</h2><span>' + quantity(all.length,"folder") +
+    ($("input").value.trim() ? " matching" : "") + '</span></div>' +
+    '<svg class="copy-strip" aria-hidden="true" viewBox="0 0 ' + (all.length || 1) +
+    ' 1" preserveAspectRatio="none">' + strip + '</svg>' +
+    '<div class="copy-scale">' + tally.map(({key,label,total}) => button(key,label,total,true)).join("") +
+    '</div></section>';
+  const tools = '<div class="copy-filters">' + button("all","All folders",all.length) +
+    button("check","Report issues",all.filter(c => c.check).length) +
+    (lostDevice ? button("lost","Newly at zero",all.filter(lost).length) : "") +
+    '<span>' + fa("circle-info") + 'Sync status can’t verify a backup.</span></div>';
+  const include = filters.find(([key]) => key === copyFilter)?.[2] ||
+    (copyFilter === "check" ? c => c.check : copyFilter === "lost" ? lost : () => true);
+  return {summary,tools,visible:all.filter(include),lost:all.filter(lost).length};
 }
 function redundancy(filtered) {
   const select = $("#loss-device");
@@ -706,32 +750,24 @@ function redundancy(filtered) {
   if (!rows.length) return empty(disconnected ? "Observatory disconnected." : "Waiting for folder reports…");
   const all = filtered.map(coverage).sort((a,b) => a.n-b.n || Number(b.lost)-Number(a.lost) ||
     Number(b.check)-Number(a.check) || (b.row.size || 0)-(a.row.size || 0));
-  const counts = [
-    ["all","All folders",() => true],
-    ["zero","None reported",c => !c.n],
-    ["one","One copy",c => c.n === 1],
-    ["two","Two copies",c => c.n === 2],
-    ["three","Three or more",c => c.n >= copyTarget],
-    ["check","Report issues",c => c.check]
-  ];
-  if (lostDevice) counts.push(["lost","Newly at zero",c => c.lost && !c.n]);
-  const filters = counts.map(([key,label,include]) =>
-    '<button data-copy-filter="' + key + '" data-copy-key="filter-' + key + '" aria-pressed="' +
-    (copyFilter === key) + '">' + label + ' <b>' + count(all.filter(include).length) + '</b></button>').join("");
-  const current = counts.find(([key]) => key === copyFilter) || counts[0];
-  const visible = all.filter(current[2]);
-  const lost = all.filter(c => c.lost && !c.n).length;
-  const preview = lostDevice ? '<div class="loss-result"><b>Without ' + esc(select.selectedOptions[0].textContent) +
+  const {summary,tools,visible,lost} = copySummary(all);
+  const ordered = sorted("copies",visible,{
+    folder:c => c.row.name, size:c => c.row.size, copies:c => c.n,
+    device:c => c.counted.map(d => d.r.label).join(", ") || null,
+    note:c => copyNotes(c)[0]
+  });
+  const header = '<div class="copy-head">' + sortButton("copies","folder","Folder") +
+    sortButton("copies","size","Size","desc") + sortButton("copies","copies","Copies") +
+    sortButton("copies","device","Current on") + sortButton("copies","note","Status") + '</div>';
+  const preview = lostDevice ? '<div class="loss-result">' + fa("eye-slash") + '<b>Without ' + esc(select.selectedOptions[0].textContent) +
     '</b>, ' + quantity(lost,"folder") + ($("input").value.trim() ? " in this search" : "") +
     ' would lose ' + (lost === 1 ? "its" : "their") +
     ' last reported copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
   const missing = reports.filter(r => !r.data || stale(r));
   const warning = missing.length ? '<p class="copy-warning">Reports unavailable or stale for ' +
     missing.map(r => esc(r.label)).join(", ") + '. Counts may be low and some folders may be missing.</p>' : "";
-  return preview + warning + '<div class="copy-filters" role="group" aria-label="Filter by reported copies">' + filters +
-    '</div>' + (visible.length ? '<div class="copy-list"><div class="copy-head"><span>Folder</span>' +
-    '<span>Copies</span><span>Current on</span><span>What to check</span></div>' +
-    visible.map(copyRow).join("") + '</div>' :
+  return warning + preview + summary + tools + (ordered.length ?
+    '<div class="copy-list">' + header + ordered.map(copyRow).join("") + '</div>' :
     '<div class="issue-empty">No folders match these filters. <button data-copy-clear>Clear filters</button></div>');
 }
 function detail() {
@@ -919,7 +955,7 @@ $("#content").onclick = e => {
     const filter = e.target.closest("[data-copy-filter]");
     const row = e.target.closest("[data-copy-row]");
     if (filter || row) {
-      if (filter) copyFilter = filter.dataset.copyFilter;
+      if (filter) copyFilter = copyFilter === filter.dataset.copyFilter ? "all" : filter.dataset.copyFilter;
       expandedCopy = row && expandedCopy !== row.dataset.copyRow ? row.dataset.copyRow : null;
       render();
       const current = $('[data-copy-key="' + CSS.escape((row || filter).dataset.copyKey) + '"]');

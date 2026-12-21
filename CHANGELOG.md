@@ -33,6 +33,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Redundancy now shows the distribution of reported copies. Select a count to filter the list and expand a folder to compare device reports with peer estimates.
+
 - Navigation starts with Overview, Redundancy and Activity. Existing Transfers links open Activity.
 - Issues shows “Missing paths” when several folders on one device have missing paths.
 - The Issues view groups affected folders by problem and device. Select a group for guidance and open a folder to compare its copies. Transfer errors show the largest pending transfers first.

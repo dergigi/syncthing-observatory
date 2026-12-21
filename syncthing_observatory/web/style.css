@@ -315,79 +315,119 @@ dialog h3 {margin-top:22px}
   .device-folders>.line {gap:6px}
   .device-share>span:not(.status) {text-align:left}
 }
-.copies-view .toolbar {margin:20px 0 15px}
+.copies-view .toolbar {margin:16px 0 4px}
 .copies-view h1 {font-size:26px}
-#copy-guide {border-radius:15px; background:#123246; color:white; padding:20px 24px; display:grid; grid-template-columns:1fr auto; gap:12px 22px}
+.copies-view .fa {margin:0; flex:none}
+#copy-guide {display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px; margin:0 0 13px; font-size:13px}
 #copy-guide[hidden] {display:none}
-.copy-rule {grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:22px}
-.copy-rule a {font-size:18px; font-weight:650; letter-spacing:-.3px; color:#7eead6; text-underline-offset:4px; text-decoration-thickness:1px}
-#copy-guide p {color:#dcEaf1; max-width:76ch; font-size:14px; margin-top:7px; line-height:1.55}
-.copy-rule label {font-weight:550; font-size:13px; flex:none}
-.copy-rule select {display:block; font:inherit; font-size:14px; margin-top:6px; background:#20455a; color:white; border:1px solid #6792a5; border-radius:8px; width:235px; padding:9px 10px}
-#copy-guide details {grid-column:2; grid-row:2; text-align:right}
-#copy-guide details[open] {grid-column:1/-1; grid-row:3; text-align:left}
-#copy-guide summary {cursor:pointer; color:#8cebd9; font-weight:550; font-size:13px}
-#copy-guide .copy-caution {font-size:13px; color:#c6dce7; margin:0; grid-row:2}
-.copy-filters {display:flex; gap:6px; flex-wrap:wrap; margin:17px 0}
-.copy-filters button {border-radius:8px; padding:9px 12px; font-size:13px; font-weight:550; color:#425e70}
-.copy-filters b {margin-left:5px; font-weight:700; color:var(--green)}
+#copy-guide a,#copy-guide summary {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}
+#copy-guide details[open] {order:3; width:100%; padding:14px 18px; border-left:3px solid var(--green); background:white}
+#copy-guide details p {max-width:80ch; margin-top:8px; line-height:1.55}
+#copy-guide label {display:flex; align-items:center; gap:10px; margin-left:auto; font-weight:550}
+#loss-device {font:inherit; max-width:210px; padding:7px; color:var(--ink); background:white; border:1px solid #cad6df; border-radius:8px}
+.copies-view .zero {--tone:#b13839; --signal:#ff837d}
+.copies-view .one {--tone:#aa4d15; --signal:#ffba72}
+.copies-view .two {--tone:#27659a; --signal:#8bbff9}
+.copies-view .three {--tone:var(--green); --signal:#55debd}
+.copy-summary {background:#123246; color:white; border-radius:14px; padding:16px 22px 10px}
+.copy-toolbar {display:flex; align-items:baseline; gap:10px; justify-content:space-between}
+.copy-toolbar h2 {font-size:16px; letter-spacing:-.25px}
+.copy-toolbar span {font-size:13px; color:#d5e5ee}
+.copy-strip {display:block; width:100%; height:12px; margin:11px 0 8px; border-radius:4px; background:#335063}
+.copy-strip rect {fill:var(--signal)}
+.copy-scale {display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.copy-scale button {display:flex; align-items:center; gap:10px; padding:5px 10px; font-size:14px; border-radius:7px; color:#dcebf2}
+.copy-scale b {font-weight:620; font-size:23px; color:white; letter-spacing:-.6px}
+.copy-scale i {width:10px; height:10px; border-radius:3px; background:var(--signal)}
+.copy-scale button:hover {background:#20455a}
+.copy-scale button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--signal); background:#24495d}
+.copy-filters {display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:11px 0; font-size:13px}
+.copy-filters button {padding:8px 11px; border-radius:7px; font-weight:550; color:#425e70}
+.copy-filters b {margin-left:4px; color:var(--green)}
 .copy-filters button:hover {background:#e2ebef}
-.copy-filters button[aria-pressed=true] {background:#18384c; color:white}
-.copy-filters button[aria-pressed=true] b {color:#81e7d4}
-.loss-result,.copy-warning {font-size:14px; color:#7e4600; background:#fff1d2; padding:12px 16px; border-radius:9px; margin-top:14px; overflow-wrap:anywhere}
+.copy-filters button[aria-pressed=true] {background:#dceeea; color:#075e53}
+.copy-filters span {margin-left:auto; color:var(--muted)}
+.copy-filters .fa,.copy-detail .fa,.loss-result .fa {margin-right:7px; vertical-align:-.12em}
+.loss-result,.copy-warning {font-size:14px; color:#7e4600; background:#fff1d2; padding:12px 16px; border-radius:9px; margin-bottom:12px; overflow-wrap:anywhere}
 .loss-result button {text-decoration:underline; font-weight:650; margin-left:6px}
 .copy-list {border:1px solid var(--edge); border-radius:14px; overflow:hidden; background:white}
-.copy-head,.copy-row {display:grid; grid-template-columns:minmax(0,1.3fr) 128px minmax(0,1fr) minmax(0,1.2fr) 18px; gap:18px; align-items:center; width:100%; text-align:left; padding:15px 20px; overflow-wrap:anywhere}
-.copy-head {background:#f9fbfc; font-weight:600; color:var(--muted); font-size:13px}
-.copy-entry {border-top:1px solid var(--edge); --copy:var(--green)}
-.copy-entry.none {--copy:var(--red)}
-.copy-entry.single {--copy:#ad511b}
-.copy-entry.partial {--copy:#826000}
+.copy-head,.copy-row {display:grid; grid-template-columns:minmax(0,1.3fr) 92px 116px minmax(0,1fr) minmax(0,1.1fr) 15px; gap:16px; align-items:center; width:100%; text-align:left; padding:14px 20px; overflow-wrap:anywhere}
+.copy-head {background:#f9fbfc; padding-block:5px}
+.copy-entry {border-top:1px solid var(--edge)}
 .copy-row:hover,.copy-row[aria-expanded=true] {background:#f4faf9; color:var(--ink)}
-.copy-row[aria-expanded=true] {box-shadow:inset 4px 0 var(--green)}
-.copy-row svg {width:17px; color:var(--muted); margin:0}
-.copy-row[aria-expanded=true] svg {transform:rotate(90deg)}
-.copy-folder b {font-weight:650; font-size:15px; letter-spacing:-.2px}
-.copy-score {display:flex; flex-direction:column; gap:5px; color:var(--copy); width:94px; font-size:13px}
-.copy-score>span {display:flex; gap:4px}
-.copy-score i {width:28px; height:7px; background:#e2eaf0; border-radius:2px}
-.copy-score .filled {background:var(--copy)}
-.none .copy-score i {background:#ffe5df; border:1px dashed #c67568}
-.copy-names {font-weight:550; font-size:13px}
-.copy-note,.none .copy-names {color:var(--muted); font-size:13px}
-.copy-detail {padding:16px 24px 12px; background:#f9fbfc; border-top:1px solid var(--edge); overflow-wrap:anywhere}
-.copy-detail p {font-size:14px; color:var(--ink); margin-bottom:13px; max-width:78ch}
-.copy-detail h3 {margin:18px 0 7px; font-size:13px}
-.copy-source {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; padding:9px 0; border-top:1px solid var(--edge)}
+.copy-row[aria-expanded=true] {box-shadow:inset 4px 0 var(--tone)}
+.copy-row>.fa {color:#738a98; font-size:12px}
+.copy-row[aria-expanded=true]>.fa {transform:rotate(90deg)}
+.copy-folder,.copy-score,.copy-note {display:flex; align-items:center; gap:9px; min-width:0}
+.copy-folder b {font-size:14px; font-weight:630; letter-spacing:-.15px}
+.copy-folder .fa {color:#80a1b5; font-size:16px}
+.copy-row[aria-expanded=true] .copy-folder .fa {color:var(--green)}
+.copy-size,.copy-names,.copy-note {font-size:13px}
+.copy-size,.zero .copy-names {color:var(--muted)}
+.copy-score {gap:4px; color:var(--tone)}
+.copy-score b {min-width:1em; margin-right:4px; font-size:17px}
+.copy-score i {display:flex; font-size:18px; color:#d5e1e9}
+.copy-score .filled {color:var(--tone)}
+.copy-note {flex-wrap:wrap; gap:3px 6px; color:#456074}
+.copy-note .fa {color:#ad6218; font-size:12px}
+.zero .copy-note .fa {color:var(--red)}
+.copy-note small {color:var(--muted)}
+.copy-detail {padding:16px 22px 6px; background:#f9fbfc; border-top:1px solid var(--edge); overflow-wrap:anywhere}
+.copy-detail p {font-size:14px; color:var(--ink); max-width:80ch; margin-bottom:6px}
+.copy-detail .fa {color:var(--green)}
+.copy-evidence {display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:0 32px}
+.copy-evidence section:only-child {grid-column:1/-1}
+.copy-detail h3 {margin:14px 0 7px; font-size:13px; color:var(--muted)}
+.copy-source {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; padding:9px 0; border-top:1px solid var(--edge)}
 .copy-source small {font-size:13px}
 .copy-source .status {white-space:normal}
 .copy-compare {font-weight:600; color:var(--green); padding:12px 0}
-.copies-view :focus-visible {outline:2px solid var(--green); outline-offset:-3px}
-#copy-guide :focus-visible {outline-color:#80efda; outline-offset:3px}
-@media(max-width:850px) {
-  .copy-head {display:none}
-  .copy-head + .copy-entry {border:0}
-  .copy-row {grid-template-columns:minmax(0,1fr) 86px 15px; padding:14px; gap:4px 10px}
-  .copy-row svg {grid-column:3; grid-row:1}
-  .copy-score {width:100%; align-self:start; justify-self:end}
-  .copy-names,.copy-note {grid-column:1/-1}
-  .copy-names {margin-top:4px}
-  .copy-names:before {content:"Current on "; color:var(--muted); font-weight:400}
-  .none .copy-names:before {content:none}
-  .copy-detail {padding:14px}
+.copies-view :focus-visible {outline:2px solid var(--green); outline-offset:-2px}
+.copy-summary :focus-visible {outline-color:white}
+@media(max-width:950px) {
+  .copy-head,.copy-row {grid-template-columns:minmax(0,1.3fr) 80px 96px minmax(0,1fr) minmax(0,1fr) 14px; gap:9px; padding-inline:12px}
+  .copy-evidence {display:block}
+  #copy-guide label {margin-left:0}
 }
-@media(max-width:680px) {
-  .copies-view .toolbar {margin:15px 0}
-  .copies-view input {font-size:16px}
-  #copy-guide {padding:16px; display:flex; flex-direction:column; gap:10px}
-  .copy-rule {display:contents}
-  .copy-rule label {order:4; display:flex; align-items:center; justify-content:space-between; gap:9px; border-top:1px solid #416074; padding-top:12px}
-  .copy-rule select {width:53%; margin:0; min-height:44px; padding:8px 4px}
-  #copy-guide details {text-align:left; order:3}
-  .copy-filters {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:12px 0}
-  .copy-filters button {font-size:12px; line-height:1.25; padding:6px 2px; min-height:44px}
-  .copy-filters b {display:block; font-size:16px; margin:0}
+@media(max-width:760px) {
+  .copies-view .toolbar {margin:10px 0; gap:8px}
+  .copies-view h1 {font-size:22px}
+  .copies-view input {font-size:16px; flex:1; min-width:0; padding-inline:8px}
+  #copy-guide {justify-content:space-between; font-size:12px; gap:6px; margin-bottom:10px}
+  #copy-guide>p {font-size:12px}
+  #copy-guide label {width:100%; justify-content:space-between; font-size:13px}
+  #loss-device {width:50%; min-height:38px}
+  .copy-summary {padding:12px 13px 8px}
+  .copy-toolbar h2 {font-size:15px}
+  .copy-strip {margin:8px 0; height:9px}
+  .copy-scale {gap:2px}
+  .copy-scale button {display:grid; grid-template-columns:auto auto; justify-content:center; gap:0 5px; padding:3px 0 6px; font-size:12px; line-height:1.2}
+  .copy-scale button span {grid-column:1/-1}
+  .copy-scale b {font-size:20px}
+  .copy-scale i {width:8px; height:8px}
+  .copy-filters {margin:6px 0 9px; gap:4px; font-size:12px}
+  .copy-filters button {min-height:40px; padding:6px 8px}
+  .copy-filters span {width:100%; padding-left:6px}
+  .copy-head {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 4px; padding:0 11px}
+  .copy-head .sort-button {gap:3px; font-size:12px}
+  .copy-head .sort-button svg {width:8px}
+  .copy-row {grid-template-columns:minmax(0,1fr) auto 12px; gap:4px 8px; padding:11px 12px}
+  .copy-folder {grid-column:1; gap:7px}
+  .copy-size {grid-row:2; grid-column:1; padding-left:23px}
+  .copy-score {grid-row:1; grid-column:2; gap:2px}
+  .copy-score i {font-size:16px}
+  .copy-names {grid-row:2; grid-column:2; text-align:right; max-width:36vw}
+  .copy-row>.fa {grid-column:3; grid-row:1}
+  .copy-note {grid-column:1/-1; margin-left:23px}
+  .copy-note .fa {font-size:11px}
+  .copy-detail {padding:13px}
   .loss-result button {min-height:36px}
+}
+@media(max-width:370px) {
+  .copies-view .toolbar {flex-direction:column; align-items:stretch}
+  .copy-head {padding:0 7px}
+  .copy-head .sort-button {font-size:11px; gap:1px}
+  .copy-scale button {font-size:11px}
 }
 @media(max-width:440px) {
   nav {display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; margin:4px 0 14px; font-size:13px}
