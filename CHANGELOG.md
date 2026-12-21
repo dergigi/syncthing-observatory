@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Observatory follows your system’s light or dark theme, including changes while the page is open.
+
 - Unconfirmed peers show sharing and connection status, estimated progress and pending work when available. Disconnected peers can show their last contact with local Syncthing.
 
 - Activity estimates each syncing folder’s speed and time remaining from recent progress on that device.
