@@ -11,6 +11,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Proposed automatic local discovery and optional pairing for direct device reports.
 - Read-only local collection of folder status, storage and connected peers’ completion estimates.
 - A loopback server with independent local and SSH checks and last known reports for unreachable sources.
+- A searchable live folder matrix, per-disk breakdowns, transfers, issues and a comparison of direct reports with peer estimates.
 
 ### Removed
 

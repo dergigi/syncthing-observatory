@@ -1,0 +1,81 @@
+* {box-sizing:border-box}
+:root {--ink:#172e40; --muted:#586d7d; --edge:#dce4ea; --green:#017968; --blue:#1867ba; --red:#b53731}
+body {margin:0; background:#f4f7f9; color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums}
+.wrap {width:min(1200px,93%); margin:auto}
+header {background:#122b3d; color:white}
+.bar,.brand,nav,.line,.toolbar {display:flex; align-items:center; gap:12px}
+.bar,.line,.toolbar {justify-content:space-between}
+.bar {min-height:74px; flex-wrap:wrap; padding-block:14px}
+.brand {font-size:21px; gap:6px; letter-spacing:-.6px}
+.brand span {font-weight:400; color:#c2d1df}
+svg {margin-right:7px}
+#live {font-size:13px; color:#c9e6ef}
+#live:before,.status:before {content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:currentColor}
+#live.ok:before {background:#56e4bd}
+#live.warn:before {background:#ffbf69}
+button,input {color:inherit; font:inherit}
+button {border:none; background:none; cursor:pointer; padding:0}
+button:hover {color:var(--blue)}
+nav {border-bottom:1px solid var(--edge); gap:28px; margin:9px 0 22px; overflow:auto}
+nav button {padding:15px 0 13px; border-bottom:3px solid transparent; font-weight:600; color:var(--muted)}
+nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
+#sources,.grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr)); gap:15px}
+article,.panel,dialog {background:white; border:1px solid var(--edge); border-radius:14px; box-shadow:0 2px 3px #162b3c05}
+article {padding:18px 20px; min-width:0}
+h1,h2,h3,p {margin:0}
+h1 {font-size:23px; letter-spacing:-.7px}
+h2 {font-size:18px; letter-spacing:-.35px; overflow-wrap:anywhere}
+h3 {font-size:15px}
+p,small,footer {color:var(--muted); font-size:13px}
+article p {margin-top:5px}
+small {display:block; font-size:12px; font-weight:400}
+footer {padding:20px 0 40px}
+.status {font-size:12px; font-weight:600; display:inline-block; color:var(--muted); white-space:nowrap; padding:4px 9px; background:#eef2f6; border-radius:7px}
+.good {color:var(--green); background:#e5f7f1}
+.bad {color:var(--red); background:#fff0ec}
+.busy {color:var(--blue); background:#e9f3ff}
+.hold {color:#915900; background:#fff4d8}
+progress {accent-color:var(--green); width:100%; display:block; height:8px; border:none; margin:7px 0 0; border-radius:6px; overflow:hidden; background:#eaf0f4}
+progress::-webkit-progress-bar {background:#eaf0f4}
+progress::-webkit-progress-value {background:var(--fill,var(--green))}
+progress::-moz-progress-bar {background:var(--fill,var(--green))}
+progress.low {--fill:#e0644e}
+progress.transfer {--fill:#227bda}
+.disk {margin-top:16px; font-size:13px}
+.disk span {color:var(--muted)}
+.toolbar {margin:28px 0 13px; flex-wrap:wrap}
+input {background:white; border:1px solid #cad6df; border-radius:9px; padding:8px 13px; width:min(255px,100%)}
+.panel {overflow:auto}
+table {border-collapse:separate; border-spacing:0; width:100%; text-align:left}
+th,td {padding:12px 19px; border-bottom:1px solid #e8edf0; min-width:165px}
+th {background:#f9fbfc; font-size:13px; color:var(--muted)}
+td:first-child,th:first-child {position:sticky; left:0; background:white; min-width:210px; max-width:295px; overflow-wrap:anywhere; z-index:1}
+th:first-child {background:#f9fbfc}
+tr:last-child td {border:0}
+tbody tr:hover td {background:#f6fafc}
+td button,.folder {font-weight:600; text-align:left; overflow-wrap:anywhere}
+td small {margin-top:3px}
+td progress {max-width:170px}
+.empty {padding:26px; text-align:center}
+.grid article .line {margin-bottom:10px; align-items:flex-start}
+.grid article p {overflow-wrap:anywhere}
+.grid .folder {font-size:16px}
+dialog {width:min(660px,94%); max-height:85dvh; padding:23px; color:inherit}
+dialog::backdrop {background:#122b3d80}
+dialog form {float:right}
+dialog form button {font-size:24px; padding:0 8px}
+dialog h3 {margin-top:22px}
+.row {padding:12px 0; border-bottom:1px solid var(--edge); overflow-wrap:anywhere}
+.row p {margin:4px 0}
+@media(max-width:680px){
+  nav {gap:16px; font-size:13px}
+  .bar {gap:5px}
+  .brand {font-size:19px}
+  td,th {min-width:145px; padding:10px}
+  td:first-child,th:first-child {min-width:124px; max-width:130px}
+  article {padding:14px}
+  .toolbar {gap:8px}
+  input {width:100%}
+  dialog {padding:15px}
+  .line {flex-wrap:wrap; gap:5px}
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Syncthing Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <strong class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+      <path d="M8 28 20 7 32 28Z" fill="none" stroke="#52dbc1" stroke-width="3"/>
+      <g fill="#52dbc1"><circle cx="8" cy="28" r="6"/><circle cx="20" cy="7" r="6"/><circle cx="32" cy="28" r="6"/></g>
+    </svg>Syncthing <span>Dashboard</span></strong>
+    <div id="live" role="status">Connecting…</div>
+  </div></header>
+  <main class="wrap">
+    <nav aria-label="View">
+      <button aria-pressed="true">Overview</button><button>Storage</button>
+      <button>Transfers</button><button>Issues</button>
+    </nav>
+    <section id="sources" aria-label="Reporting devices"></section>
+    <div class="toolbar">
+      <h1 id="title">Folders</h1>
+      <input type="search" aria-label="Find a folder or device" placeholder="Find folder or device">
+    </div>
+    <div id="content">Waiting for the first report…</div>
+    <footer>Read only · Direct reports refresh about every 25 seconds. Open a folder to compare peer estimates.</footer>
+  </main>
+  <dialog aria-labelledby="name">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <div id="detail"></div>
+  </dialog>
+</body>
+</html>
