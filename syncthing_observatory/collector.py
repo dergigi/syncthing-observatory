@@ -146,6 +146,14 @@ def collect(api, publishing=False, label=None):
     names = {d["deviceID"]: d.get("name") or d["deviceID"][:7] for d in devices}
     links = api.get("system/connections")["connections"]
     connected = {i: bool(link.get("connected")) for i, link in links.items()}
+    versions = {i: link["clientVersion"] for i, link in links.items()
+                if connected[i] and link.get("clientVersion")}
+    try:
+        version = api.get("system/version").get("version")
+        if version:
+            versions[me] = version
+    except OSError:
+        pass
     volumes = {}
     folders = {}
     roots = {}
@@ -196,7 +204,7 @@ def collect(api, publishing=False, label=None):
             and folders[other]["volume"] == folders[fid]["volume"]
             and folders[other]["localBytes"] is not None
             for other, parent in roots.items() if other != fid)
-    data = dict(id=me, names=names, links=connected, volumes=volumes,
+    data = dict(id=me, names=names, links=connected, versions=versions, volumes=volumes,
                 folders=folders, checked=int(time.time()))
     if publishing:
         outgoing = [config for config, role, _ in channels if role == "publish" or

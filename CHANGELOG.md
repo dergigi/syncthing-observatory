@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Reports include the local Syncthing version and versions advertised by connected peers. Older reports still work.
+
 - Run `syncthing-observatory install` to create or join the reports folder and start reporting at login on macOS and Linux with systemd. The README covers setup and the `--dry-run` preview.
 
 - Select a drive in Overview or Activity to open its disk map in Storage. Back returns to the drive on the device card.

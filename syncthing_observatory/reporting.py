@@ -123,6 +123,10 @@ def validate(raw, expected):
     check(checked <= time.time() + 30)
     names = {device(k): text(v) for k, v in entries(data["names"])}
     links = {device(k): v is True for k, v in entries(data["links"])}
+    versions = {}
+    for peer, version in entries(data.get("versions", {})):
+        if (peer == identity or links.get(peer)) and isinstance(version, str) and 0 < len(version) <= 128:
+            versions[device(peer)] = version
     volumes = {}
     for key, v in entries(data["volumes"], 128):
         check(text(key).isdecimal())
@@ -143,7 +147,7 @@ def validate(raw, expected):
                             label=text(f["label"]), mode=text(f["mode"]),
                             state=text(f["state"] or "unknown"))
     return dict(label=text(raw["label"] or names.get(identity) or identity[:7]),
-                data=dict(id=identity, names=names, links=links, volumes=volumes,
+                data=dict(id=identity, names=names, links=links, versions=versions, volumes=volumes,
                           folders=folders, checked=checked),
                 local=False, error=None, updated=checked)
 
