@@ -4,6 +4,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Added
 
 - The footer links to [dergigi.com](https://dergigi.com/) and lets you choose a light or dark theme or follow your system. Your browser remembers the choice.
@@ -55,7 +57,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Optional reporters share status through Syncthing. Use `syncthing-observatory install` on macOS or Linux with systemd. The viewer distinguishes stale reports from live observations.
 - The interface follows the system theme and reduced-motion preference. The footer links to GitHub and shows the running version.
 
-[Unreleased]: https://github.com/dergigi/syncthing-observatory/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/dergigi/syncthing-observatory/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dergigi/syncthing-observatory/tree/v0.1.0
