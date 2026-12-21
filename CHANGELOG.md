@@ -21,6 +21,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Load optional device types from a private inventory keyed by full Syncthing device ID.
 - See device icons on the map and roster, search by type and override automatic guesses in your browser.
 - Launch directly into a browser with automatic local discovery, retry guidance and connected peer estimates on single-source dashboards.
+- Install the dashboard as a standalone `syncthing-dashboard` command with no third-party runtime dependencies.
 
 ### Changed
 

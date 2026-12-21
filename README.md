@@ -11,7 +11,14 @@ The [product goals](design/README.md) and [connection proposal](design/reporting
 
 ## Run locally
 
-Start Syncthing, then run `python3 -B dashboard.py` with Python 3.8 or newer. The dashboard opens in your browser. Stop with Ctrl-C. No packages are required. Use `--no-browser` to suppress automatic launch or `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
+With Syncthing running and Python 3.8 or newer, install from this checkout and launch the dashboard.
+
+```sh
+pipx install .
+syncthing-dashboard
+```
+
+Or run `python3 -B dashboard.py` directly without installing anything. The dashboard opens in your browser. Stop with Ctrl-C. Use `--no-browser` to suppress automatic launch or `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
 
 With one report, Overview includes connected peers’ completion estimates. Select **View swarm** to explore the device map. Additional direct reports replace estimate columns with each device’s local status. Peer estimates remain in folder details.
 
