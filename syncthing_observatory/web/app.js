@@ -51,6 +51,38 @@ for (const el of document.querySelectorAll("[data-icon]")) {
   el.insertAdjacentHTML("afterbegin", fa(el.dataset.icon));
 }
 const $ = selector => document.querySelector(selector);
+function setupTheme() {
+  const key = "syncthing-observatory.theme";
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const button = $("#theme");
+  let mode = "system";
+  let next;
+  function apply(value) {
+    mode = value === "dark" || value === "light" ? value : "system";
+    const preferred = system.matches ? "dark" : "light";
+    document.documentElement.dataset.theme = mode === "system" ? preferred : mode;
+    // The first click from System always changes the visible theme.
+    const order = ["system", system.matches ? "light" : "dark", preferred];
+    next = order[(order.indexOf(mode) + 1) % order.length];
+    button.dataset.mode = mode;
+    button.title = "Theme: " + mode + ". Switch to " + next;
+    button.setAttribute("aria-label", button.title);
+  }
+  try { mode = localStorage.getItem(key); } catch { /* Use the system theme. */ }
+  apply(mode);
+  button.onclick = () => {
+    apply(next);
+    try {
+      if (mode === "system") localStorage.removeItem(key);
+      else localStorage.setItem(key, mode);
+    } catch { /* Keep the choice for this tab when storage is disabled. */ }
+  };
+  system.addEventListener("change", () => apply(mode));
+  window.addEventListener("storage", event => {
+    if (event.key === key || event.key === null) apply(event.newValue);
+  });
+}
+setupTheme();
 const nav = [...document.querySelectorAll("nav button")];
 const esc = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");

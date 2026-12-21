@@ -6,7 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
-- The footer links to [dergigi.com](https://dergigi.com/).
+- The footer links to [dergigi.com](https://dergigi.com/) and lets you choose a light or dark theme or follow your system. Your browser remembers the choice.
 - The README shows how selecting a device highlights its connections and lists its shared folders.
 
 ## [0.3.0] - 2026-12-21

@@ -53,10 +53,19 @@
   </main>
   <footer class="wrap">
     <a href="https://github.com/dergigi/syncthing-observatory/tree/v{{version}}" target="_blank" rel="noopener noreferrer"
-       aria-label="View Observatory v{{version}} on GitHub">Observatory v{{version}}</a>
-    <a href="https://github.com/dergigi/syncthing-observatory" target="_blank" rel="noopener noreferrer"
-       aria-label="Observatory repository on GitHub" data-icon="github">GitHub</a>
+       aria-label="View Observatory v{{version}} on GitHub"><span>Observatory </span>v{{version}}</a>
     <a href="https://dergigi.com/" target="_blank" rel="noopener noreferrer">by dergigi.com</a>
+    <div class="footer-tools">
+      <a href="https://github.com/dergigi/syncthing-observatory" target="_blank" rel="noopener noreferrer"
+         aria-label="Observatory repository on GitHub" data-icon="github"><span>GitHub</span></a>
+      <button id="theme" type="button" aria-label="Change theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g data-mode="system"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></g>
+          <g data-mode="light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+          <path data-mode="dark" d="M20.5 14a9 9 0 0 1-10.6-10.6A9 9 0 1 0 20.5 14Z"/>
+        </svg>
+      </button>
+    </div>
   </footer>
   <dialog aria-labelledby="name">
     <form method="dialog"><button aria-label="Close" data-icon="xmark"></button></form>
