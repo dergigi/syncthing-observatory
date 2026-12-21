@@ -88,6 +88,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Fixed
 
+- Device icons and group headings no longer overlap when scrolling the device list.
+
 - Recover after a timed-out folder request so subsequent folders can still report.
 - Keep hardware icon outlines visible on every swarm node.
 

@@ -774,7 +774,7 @@ function devices() {
     label + ' <b>' + (i ? groups[i-1].length : groups.flat().length) + '</b></button>').join("");
   const roster = groups.map((group,i) => {
     if (!group.length || (deviceGroup >= 0 && deviceGroup !== i)) return "";
-    return '<h3>' + headings[i] + '</h3>' + group.map(item => {
+    return '<section><h3>' + headings[i] + '</h3>' + group.map(item => {
       const state = item.report && stale(item.report) ? "old" : i === 2 ? "away" : "on";
       return '<button data-device="' + esc(item.id) + '" aria-pressed="' + (current === item) + '">' +
         '<span class="roster-icon">' + deviceIcon(item.type) + '<i class="presence ' + state + '"></i></span><span>' + esc(item.name) +
@@ -783,7 +783,7 @@ function devices() {
         (item.version.last || !item.version.value ? ' muted' : '') + '">' + esc(versionText(item)) +
         '</span><b title="Shared folders">' + fa("folder") +
         item.folders.size + '</b></span></button>';
-    }).join("");
+    }).join("") + '</section>';
   }).join("");
   return (known.size ? swarm(known,visible) : '') + '<div class="device-filter">' + filters + '</div>' + (current ?
     '<div class="directory"><div class="roster">' + roster + '</div>' + devicePanel(current) + '</div>' :
