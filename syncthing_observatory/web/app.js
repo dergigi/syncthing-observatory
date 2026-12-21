@@ -783,36 +783,31 @@ function copyRow(c) {
     '<span class="copy-size">' + (row.size == null ? "Size unknown" : bytes(row.size)) + '</span>' +
     '<span class="copy-score" aria-label="' + count(n) + ' current copies reported"><b>' + count(n) +
     '</b>' + drives + '</span>' +
-    '<span class="copy-names">' + (names || "None reported") + '</span>' +
+    '<span class="copy-names">' + (names || "Unconfirmed") + '</span>' +
     '<span class="copy-note">' + (c.check || (c.lost && !n) ? fa("triangle-exclamation") : "") +
     esc(primary) + (notes.length ? ' <small>+' + count(notes.length) + ' more</small>' : '') + '</span>' +
     fa("chevron-right") + '</button>' + (open ? copyDetails(c) : "") + '</div>';
 }
 function copySummary(all) {
   const filters = [
-    ["zero","None",c => !c.n], ["one","1 copy",c => c.n === 1],
-    ["two","2 copies",c => c.n === 2], ["three","3+ copies",c => c.n >= copyTarget]
+    ["zero","no confirmed copy",c => !c.n], ["one","1 current copy",c => c.n === 1],
+    ["two","2 current copies",c => c.n === 2], ["three",copyTarget + "+ current copies",c => c.n >= copyTarget]
   ];
   const lost = c => c.lost && !c.n;
-  function button(key,label,total,inside=false) {
+  function button(key,label,total,summary=false) {
+    const content = summary ?
+      '<span><b>' + quantity(total,"folder") + '</b> with ' + label + '</span>' +
+      '<progress aria-hidden="true" max="' + (all.length || 1) + '" value="' + total + '"></progress>' + fa("chevron-right") :
+      fa({all:"folder", check:"triangle-exclamation", lost:"eye-slash"}[key]) + label + ' <b>' + count(total) + '</b>';
     return '<button class="' + key + '" data-copy-filter="' + key + '" data-copy-key="filter-' + key +
-      '" aria-pressed="' + (copyFilter === key) + '">' +
-      (inside ? '<i></i><b>' + count(total) + '</b><span>' + label + '</span>' : label + ' <b>' + count(total) + '</b>') + '</button>';
+      '" aria-pressed="' + (copyFilter === key) + '">' + content + '</button>';
   }
   const tally = filters.map(([key,label,include]) => ({key,label,total:all.filter(include).length}));
-  let x = 0;
-  const strip = tally.map(({key,total}) => {
-    const rect = '<rect class="' + key + '" x="' + x + '" width="' + total + '" height="1"/>';
-    x += total;
-    return rect;
-  }).join("");
-  const summary = '<section class="copy-summary" aria-label="Folders by reported copy count">' +
-    '<div class="copy-toolbar"><h2>' + (lostDevice ? "Preview" : "Reported copies") + '</h2><span>' + quantity(all.length,"folder") +
-    ($("input").value.trim() ? " matching" : "") + '</span></div>' +
-    '<svg class="copy-strip" aria-hidden="true" viewBox="0 0 ' + (all.length || 1) +
-    ' 1" preserveAspectRatio="none">' + strip + '</svg>' +
-    '<div class="copy-scale">' + tally.map(({key,label,total}) => button(key,label,total,true)).join("") +
-    '</div></section>';
+  const atTarget = tally.find(item => item.key === "three").total;
+  const summary = !all.length ? "" : '<section class="copy-summary" aria-label="Folders by current copy count">' +
+    '<h2>' + count(atTarget) + ' of ' + quantity(all.length,"folder") + (atTarget === 1 ? ' meets' : ' meet') +
+    ' the ' + copyTarget + '-copy target</h2>' +
+    tally.map(({key,label,total}) => button(key,label,total,true)).join("") + '</section>';
   const tools = '<div class="copy-filters">' + button("all","All folders",all.length) +
     button("check","Report issues",all.filter(c => c.check).length) +
     (lostDevice ? button("lost","Newly at zero",all.filter(lost).length) : "") + '</div>';
@@ -850,8 +845,8 @@ function redundancy(filtered) {
     ' would lose ' + (lost === 1 ? "its" : "their") +
     ' last reported copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
   const missing = reports.filter(r => !r.data || stale(r));
-  const warning = missing.length ? '<p class="copy-warning">Reports unavailable or stale for ' +
-    missing.map(r => esc(r.label)).join(", ") + '. Partial coverage.</p>' : "";
+  const warning = missing.length ? '<p class="copy-warning">' + fa("triangle-exclamation") +
+    'No current report from ' + missing.map(r => esc(r.label)).join(", ") + '</p>' : "";
   return warning + preview + summary + tools + (ordered.length ?
     '<div class="copy-list">' + header + ordered.map(copyRow).join("") + '</div>' :
     '<div class="issue-empty">No folders match these filters. <button data-copy-clear>Clear filters</button></div>');

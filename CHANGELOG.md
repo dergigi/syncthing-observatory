@@ -46,6 +46,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Redundancy shows how many folders meet the three-copy target. Select a row to see folders with that many current copies. Folders without a confirmed copy are labeled unconfirmed.
+
 - Redundancy puts the 3-2-1 link and device loss simulation below the folder list. Starting a simulation brings the preview into view.
 
 - The Overview map shows only devices and connections, with colored rings for warnings and errors. The full map shows overall health in the legend and displays a heading only when a device is selected.
