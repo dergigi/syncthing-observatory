@@ -1,0 +1,142 @@
+"""Collect an allowlisted snapshot on the same host as Syncthing (Python 3.8+)."""
+import http.client
+import json
+from pathlib import Path
+import shutil
+import ssl
+import subprocess
+import sys
+import time
+from urllib.parse import urlencode
+import xml.etree.ElementTree as ET
+
+
+def discover():
+    if shutil.which("syncthing"):
+        result = subprocess.run(["syncthing", "paths"], capture_output=True,
+                                text=True, timeout=5)
+        for line in result.stdout.splitlines():
+            candidate = Path(line.strip())
+            if candidate.name == "config.xml" and candidate.is_file():
+                return candidate
+    for folder in ("Library/Application Support/Syncthing", ".local/state/syncthing",
+                   ".config/syncthing", "AppData/Local/Syncthing"):
+        candidate = Path.home() / folder / "config.xml"
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError("Syncthing configuration")
+
+
+class API:
+    def __init__(self, path):
+        gui = ET.parse(path).find("gui")
+        self.key = gui.findtext("apikey")
+        self.port = int(gui.findtext("address").rsplit(":", 1)[1])
+        self.pin = None
+        if gui.get("tls") == "true":
+            cert = path.with_name("https-cert.pem").read_text()
+            self.pin = ssl.PEM_cert_to_DER_cert(cert)
+        self.client = None
+
+    def get(self, endpoint, **params):
+        if not self.client or self.client.sock is None:
+            # Pin the local GUI certificate before sending any credentials.
+            if self.pin:
+                context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                context.check_hostname = False
+                context.verify_mode = ssl.CERT_NONE
+                client = http.client.HTTPSConnection("127.0.0.1", self.port,
+                                                     context=context, timeout=5)
+                client.connect()
+                if client.sock.getpeercert(binary_form=True) != self.pin:
+                    client.close()
+                    raise ssl.SSLError("GUI certificate changed")
+            else:
+                client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+            self.client = client
+        url = "/rest/" + endpoint + ("?" + urlencode(params) if params else "")
+        self.client.request("GET", url, headers={"X-API-Key": self.key})
+        response = self.client.getresponse()
+        data = response.read()
+        if response.status != 200:
+            raise OSError("API unavailable")
+        return json.loads(data)
+
+
+def issue(status):
+    text = (status.get("error") or status.get("watchError") or "").lower()
+    for phrase, label in [
+        ("insufficient space", "Low disk space"),
+        ("operation not permitted", "Access denied"),
+        ("permission denied", "Access denied"),
+        ("folder path missing", "Missing path"),
+        ("folder marker missing", "Missing marker"),
+    ]:
+        if phrase in text:
+            return label
+    if text or status.get("state") == "error":
+        return "Folder error"
+    if status.get("pullErrors"):
+        return "Transfer errors"
+    if status.get("receiveOnlyTotalItems"):
+        return "Local changes"
+    return None
+
+
+def volume(path, volumes):
+    try:
+        path = Path(path).expanduser().resolve(strict=True)
+        device = str(path.stat().st_dev)
+        if device not in volumes:
+            usage = shutil.disk_usage(path)
+            volumes[device] = dict(total=usage.total, free=usage.free, used=usage.used)
+        return device
+    except (OSError, RuntimeError):
+        return None
+
+
+def collect(api):
+    me = api.get("system/status")["myID"]
+    devices = api.get("config/devices")
+    names = {d["deviceID"]: d.get("name") or d["deviceID"][:7] for d in devices}
+    links = api.get("system/connections")["connections"]
+    connected = {i: bool(link.get("connected")) for i, link in links.items()}
+    volumes = {}
+    folders = {}
+    for config in api.get("config/folders"):
+        fid = config["id"]
+        peers = {}
+        for peer in config["devices"]:
+            device = peer["deviceID"]
+            if device == me:
+                continue
+            estimate = {}
+            if connected.get(device) and not config.get("paused"):
+                try:
+                    remote = api.get("db/completion", folder=fid, device=device)
+                    estimate = {k: remote.get(k) for k in (
+                        "remoteState", "completion", "needBytes", "needItems", "needDeletes")}
+                except OSError:
+                    pass
+            peers[device] = estimate
+        if config.get("paused"):
+            status = {"state": "paused"}
+        else:
+            try:
+                status = api.get("db/status", folder=fid)
+            except OSError:
+                status = {"state": "unknown"}
+        item = {k: status.get(k) for k in (
+            "state", "globalBytes", "globalFiles", "localBytes", "localFiles",
+            "needBytes", "needFiles", "needDeletes", "needTotalItems", "pullErrors")}
+        item.update(label=config.get("label") or fid, mode=config["type"],
+                    issue=issue(status), peers=peers,
+                    volume=volume(config["path"], volumes))
+        folders[fid] = item
+    return dict(id=me, names=names, links=connected, volumes=volumes,
+                folders=folders, checked=int(time.time()))
+
+
+if __name__ == "__main__":
+    path = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else discover()
+    print(json.dumps(collect(API(path))))
