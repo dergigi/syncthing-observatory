@@ -4,6 +4,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- The README shows how selecting a device highlights its connections and lists its shared folders.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

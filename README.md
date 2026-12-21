@@ -81,6 +81,11 @@ Each device compares against its own index. Check differences in folder totals a
 
 Select a device name in **Overview** to open its profile. The icon beside the short ID copies the full Syncthing device ID. Select the map to explore the whole swarm, then select a device to highlight its connections. Choose **Show all** to reset the map.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/devices-light.png">
+  <img src="docs/screenshots/devices.png" alt="The Devices map highlights Mix Laptop’s connections to Cedar Studio and Harbor NAS. Its profile lists three shared folders.">
+</picture>
+
 Red rings flag folder errors. Amber rings flag local changes, unknown folder status or disks with less than 5% free. A clock marks a stale report. Peers without reporters can’t confirm their own health.
 
 A solid line means at least one device with a current report saw the connection. Dashed lines show which peers the selected device is configured to connect to. Turn on **Include inactive peers** to see other known devices. If neither end reports to Observatory, the map can’t tell whether they’re connected.
