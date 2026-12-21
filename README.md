@@ -31,11 +31,11 @@ Open a folder in **Overview** to compare its status across devices. Pin it to ke
 
 For connected peers, Syncthing estimates completion from its index. Even 100% can’t tell you whether you could restore a backup from that device. To see the peer’s own folder errors and disk readings, set up [synced reports](#optional-synced-reports).
 
-If a folder falls behind, check **Activity** for remaining work and paused folders. **Issues** groups problems by device and cause. Select a group to see what to check, then open a folder to compare copies. For transfer errors, each bar shows the folder’s share of the pending bytes in the group. Make any changes in Syncthing itself.
+If a folder falls behind, check **Activity** for remaining work and paused folders. **Issues** groups problems by device and cause. Select a group to see affected folders, then open a folder to compare copies. For transfer errors, each bar shows the folder’s share of the pending bytes in the group. Make any changes in Syncthing itself.
 
 ## Redundancy
 
-Which folders would lose their last reported copy if a device failed? Open **Redundancy** and choose a device under **Preview losing a device**. The preview only changes the numbers on screen. Select a number to filter the list and open a folder to see which devices report an up-to-date copy and what needs attention elsewhere.
+Which folders would lose their last reported copy if a device failed? Open **Redundancy** and choose a device under **Simulate device loss**. The preview only changes the numbers on screen. Select a number to filter the list and open a folder to see which devices report an up-to-date copy and what needs attention elsewhere.
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
 

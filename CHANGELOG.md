@@ -33,13 +33,14 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
-- Redundancy labels each current device copy “Up to date” and explains what that device reported.
+- Removed inline guides and repeated tips across the dashboard. Live warnings, status labels and the 3-2-1 reference remain.
+- Redundancy labels each current device copy “Up to date”.
 
 - Redundancy now shows the distribution of reported copies. Select a count to filter the list and expand a folder to compare device reports with peer estimates.
 
 - Navigation starts with Overview, Redundancy and Activity. Existing Transfers links open Activity.
 - Issues shows “Missing paths” when several folders on one device have missing paths.
-- The Issues view groups affected folders by problem and device. Select a group for guidance and open a folder to compare its copies. Transfer errors show the largest pending transfers first.
+- The Issues view groups affected folders by problem and device. Select a group and open a folder to compare its copies. Transfer errors show the largest pending transfers first.
 - The new dome and orbit logo appears in the header, browser tab and README.
 
 - Renamed the app to Observatory for Syncthing. The command, package and configuration directory now use `syncthing-observatory`. Browser preferences start fresh.

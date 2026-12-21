@@ -28,7 +28,7 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .type-picker {display:flex; align-items:center; gap:9px; font-size:13px}
 .type-picker select {background:#23475c; border:1px solid #638297; padding:6px; border-radius:7px; color:white; font:inherit}
 .swarm-top small {color:#b9e8dd}
-.swarm-top span,.map-key,.map-key small {font-size:12px; color:#bed4e0}
+.swarm-top span,.map-key {font-size:12px; color:#bed4e0}
 .swarm-top button {padding:6px 12px; font-size:13px; border:1px solid #476377; border-radius:8px}
 .swarm-top button:hover,.swarm-top button[aria-pressed=true] {color:var(--link); background:#244557; border-color:var(--link)}
 .network {overflow:auto; background:radial-gradient(circle,#38556980 .8px,transparent 1px) center/18px 18px; scrollbar-color:#678298 transparent}
@@ -58,7 +58,6 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .map-key span:nth-child(2):before {background:var(--link)}
 .map-key span:nth-child(n+3):before {width:23px; height:0; border-top:2px solid var(--link); border-radius:0; background:none}
 .map-key span:nth-child(4):before {border-top:2px dashed #d9af76}
-.map-key small {margin-left:auto}
 .device-filter {display:flex; flex-wrap:wrap; gap:5px; margin-bottom:15px}
 .device-filter button {padding:7px 12px; color:var(--muted); font-weight:500; font-size:13px; border-radius:8px}
 .device-filter b {margin-left:5px; color:var(--green)}
@@ -94,17 +93,16 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .device-share>div {min-width:0; gap:6px}
 .device-share>small {text-align:right; max-width:250px; overflow-wrap:anywhere; grid-column:2/-1}
 .device-share>span:not(.status) {color:var(--muted); font-size:13px; white-space:nowrap}
-.device-note {margin-top:14px}
 article,.panel,dialog {background:white; border:1px solid var(--edge); border-radius:14px; box-shadow:0 2px 3px #162b3c05}
 article {padding:18px 20px; min-width:0}
 h1,h2,h3,p {margin:0}
 h1 {font-size:23px; letter-spacing:-.7px}
 h2 {font-size:18px; letter-spacing:-.35px; overflow-wrap:anywhere}
 h3 {font-size:15px}
-p,small,footer {color:var(--muted); font-size:13px}
+p,small {color:var(--muted); font-size:13px}
 article p {margin-top:5px}
 small {display:block; font-size:12px; font-weight:400}
-footer {padding:20px 0 40px}
+main.wrap {padding-bottom:40px}
 .status {font-size:12px; font-weight:600; display:inline-block; color:var(--muted); white-space:nowrap; padding:4px 9px; background:#eef2f6; border-radius:7px}
 .good {color:var(--green); background:#e5f7f1}
 .bad {color:var(--red); background:#fff0ec}
@@ -320,9 +318,7 @@ dialog h3 {margin-top:22px}
 .copies-view .fa {margin:0; flex:none}
 #copy-guide {display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px; margin:0 0 13px; font-size:13px}
 #copy-guide[hidden] {display:none}
-#copy-guide a,#copy-guide summary {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}
-#copy-guide details[open] {order:3; width:100%; padding:14px 18px; border-left:3px solid var(--green); background:white}
-#copy-guide details p {max-width:80ch; margin-top:8px; line-height:1.55}
+#copy-guide a {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}
 #copy-guide label {display:flex; align-items:center; gap:10px; margin-left:auto; font-weight:550}
 #loss-device {font:inherit; max-width:210px; padding:7px; color:var(--ink); background:white; border:1px solid #cad6df; border-radius:8px}
 .copies-view .zero {--tone:#b13839; --signal:#ff837d}
@@ -346,8 +342,7 @@ dialog h3 {margin-top:22px}
 .copy-filters b {margin-left:4px; color:var(--green)}
 .copy-filters button:hover {background:#e2ebef}
 .copy-filters button[aria-pressed=true] {background:#dceeea; color:#075e53}
-.copy-filters span {margin-left:auto; color:var(--muted)}
-.copy-filters .fa,.copy-detail .fa,.loss-result .fa {margin-right:7px; vertical-align:-.12em}
+.loss-result .fa {margin-right:7px; vertical-align:-.12em}
 .loss-result,.copy-warning {font-size:14px; color:#7e4600; background:#fff1d2; padding:12px 16px; border-radius:9px; margin-bottom:12px; overflow-wrap:anywhere}
 .loss-result button {text-decoration:underline; font-weight:650; margin-left:6px}
 .copy-list {border:1px solid var(--edge); border-radius:14px; overflow:hidden; background:white}
@@ -373,8 +368,6 @@ dialog h3 {margin-top:22px}
 .zero .copy-note .fa {color:var(--red)}
 .copy-note small {color:var(--muted)}
 .copy-detail {padding:16px 22px 6px; background:#f9fbfc; border-top:1px solid var(--edge); overflow-wrap:anywhere}
-.copy-detail p {font-size:14px; color:var(--ink); max-width:80ch; margin-bottom:6px}
-.copy-detail .fa {color:var(--green)}
 .copy-evidence {display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:0 32px}
 .copy-evidence section:only-child {grid-column:1/-1}
 .copy-detail h3 {margin:14px 0 7px; font-size:13px; color:var(--muted)}
@@ -387,16 +380,14 @@ dialog h3 {margin-top:22px}
 @media(max-width:950px) {
   .copy-head,.copy-row {grid-template-columns:minmax(0,1.3fr) 80px 96px minmax(0,1fr) minmax(0,1fr) 14px; gap:9px; padding-inline:12px}
   .copy-evidence {display:block}
-  #copy-guide label {margin-left:0}
 }
 @media(max-width:760px) {
   .copies-view .toolbar {margin:10px 0; gap:8px}
   .copies-view h1 {font-size:22px}
   .copies-view input {font-size:16px; flex:1; min-width:0; padding-inline:8px}
   #copy-guide {justify-content:space-between; font-size:12px; gap:6px; margin-bottom:10px}
-  #copy-guide>p {font-size:12px}
-  #copy-guide label {width:100%; justify-content:space-between; font-size:13px}
-  #loss-device {width:50%; min-height:38px}
+  #copy-guide label {gap:6px; font-size:12px}
+  #loss-device {max-width:34vw; min-height:38px}
   .copy-summary {padding:12px 13px 8px}
   .copy-toolbar h2 {font-size:15px}
   .copy-strip {margin:8px 0; height:9px}
@@ -407,7 +398,6 @@ dialog h3 {margin-top:22px}
   .copy-scale i {width:8px; height:8px}
   .copy-filters {margin:6px 0 9px; gap:4px; font-size:12px}
   .copy-filters button {min-height:40px; padding:6px 8px}
-  .copy-filters span {width:100%; padding-left:6px}
   .copy-head {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 4px; padding:0 11px}
   .copy-head .sort-button {gap:3px; font-size:12px}
   .copy-head .sort-button svg {width:8px}

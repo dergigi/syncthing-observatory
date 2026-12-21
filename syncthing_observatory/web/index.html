@@ -34,19 +34,10 @@
     </div>
     <p id="pin-warning" role="status" hidden>Browser storage unavailable. Pins will reset when you reload.</p>
     <section id="copy-guide" hidden aria-label="Redundancy target">
-      <p>Aim for <b>3 copies</b> per the <a href="https://www.backblaze.com/learning-center/3-2-1-backup-strategy" target="_blank" rel="noopener noreferrer">3-2-1 backup rule ↗</a></p>
-      <details>
-        <summary>What does “Up to date” mean?</summary>
-        <p><b>Up to date</b> means the device reports the same number of files and total size in its local and global Syncthing indexes. A recent report must also show an accessible disk, an idle folder with files, and no pending work or errors.</p>
-        <p>Each Syncthing device ID can contribute one copy per folder. Encrypted replicas and peer estimates are excluded, even if a peer shows 100%.</p>
-        <p>Zero means no device reported an up-to-date copy. A paused or offline device may still hold the files. If reports disagree about folder totals, compare the copies before relying on them.</p>
-        <p>The 3-2-1 rule recommends three copies, including the original, on two types of media with one copy offsite.</p>
-        <p>Observatory cannot verify separate physical devices, media types, locations or successful restores. Deletions can sync too. Keep an independent backup and test restoring it.</p>
-      </details>
-      <label>Preview losing a device<select id="loss-device"></select></label>
+      <a href="https://www.backblaze.com/learning-center/3-2-1-backup-strategy" target="_blank" rel="noopener noreferrer">3-2-1 backup rule ↗</a>
+      <label>Simulate device loss<select id="loss-device"></select></label>
     </section>
     <div id="content">Waiting for the first report…</div>
-    <footer>Read only · Direct reports refresh about every 25 seconds. Open a folder to compare peer estimates.</footer>
   </main>
   <dialog aria-labelledby="name">
     <form method="dialog"><button aria-label="Close">×</button></form>

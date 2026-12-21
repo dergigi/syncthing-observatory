@@ -9,7 +9,6 @@ const iconPaths = {
   "hard-drive": [448,"M64 32C28.7 32 0 60.7 0 96L0 260.1C18.1 247.4 40.2 240 64 240l320 0c23.8 0 45.9 7.4 64 20.1L448 96c0-35.3-28.7-64-64-64L64 32zM448 352c0-35.3-28.7-64-64-64L64 288c-35.3 0-64 28.7-64 64l0 64c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-64zM224 384a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm128-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"],
   "folder": [512,"M64 448l384 0c35.3 0 64-28.7 64-64l0-240c0-35.3-28.7-64-64-64L298.7 80c-6.9 0-13.7-2.2-19.2-6.4L241.1 44.8C230 36.5 216.5 32 202.7 32L64 32C28.7 32 0 60.7 0 96L0 384c0 35.3 28.7 64 64 64z"],
   "folder-open": [576,"M56 225.6L32.4 296.2 32.4 96c0-35.3 28.7-64 64-64l138.7 0c13.8 0 27.3 4.5 38.4 12.8l38.4 28.8c5.5 4.2 12.3 6.4 19.2 6.4l117.3 0c35.3 0 64 28.7 64 64l0 16-365.4 0c-41.3 0-78 26.4-91.1 65.6zM477.8 448L99 448c-32.8 0-55.9-32.1-45.5-63.2l48-144C108 221.2 126.4 208 147 208l378.8 0c32.8 0 55.9 32.1 45.5 63.2l-48 144c-6.5 19.6-24.9 32.8-45.5 32.8z"],
-  "circle-info": [512,"M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 160a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm-8 64l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"],
   "triangle-exclamation": [512,"M256 0c14.7 0 28.2 8.1 35.2 21l216 400c6.7 12.4 6.4 27.4-.8 39.5S486.1 480 472 480L40 480c-14.1 0-27.2-7.4-34.4-19.5s-7.5-27.1-.8-39.5l216-400c7-12.9 20.5-21 35.2-21zm0 352a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.5 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"],
   "chevron-right": [320,"M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"],
   "eye-slash": [576,"M41-24.9c-9.4-9.4-24.6-9.4-33.9 0S-2.3-.3 7 9.1l528 528c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-96.4-96.4c2.7-2.4 5.4-4.8 8-7.2 46.8-43.5 78.1-95.4 93-131.1 3.3-7.9 3.3-16.7 0-24.6-14.9-35.7-46.2-87.7-93-131.1-47.1-43.7-111.8-80.6-192.6-80.6-56.8 0-105.6 18.2-146 44.2L41-24.9zM204.5 138.7c23.5-16.8 52.4-26.7 83.5-26.7 79.5 0 144 64.5 144 144 0 31.1-9.9 59.9-26.7 83.5l-34.7-34.7c12.7-21.4 17-47.7 10.1-73.7-13.7-51.2-66.4-81.6-117.6-67.9-8.6 2.3-16.7 5.7-24 10l-34.7-34.7zM325.3 395.1c-11.9 3.2-24.4 4.9-37.3 4.9-79.5 0-144-64.5-144-144 0-12.9 1.7-25.4 4.9-37.3L69.4 139.2c-32.6 36.8-55 75.8-66.9 104.5-3.3 7.9-3.3 16.7 0 24.6 14.9 35.7 46.2 87.7 93 131.1 47.1 43.7 111.8 80.6 192.6 80.6 37.3 0 71.2-7.9 101.5-20.6l-64.2-64.2z"],
@@ -158,8 +157,8 @@ function overview(filtered) {
   const local = !stale(reports[0]) ? reports[0].data : null;
   const peers = local ? Object.keys(local.links).filter(id => local.links[id] &&
     !reports.some(r => r.data?.id === id && !stale(r))) : [];
-  const intro = local ? '<div class="peer-intro"><p>' + peers.length +
-    ' connected peers. Estimates come from this device’s index.</p><a href="#devices">View swarm</a></div>' : '';
+  const intro = local ? '<div class="peer-intro"><p>' + quantity(peers.length,"connected peer") +
+    '</p><a href="#devices">View swarm</a></div>' : '';
   const columns = {name:row => row.name, size:row => row.size};
   const header = (key,label,hint="") => {
     const sort = sortState.get("overview");
@@ -221,8 +220,7 @@ function storage() {
       (stale(r) ? " · stale" : "") + '</h2>' + badge(volumes.length + (volumes.length === 1 ? " volume" : " volumes")) +
       '</div>' + volumes.join("") + '</article>');
   }
-  return '<p>Only disks with accessible folder paths are listed. Nested folders can overlap. Red bars indicate less than 5% available.</p><br>' +
-    '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
+  return '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
 }
 function activity(filtered) {
   const cards = [];
@@ -232,9 +230,8 @@ function activity(filtered) {
       const f = r.data.folders[row.id];
       if (!f || !(isTransfer(f) || f.state === "paused")) continue;
       cards.push('<article><div class="line">' + folder(row) + status(f) + '</div><b>' +
-        esc(r.label) + '</b>' + progress(f) + '<p>' + (f.state === "paused" ?
-          "Syncthing is paused. External copies are not tracked." :
-          count(f.localFiles) + ' files indexed here · ' + bytes(f.localBytes)) + '</p></article>');
+        esc(r.label) + '</b>' + progress(f) + (f.state === "paused" ? "" :
+          '<p>' + count(f.localFiles) + ' files indexed · ' + bytes(f.localBytes) + '</p>') + '</article>');
     }
   }
   return cards.length ? '<div class="grid">' + cards.join("") + '</div>' :
@@ -244,24 +241,15 @@ function activity(filtered) {
 // A report can describe many folders with the same problem. Keep the device
 // identity in the group key even when two devices have the same display name.
 const issueKinds = new Map([
-  ["Low disk space", ["M5 4h14l3 10v5H2v-5L5 4ZM2 14h20M6 17h1m3 0h1",
-    "Check free space on the folder’s disk and the disk that holds Syncthing’s database."]],
-  ["Transfer errors", ["M3 8h15l-4-4m4 4-4 4M3 16h10m-6-4-4 4 4 4M19 13v4m0 3h.01",
-    "Check the failed items in this device’s Syncthing interface for the cause of each error."]],
-  ["Access denied", ["M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2",
-    "Check that the account running Syncthing can access the folder and its disk."]],
-  ["Missing path", ["M9 19H3V5h7l2 3h9v4M15 15l6 6m0-6-6 6",
-    "Check that the drive is connected and mounted where Syncthing expects it. Verify the folder path before creating a new folder."]],
-  ["Missing marker", ["M11 19H3V5h7l2 3h9v4m-4 1v4m0 4h.01",
-    "Check that the correct disk is mounted, then look for the folder marker in the original folder."]],
-  ["Folder error", ["M12 3 2 21h20ZM12 10v4m0 3h.01",
-    "Open the affected folder in Syncthing on this device and check the error message."]],
-  ["Local changes", ["m14 6 4 4M4 20l5-1L21 7l-4-4L5 15zM13 20h8",
-    "Compare the local files with a trusted copy. Save any changes you want to keep before reverting them in Syncthing."]],
-  ["Unknown", ["M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01",
-    "Observatory couldn’t read the folder status. Check it in Syncthing if the next report still shows it as unknown."]],
-  ["Report unavailable", ["M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z",
-    "Check that the reporter is running and that Syncthing has delivered the latest report."]]
+  ["Low disk space", "M5 4h14l3 10v5H2v-5L5 4ZM2 14h20M6 17h1m3 0h1"],
+  ["Transfer errors", "M3 8h15l-4-4m4 4-4 4M3 16h10m-6-4-4 4 4 4M19 13v4m0 3h.01"],
+  ["Access denied", "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"],
+  ["Missing path", "M9 19H3V5h7l2 3h9v4M15 15l6 6m0-6-6 6"],
+  ["Missing marker", "M11 19H3V5h7l2 3h9v4m-4 1v4m0 4h.01"],
+  ["Folder error", "M12 3 2 21h20ZM12 10v4m0 3h.01"],
+  ["Local changes", "m14 6 4 4M4 20l5-1L21 7l-4-4L5 15zM13 20h8"],
+  ["Unknown", "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01"],
+  ["Report unavailable", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z"]
 ]);
 const issueCompact = matchMedia("(max-width: 760px)");
 let chosenIssue = null;
@@ -298,11 +286,9 @@ function issueGroups() {
     b.items.length-a.items.length || a.r.label.localeCompare(b.r.label));
 }
 function issueDetails({r,kind,items}) {
-  const advice = (issueKinds.get(kind) || issueKinds.get("Folder error"))[1];
   if (!items.length) {
     const why = r.error || (r.updated ? "Last report " + new Date(r.updated*1000).toLocaleString() : "Waiting for a report");
-    return '<p class="issue-hint">' + esc(why) + '</p><p>' + (disconnected ?
-      "Check the connection to Observatory." : r.local ? "Check that Syncthing is running on this computer." : advice) + '</p>';
+    return '<p>' + esc(why) + '</p>';
   }
   const pending = kind === "Transfer errors" && items.every(({f}) => f.needBytes != null) ?
     items.reduce((sum,{f}) => sum + f.needBytes, 0) : 0;
@@ -323,7 +309,7 @@ function issueDetails({r,kind,items}) {
       issueGlyph("m9 6 6 6-6 6") + '</button>';
   }).join("");
   const total = pending ? sortButton("affected","pending",bytes(pending) + " pending") : "";
-  return '<p class="issue-hint">' + advice + '</p><h3>' +
+  return '<h3>' +
     sortButton("affected","name",quantity(items.length,"affected folder")) + total + '</h3>' + list;
 }
 function issues() {
@@ -342,7 +328,7 @@ function issues() {
   const list = groups.map(g => {
     const open = g === active;
     const {r,key,kind,items,tone} = g;
-    const icon = issueGlyph((issueKinds.get(kind) || issueKinds.get("Folder error"))[0]);
+    const icon = issueGlyph(issueKinds.get(kind) || issueKinds.get("Folder error"));
     const state = compact ? 'aria-expanded' : 'aria-pressed';
     return '<div class="issue-group"><button class="issue-pick ' + tone + '" data-issue-focus="' + esc(key) +
       '" data-issue="' + esc(key) + '" ' + state + '="' + open + '">' +
@@ -487,7 +473,7 @@ function swarm(known, visible) {
     '<div class="network"><svg width="' + width + '" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-label="Select a device to highlight its connections">' +
     paths + nodes + '</svg></div><div class="map-key"><span>Direct report</span><span>Peer</span>' +
     '<span>Live connection</span>' + (edges.some(edge => !edge.live) ? '<span>Configured only</span>' : '') +
-    '<small>Only links seen by reporting devices are shown.</small></div></section>';
+    '</div></section>';
 }
 const deviceIcon = type => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   typeIcons[type] + '</svg>';
@@ -583,8 +569,7 @@ function devices() {
   }).join("");
   return (known.size ? swarm(known,visible) : '') + '<div class="device-filter">' + filters + '</div>' + (current ?
     '<div class="directory"><div class="roster">' + roster + '</div>' + devicePanel(current) + '</div>' :
-    empty("No devices match this filter.")) +
-    '<p class="device-note">Direct reports include local storage. A peer without a connection here may be online elsewhere.</p>';
+    empty("No devices match this filter."));
 }
 // Count distinct Syncthing identities that report a complete local index.
 // A peer estimate is useful evidence to investigate, never a counted copy.
@@ -638,19 +623,6 @@ function coverage(row) {
   const check = differs || problems.length > 0;
   return {row,direct,peers,counted,n,lost,differs,problems,check};
 }
-function copyHint(c) {
-  if (c.lost && !c.n) return "Only the excluded device reports a current copy. Check another device and make an independent backup.";
-  if (!c.n) {
-    if (c.problems.includes("Missing path")) return "Check the missing drive or folder path. Locate a readable copy before making changes.";
-    if (c.problems.includes("Local changes")) return "Preserve the local changes separately before resolving the differences.";
-    if (c.problems.includes("Transfer errors")) return "Check failed items on the affected device and preserve the original files.";
-    return "No device reports an up-to-date copy. The files may still be there. Check the devices below for a readable copy.";
-  }
-  if (c.differs) return "Devices report different folder totals. Compare their files and ignore rules before relying on these copies.";
-  if (c.n === 1) return "Only one device reports a current copy. Check other devices and make an independent backup.";
-  if (c.n < copyTarget) return "Check for a third copy on separate storage. Keep an offsite backup you can restore.";
-  return "Check that the copies use independent storage and test restoring an offsite backup.";
-}
 function copyDetails(c) {
   const sources = c.direct.map(({id,r,f,reason}) => {
     const excluded = id === lostDevice;
@@ -665,8 +637,7 @@ function copyDetails(c) {
   }).join("");
   const estimates = [...c.peers.values()].map(({name,estimate}) =>
     '<div class="copy-source"><span>' + esc(name) + '</span><small>' + (estimate || "No direct report") + '</small></div>').join("");
-  return '<div class="copy-detail"><p>' + fa("circle-info") + copyHint(c) + '</p>' +
-    (c.differs && (!c.n || c.lost) ? '<p>Devices also report different folder totals.</p>' : '') +
+  return '<div class="copy-detail">' +
     '<div class="copy-evidence"><section><h3>Device reports</h3>' + sources + '</section>' +
     (estimates ? '<section><h3>Unconfirmed peers</h3>' + estimates + '</section>' : "") + '</div>' +
     '<button class="copy-compare" data-index="' + c.row.index + '" data-copy-key="compare-' + esc(c.row.id) +
@@ -728,8 +699,7 @@ function copySummary(all) {
     '</div></section>';
   const tools = '<div class="copy-filters">' + button("all","All folders",all.length) +
     button("check","Report issues",all.filter(c => c.check).length) +
-    (lostDevice ? button("lost","Newly at zero",all.filter(lost).length) : "") +
-    '<span>' + fa("circle-info") + 'Sync status can’t verify a backup.</span></div>';
+    (lostDevice ? button("lost","Newly at zero",all.filter(lost).length) : "") + '</div>';
   const include = filters.find(([key]) => key === copyFilter)?.[2] ||
     (copyFilter === "check" ? c => c.check : copyFilter === "lost" ? lost : () => true);
   return {summary,tools,visible:all.filter(include),lost:all.filter(lost).length};
@@ -738,7 +708,7 @@ function redundancy(filtered) {
   const select = $("#loss-device");
   const deviceOptions = reports.filter(r => r.data).map(r =>
     '<option value="' + esc(r.data.id) + '">' + esc(r.label) + '</option>').join("");
-  const options = '<option value="">Current reports</option>' + deviceOptions;
+  const options = '<option value="">Off</option>' + deviceOptions;
   if (select.innerHTML !== options) {
     select.innerHTML = options;
     if (![...select.options].some(o => o.value === lostDevice)) {
@@ -765,7 +735,7 @@ function redundancy(filtered) {
     ' last reported copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
   const missing = reports.filter(r => !r.data || stale(r));
   const warning = missing.length ? '<p class="copy-warning">Reports unavailable or stale for ' +
-    missing.map(r => esc(r.label)).join(", ") + '. Counts may be low and some folders may be missing.</p>' : "";
+    missing.map(r => esc(r.label)).join(", ") + '. Partial coverage.</p>' : "";
   return warning + preview + summary + tools + (ordered.length ?
     '<div class="copy-list">' + header + ordered.map(copyRow).join("") + '</div>' :
     '<div class="issue-empty">No folders match these filters. <button data-copy-clear>Clear filters</button></div>');
@@ -780,8 +750,8 @@ function detail() {
     const reason = view === 5 && copyReason(r,f);
     direct.push('<div class="row"><div class="line"><b>' + esc(r.label) + '</b>' +
       (reason ? badge(reason,"hold") : stale(r) ? badge("Stale", "hold") : status(f)) + '</div><p>' +
-      (r.data.volumes[f.volume] ? volumeName(r.data.volumes[f.volume]) + ' · ' : '') + esc(f.mode) + ' · ' +
-      (f.state === "paused" ? "Syncthing paused. External copies are not tracked." :
+      (r.data.volumes[f.volume] ? volumeName(r.data.volumes[f.volume]) + ' · ' : '') + esc(f.mode) +
+      (f.state === "paused" ? "" : ' · ' +
        count(f.localFiles) + ' local files · ' + bytes(f.localBytes) + ' indexed · ' +
        bytes(f.needBytes) + ' needed · ' + count(f.needDeletes) + ' pending deletions') + '</p>' +
        (stale(r) ? "Last report " + time(r.updated) : progress(f)) + '</div>');
@@ -799,7 +769,7 @@ function detail() {
   $("#detail").innerHTML = '<div class="folder-name">' + pinButton(row) +
     '<h2 id="name">' + esc(row.name) + '</h2></div><p>' + esc(row.id) +
     '</p><h3>Direct reports</h3>' + direct.join("") +
-    '<h3>Peer estimates</h3><p>Each line shows what one device reports. An index cannot verify disk contents.</p>' +
+    '<h3>Peer estimates</h3>' +
     ([...peers.entries()].map(([id,p]) => '<div class="row"><b>' + esc(p.name) + '</b> · ' +
       esc(id.slice(0,7)) + '<p>' + p.observations.join("<br>") + '</p></div>').join("") || empty("No additional peers."));
 }

@@ -150,21 +150,18 @@ const diskMap = (() => {
       (trail.length ? '<button data-up>↶ Back</button>' : '') +
       '<button class="scan" data-scan ' + (stale(r) || chosen.f.state === "paused" || scan?.pending ? "disabled" : "") +
       '>' + (scan?.pending ? "Scanning…" : focus ? "Scan again" : "Scan folder") + '</button></div>';
-    const hint = !chosen ?
-      (over ? "Indexed sizes exceed disk usage. Slices show their relative sizes." :
-       "Slices estimate used space from local indexes. Unattributed space includes other data and filesystem overhead.") +
-       (roots.some(n => n.f.nested) ? " Nested shares are excluded." : "") :
-      !r.local ? "Synced summary. Open Observatory on that device for directory scans." :
-      scan?.error || (scan?.partial ? "Partial scan. Some entries were skipped or the scan reached its limit." :
-        focus ? "Logical sizes at scan time. Select a directory to zoom in." :
-        chosen.f.state === "paused" ? "Resume this folder in Syncthing to scan it." :
-        "Scan this folder to see directory names and sizes, including ignored files. File names stay on the device.");
+    const warning = !chosen ? [
+      over && "Indexed sizes exceed disk usage",
+      roots.some(n => n.f.nested) && "Nested shares excluded"
+    ].filter(Boolean).join(" · ") : scan?.error || (scan?.partial ? "Partial scan" :
+      chosen.f.state === "paused" ? "Paused" : !r.local ? "Remote report" : "");
     return '<div class="map-frame"><div class="chart">' + title + graph +
       '<div class="capacity"><span>Used ' + bytes(v.used) + '</span>' +
       (v.total-v.used-v.free > 0 ? '<span>Reserved ' + bytes(v.total-v.used-v.free) + '</span>' : '') +
       '<span>Free ' + bytes(v.free) + '</span></div></div>' +
       '<div class="breakdown"><div class="line"><h2>' + unit + '</h2>' + controls +
-      '</div><p role="status">' + esc(hint) + '</p>' + (legend ? legendHeader : "") + '<div class="slice-list">' + (legend ||
+      '</div>' + (warning ? '<p role="status">' + esc(warning) + '</p>' : '') +
+      (legend ? legendHeader : "") + '<div class="slice-list">' + (legend ||
       empty("No directory sizes available.")) + '</div></div></div>';
   }
   function draw() {
