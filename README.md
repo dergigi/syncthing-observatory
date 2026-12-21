@@ -118,11 +118,19 @@ syncthing-observatory install
 
 Run setup on the first computer and choose which trusted peers to invite. Run it on each invited computer to accept. Setup creates or reuses the `observatory` share and starts the reporter at login. Preview with `syncthing-observatory install --dry-run`.
 
-Everyone in the share can read device names, disk usage and folder labels, even for folders they don’t share. Writers can change any report.
-
 For manual setup, share an empty folder with ID `observatory` outside other shares. Use **Send & Receive** on publishers and run `syncthing-observatory report`. Add `--once` for one update or `--label` to name the report. Viewers can use **Receive Only**.
 
-Each reporter updates a device-named JSON file about once a minute. Observatory shows the freshest report per device and uses its own local reading for itself.
+### What’s in a report?
+
+Each device updates its own JSON file about once a minute. **Reports omit API keys, passwords, file names, file contents, full paths and raw error messages.**
+
+- **Devices** — report time, names, IDs, Syncthing versions and connection status
+- **Folders** — labels, IDs, sharing peers, sync modes, file counts, sizes, progress estimates and error categories
+- **Disks** — volume names, capacity, used space and free space
+
+Only invite trusted devices. Everyone in the report share can see these details, even for folders they don’t sync. Anyone with write access can change any report.
+
+Observatory uses the latest report from each device and reads local status directly.
 
 If a synced report is more than three minutes old, Observatory marks it as stale. Check whether the reporter is running and whether Syncthing has delivered the latest file.
 
@@ -132,7 +140,7 @@ Observatory looks for Syncthing’s configuration using `syncthing paths` and co
 
 The Syncthing GUI must be reachable over TCP on IPv4 loopback. Observatory needs read access to config.xml and, for HTTPS, https-cert.pem. The dashboard and reporter read the local API key and make only GET requests. Only the interactive installer can add the reports folder, after confirmation. No mode logs in to peers.
 
-The local report refreshes about every 25 seconds. If a check fails, Observatory marks the previous report as stale. Reports omit credentials, full paths and file lists. They show folder labels, device names and volume names. When a volume has no name, Observatory uses the last part of its mount path. Folder scans run only on this computer.
+The local report refreshes about every 25 seconds. If a check fails, Observatory marks the previous report as stale. When a volume has no name, Observatory uses the last part of its mount path. Folder scans run only on this computer.
 
 ## Project notes
 

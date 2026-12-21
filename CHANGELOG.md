@@ -6,6 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- The README lists what each JSON report shares and what it leaves out.
 - README screenshots follow your browser’s color preference and show how a fictional recording studio tracks transfers, checks copies and manages disk space.
 
 ### Changed
