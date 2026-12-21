@@ -6,10 +6,11 @@ A first launch with Syncthing running must give a useful local view and show kno
 
 ## Development
 
-- Commit early and often. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and keep each commit focused on a single reviewable change.
-- Maintain [CHANGELOG.md](CHANGELOG.md) using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Describe the user impact of notable changes in the same commit, under Unreleased. Group by Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty categories.
-- Use [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Keep initial development in 0.y.z. Document the public interface before 1.0.0. After 1.0.0, bump the major version for incompatible changes, minor for compatible additions or deprecations, patch for compatible fixes.
-- On release, move the pending entries to a newest-first section headed `## [X.Y.Z] - YYYY-MM-DD`, update comparison links, and start a fresh Unreleased section. Use Git tags of the form `vX.Y.Z`. Do not create a release for each commit.
+- Commit early and often. Commit each focused, working change as soon as it is ready. Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Use `feat` for features, `fix` for fixes, and a descriptive type such as `docs` or `refactor` for other changes. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+- Fetch upstream before starting work and reconcile incoming changes. Push completed commits and verify the branch is in sync with its upstream.
+- Maintain [CHANGELOG.md](CHANGELOG.md) using [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Describe the user impact of notable changes in the same commit under `## [Unreleased]`. Consolidate related entries for readers. Group by Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty categories.
+- Follow [Semantic Versioning 2.0.0](https://semver.org/). Use plain `MAJOR.MINOR.PATCH` releases. Set the version in `syncthing_observatory/__init__.py` so the package and footer agree. Keep the public interface documented in the README. During initial development use `0.y.z`. From 1.0.0 onward, increment the major version for incompatible changes, minor for compatible additions or deprecations, and patch for compatible fixes.
+- On release, move pending entries to a newest-first section headed `## [X.Y.Z] - YYYY-MM-DD`, update comparison links, and start a fresh Unreleased section. Tag the release commit `vX.Y.Z` and push the tag. Keep published releases immutable. Do not create a release for each commit.
 - Keep Observatory read-only toward Syncthing. Never log in to other machines or execute commands on them. Verify changes in a browser with no writes to the connected services.
 
 ## Data boundary
