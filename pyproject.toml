@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "syncthing-observatory"
-version = "0.1.0-dev.0"
+dynamic = ["version"]
 description = "Observatory, a read-only companion for Syncthing"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -16,6 +16,9 @@ syncthing-observatory = "syncthing_observatory.server:main"
 [tool.setuptools]
 packages = ["syncthing_observatory"]
 include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "syncthing_observatory.__version__"}
 
 [tool.setuptools.package-data]
 syncthing_observatory = ["web/index.html", "web/app.js", "web/slices.js", "web/style.css", "web/observatory.svg"]

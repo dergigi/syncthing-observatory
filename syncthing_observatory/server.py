@@ -10,6 +10,7 @@ import time
 import webbrowser
 from urllib.parse import parse_qs
 
+from . import __version__
 from .reporting import SHARED_ID, incoming_reports
 
 ROOT = Path(__file__).resolve().parent
@@ -155,6 +156,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path in ASSETS:
             name, mime = ASSETS[self.path]
             body = (ROOT / "web" / name).read_bytes()
+            if name == "index.html":
+                body = body.replace(b"{{version}}", __version__.encode("ascii"))
         else:
             return self.send_error(404)
         self.send_response(200)
