@@ -30,7 +30,10 @@ syncthing-observatory
 
 [The dashboard](http://127.0.0.1:8765/) opens in your browser. Press Ctrl-C to stop.
 
-![Overview shows a fictional recording studio syncing seven folders across six devices, with two transfers in progress and one error.](docs/screenshots/overview.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/overview-light.png">
+  <img src="docs/screenshots/overview.png" alt="Overview shows a fictional recording studio syncing seven folders across six devices, with two transfers in progress and one error.">
+</picture>
 
 When I need a disk reading or an error message from another machine, I let Syncthing deliver it. An [optional reporter](#optional-synced-reports) on that machine writes a small JSON file into a shared folder. Each device keeps its own API key.
 
@@ -56,7 +59,10 @@ The header shows average download and upload speeds for the Syncthing instance r
 
 Each folder icon represents one synced folder. Select a folder to see which devices have a current copy, or select a group to filter the list. A single current copy needs attention. Two give you a second copy, and three or more meet the target. **Unconfirmed** means no device qualifies for the count. The files may still be there.
 
-![Redundancy shows three copies of Album masters. Two devices report directly and a third has a 100% peer estimate.](docs/screenshots/redundancy.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/redundancy-light.png">
+  <img src="docs/screenshots/redundancy.png" alt="Redundancy shows three copies of Album masters. Two devices report directly and a third has a 100% peer estimate.">
+</picture>
 
 Choose a device under **Simulate device loss** below the list to see which folders would lose their last known copy. The preview only changes the numbers on screen.
 
@@ -93,7 +99,10 @@ You can keep an optional inventory in `~/.config/syncthing-observatory/device-ty
 
 In **Storage**, the outer ring shows how much space the filesystem uses and how much is available. The folder sizes come from Syncthing’s local index. Observatory skips nested folder roots when adding them up. The total can differ from actual disk use because of sparse files, compression, hard links or an incomplete index.
 
-![The Studio SSD disk map shows 216 GB free and Album masters as the largest folder at 289.6 GB.](docs/screenshots/storage.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/storage-light.png">
+  <img src="docs/screenshots/storage.png" alt="The Studio SSD disk map shows 216 GB free and Album masters as the largest folder at 289.6 GB.">
+</picture>
 
 To see where the space goes inside a local folder, select **Scan folder**. On POSIX systems, the scan shows directory names and logical sizes up to four levels deep. File names stay on this computer. Your browser keeps the results in memory until you leave the folder or reload the page.
 
