@@ -12,6 +12,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Read-only local collection of folder status, storage and connected peers’ completion estimates.
 - A loopback server with independent local and SSH checks and last known reports for unreachable sources.
 - A searchable live folder matrix, per-disk breakdowns, transfers, issues and a comparison of direct reports with peer estimates.
+- Pin folders to the top of the overview from a row or its details. Each browser remembers its own pins in the order you added them.
 
 ### Removed
 

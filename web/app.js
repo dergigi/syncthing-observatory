@@ -15,6 +15,40 @@ const badge = (text, tone = "") => '<span class="status ' + tone + '">' + esc(te
 const meter = (fraction, tone, name) => '<progress class="' + tone + '" max="1" value="' +
   Math.min(1, Math.max(0, fraction)) + '" aria-label="' + name + '"></progress>';
 let reports = [], rows = [], view = 0, selected = null, disconnected = false;
+const pinKey = "syncthing-dashboard.pins";
+function loadPins() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(pinKey));
+    if (Array.isArray(saved)) return new Set(saved.filter(id => typeof id === "string"));
+  } catch { /* Keep pinning available when browser storage is disabled. */ }
+  return new Set();
+}
+let pins = loadPins();
+function pinButton(row) {
+  const pinned = pins.has(row.id);
+  return '<button class="pin" data-pin="' + row.index + '" aria-pressed="' + pinned +
+    '" aria-label="Pin ' + esc(row.name) + '" title="' + (pinned ? "Unpin folder" : "Pin folder") + '">' +
+    '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M14 3l7 7-3 1-4 4v4l-9-9h4l4-4zM10 14l-7 7"/></svg></button>';
+}
+function togglePin(row) {
+  if (pins.has(row.id)) pins.delete(row.id);
+  else pins.add(row.id);
+  try {
+    localStorage.setItem(pinKey, JSON.stringify([...pins]));
+    $("#pin-warning").hidden = true;
+  } catch {
+    $("#pin-warning").hidden = false;
+  }
+  render();
+}
+window.addEventListener("storage", event => {
+  if (event.key === pinKey || event.key === null) {
+    pins = loadPins();
+    render();
+  }
+});
 const stale = r => disconnected || r.error || Date.now()/1000 - r.updated > 65;
 const status = f => {
   if (f.issue) return badge(f.issue, f.issue === "Local changes" ? "hold" : "bad");
@@ -55,8 +89,8 @@ function overview(filtered) {
   if (!filtered.length) return empty("No matching folders reported.");
   return '<div class="panel"><table><thead><tr><th>Folder</th>' +
     reports.map(r => '<th>' + esc(r.label) + (r.data && !stale(r) ? '' : ' · unavailable') + '</th>').join("") +
-    '</tr></thead><tbody>' + filtered.map(row => '<tr><td>' + folder(row) +
-      '<small>' + bytes(row.size) + ' indexed</small></td>' +
+    '</tr></thead><tbody>' + filtered.map(row => '<tr><td><div class="folder-name">' + pinButton(row) +
+      '<div>' + folder(row) + '<small>' + bytes(row.size) + ' indexed</small></div></div></td>' +
       reports.map(r => {
         const f = r.data?.folders[row.id];
         return '<td>' + (!r.data ? "Unknown" : !f ? "—" : '<button data-index="' + row.index + '">' +
@@ -130,13 +164,16 @@ function detail() {
       peers.set(id,item);
     }
   }
-  $("#detail").innerHTML = '<h2 id="name">' + esc(row.name) + '</h2><p>' + esc(row.id) +
+  $("#detail").innerHTML = '<div class="folder-name">' + pinButton(row) +
+    '<h2 id="name">' + esc(row.name) + '</h2></div><p>' + esc(row.id) +
     '</p><h3>Direct reports</h3>' + direct.join("") +
     '<h3>Peer estimates</h3><p>Each line shows what one device reports. An index cannot verify disk contents.</p>' +
     ([...peers.entries()].map(([id,p]) => '<div class="row"><b>' + esc(p.name) + '</b> · ' +
       esc(id.slice(0,7)) + '<p>' + p.observations.join("<br>") + '</p></div>').join("") || empty("No additional peers."));
 }
 function render() {
+  const focused = document.activeElement;
+  const focusedId = rows[focused.dataset.pin]?.id;
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
   $("#live").textContent = disconnected ? "Dashboard disconnected" : live + " of " + reports.length + " sources live";
@@ -150,7 +187,10 @@ function render() {
     if (f.globalBytes != null && !stale(r)) row.size = Math.max(row.size || 0, f.globalBytes);
     unique.set(id,row);
   }
-  rows = [...unique.values()].sort((a,b) => b.active-a.active || a.name.localeCompare(b.name));
+  const order = new Map([...pins].map((id,i) => [id, i]));
+  const rank = row => order.get(row.id) ?? pins.size;
+  rows = [...unique.values()].sort((a,b) =>
+    rank(a)-rank(b) || b.active-a.active || a.name.localeCompare(b.name));
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
   $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues"][view];
@@ -158,6 +198,11 @@ function render() {
   $("#content").innerHTML = view === 0 ? overview(filtered) : view === 1 ? storage() : activity(filtered);
   if ($(".panel")) $(".panel").scrollLeft = scroll;
   if ($("dialog").open) detail();
+  if (focusedId) {
+    const index = rows.find(row => row.id === focusedId)?.index;
+    const scope = $("dialog").open ? "#detail" : "#content";
+    $(scope + ' [data-pin="' + index + '"]')?.focus({preventScroll:true});
+  }
 }
 nav.forEach((button,index) => button.onclick = () => {
   view = index;
@@ -166,12 +211,18 @@ nav.forEach((button,index) => button.onclick = () => {
 });
 $("input").oninput = render;
 $("#content").onclick = e => {
+  const pin = e.target.closest("[data-pin]");
+  if (pin) return togglePin(rows[pin.dataset.pin]);
   const button = e.target.closest("[data-index]");
   if (!button) return;
   selected = rows[button.dataset.index].id;
   detail();
   $("dialog").showModal();
   $("dialog").scrollTop = 0;
+};
+$("#detail").onclick = e => {
+  const pin = e.target.closest("[data-pin]");
+  if (pin) togglePin(rows[pin.dataset.pin]);
 };
 async function poll() {
   try {

@@ -54,6 +54,14 @@ th:first-child {background:#f9fbfc}
 tr:last-child td {border:0}
 tbody tr:hover td {background:#f6fafc}
 td button,.folder {font-weight:600; text-align:left; overflow-wrap:anywhere}
+.folder-name {display:flex; align-items:center; gap:7px}
+.folder-name > div {min-width:0}
+.pin {display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:8px; color:#728598; fill:none}
+.pin svg {margin:0}
+.pin:hover,.pin[aria-pressed=true] {background:#def6f0; color:var(--green)}
+.pin[aria-pressed=true] {fill:currentColor}
+.pin[aria-pressed=true]:hover {background:#c9ebe4}
+#pin-warning {color:#915900; margin-bottom:10px}
 td small {margin-top:3px}
 td progress {max-width:170px}
 .empty {padding:26px; text-align:center}
@@ -72,7 +80,7 @@ dialog h3 {margin-top:22px}
   .bar {gap:5px}
   .brand {font-size:19px}
   td,th {min-width:145px; padding:10px}
-  td:first-child,th:first-child {min-width:124px; max-width:130px}
+  td:first-child,th:first-child {min-width:152px; max-width:160px}
   article {padding:14px}
   .toolbar {gap:8px}
   input {width:100%}
