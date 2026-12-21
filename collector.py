@@ -129,6 +129,7 @@ def collect(api):
     connected = {i: bool(link.get("connected")) for i, link in links.items()}
     volumes = {}
     folders = {}
+    roots = {}
     for config in api.get("config/folders"):
         fid = config["id"]
         peers = {}
@@ -159,10 +160,26 @@ def collect(api):
                     issue=issue(status), peers=peers,
                     volume=volume(config["path"], volumes))
         folders[fid] = item
+        if item["volume"]:
+            try:
+                roots[fid] = Path(config["path"]).expanduser().resolve(strict=True)
+            except (OSError, RuntimeError):
+                pass
+    for fid, path in roots.items():
+        folders[fid]["nested"] = any(
+            (parent in path.parents or (parent == path and other < fid))
+            and folders[other]["volume"] == folders[fid]["volume"]
+            and folders[other]["localBytes"] is not None
+            for other, parent in roots.items() if other != fid)
     return dict(id=me, names=names, links=connected, volumes=volumes,
                 folders=folders, checked=int(time.time()))
 
 
 if __name__ == "__main__":
     path = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else discover()
-    print(json.dumps(collect(API(path))))
+    request = globals().get("SCAN_REQUEST")
+    if request:
+        # The dashboard prepends scanner.py only for an explicit scan.
+        print(json.dumps(scan(API(path), *request)))
+    else:
+        print(json.dumps(collect(API(path))))

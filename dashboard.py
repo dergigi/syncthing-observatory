@@ -9,12 +9,15 @@ import subprocess
 import sys
 import threading
 import time
+from urllib.parse import parse_qs
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = Path.home() / ".config" / "syncthing-dashboard" / "sources.json"
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/slices.js": ("slices.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
 INTERVAL = 25
+SCAN_LOCK = threading.Lock()
 
 
 def command(source):
@@ -71,6 +74,39 @@ class Source:
             time.sleep(INTERVAL)
 
 
+def scan_tree(sources, query):
+    try:
+        params = parse_qs(query, strict_parsing=True, max_num_fields=2, errors="strict")
+        index, folder = params["source"][0], params["folder"][0]
+        if not re.fullmatch(r"[0-9]{1,6}", index):
+            raise ValueError()
+        source = sources[int(index)]
+        report = source.report
+        if report["error"] or not report["data"] or time.time() - report["updated"] > 65:
+            return dict(error="Wait for a live device report before scanning.")
+        item = report["data"]["folders"][folder]
+        if not item["volume"] or item["state"] == "paused":
+            return dict(error="This folder is paused or unavailable.")
+    except (ValueError, KeyError, IndexError):
+        return dict(error="Unknown source or folder.")
+    if not SCAN_LOCK.acquire(blocking=False):
+        return dict(error="Another scan is running. Please try again shortly.")
+    try:
+        # Pass data as an escaped string tuple over stdin, never as shell arguments.
+        request = ascii((folder, item["volume"])).encode("ascii")
+        program = ((ROOT / "scanner.py").read_bytes() + b"\nSCAN_REQUEST = " +
+                   request + b"\n" + (ROOT / "collector.py").read_bytes())
+        result = subprocess.run(source.command, input=program, capture_output=True,
+                                timeout=50, check=True)
+        return json.loads(result.stdout)
+    except subprocess.TimeoutExpired:
+        return dict(error="Scan timed out. Try again when the device is less busy.")
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return dict(error="Unable to scan. Check the folder mount, marker and access permissions.")
+    finally:
+        SCAN_LOCK.release()
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -78,11 +114,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") != "127.0.0.1:%s" % self.server.server_port:
             return self.send_error(403)
-        if self.path == "/api/snapshot":
+        if self.path == "/api/snapshot" or self.path.startswith("/api/tree?"):
             if self.headers.get("X-Dashboard") != "1":
                 return self.send_error(403)
             mime = "application/json"
-            body = json.dumps([s.report for s in self.server.sources]).encode()
+            if self.path == "/api/snapshot":
+                data = [s.report for s in self.server.sources]
+            else:
+                data = scan_tree(self.server.sources, self.path.partition("?")[2])
+            body = json.dumps(data).encode()
         elif self.path in ASSETS:
             name, mime = ASSETS[self.path]
             body = (ROOT / "web" / name).read_bytes()

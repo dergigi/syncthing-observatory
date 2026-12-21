@@ -17,6 +17,12 @@ The collector looks for the local Syncthing config using `syncthing paths` and c
 
 Use the pin beside a folder to keep it at the top of Overview. Pins are stored by folder ID in this browser’s local storage.
 
+## Disk map
+
+The outer capacity ring shows filesystem use and available space. The folder breakdown estimates how much of the used space is accounted for by local Syncthing indexes. Nested roots are excluded from the total. Sparse files, compression, hard links and incomplete indexes can cause differences.
+
+Choose a share and select **Scan folder** to read directory sizes on demand. On POSIX systems the collector returns directory names and logical sizes up to four levels deep. File names stay on the host. This includes ignored files and counts hard links separately. Symlinks, Syncthing metadata and other filesystems are skipped. The scan stops after 30 seconds or 400,000 entries. Partial results are marked. The browser keeps the current scan in memory until you leave the folder or reload.
+
 ## Optional direct reports
 
 To replace automatic local discovery, create `~/.config/syncthing-dashboard/sources.json` outside the checkout and restart. Use a JSON array with one object per source. Include `{}` for local discovery. Each source accepts optional fields.

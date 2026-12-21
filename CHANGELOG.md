@@ -15,6 +15,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Pin folders to the top of the overview from a row or its details. Each browser remembers its own pins in the order you added them.
 - Group volumes by device and show volume names in the overview, storage and folder details. macOS reports include internal or external when available.
 - Browse direct reports and known peers in Devices, including shared folders and observed connections.
+- Identify nested shares and collect bounded directory summaries on demand for disk analysis.
 
 ### Fixed
 
