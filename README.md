@@ -59,13 +59,17 @@ The scan includes ignored files and counts each hard link separately. It skips s
 
 Install the same package on each device you want a report from. You can leave the rest of your devices as ordinary Syncthing peers.
 
-Choose a viewer you trust. Reports include device and volume names, peer IDs, folder labels and health information. The viewer can see details about folders you haven’t shared with it.
+Everyone in the report folder can read every report. That includes device and volume names, peer IDs, folder labels and health information, even for folders the devices don’t share. Anyone who can write to the folder can also change someone else’s report. Share it only with devices you trust.
 
-1. On the reporting device, run `syncthing-observatory report`. From a checkout, use `python3 -B -m syncthing_observatory report`. The reporter prints a folder ID and waits.
-2. In Syncthing on that device, create an empty **Send Only** folder with the printed ID. Keep it separate from existing synced folders and share it only with the viewer.
-3. On the viewer, accept the share as **Receive Only** in a new directory. Keep the default folder marker. Observatory finds the folder automatically.
+1. In Syncthing, create a new folder with the folder ID `observatory`. Give it an empty directory outside your other shares and keep the default folder marker.
+2. Share it with the other devices. Use **Send & Receive** on each device that publishes a report. A device that only views reports can use **Receive Only**.
+3. On each publisher, run `syncthing-observatory report`. From a checkout, use `python3 -B -m syncthing_observatory report`. Start it at login for continuous updates or add `--once` to write a single report.
 
-Use a separate share for each reporter. While running, the reporter replaces `status.json` about once a minute. Start it at login for continuous updates or add `--once` to write a single report.
+Each publisher updates a JSON file about once a minute. The filename comes from its Syncthing device name or the label you give it with `--label`. Use a distinct name for each publisher.
+
+Open Observatory on any device in the share. It reads all valid reports in the top level of the folder automatically. If several files describe the same device, the newest report wins. The viewer always uses its own local reading for itself. Run the reporter alongside the viewer if you want to share that reading too.
+
+If you’re switching from a private one-way share, pause the old report share before starting the new publisher. The reporter won’t choose between two writable report folders.
 
 Observatory marks reports older than three minutes as stale. If you see that label, check whether the reporter is running and whether Syncthing has delivered the latest file.
 

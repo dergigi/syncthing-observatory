@@ -11,16 +11,20 @@ Use one package in two modes. The viewer runs the local web interface. The repor
 ```mermaid
 flowchart LR
     A[Local Syncthing API] --> B[Reporter]
-    B --> C[Send-only folder]
-    C -->|Syncthing| D[Receive-only folder]
+    B --> C[Device JSON file]
+    C -->|Syncthing| D[Shared report folder]
     D --> E[Viewer]
     F[Viewer's local Syncthing API] --> E
     E --> G[Browser]
 ```
 
-Each dedicated share has exactly two members. The folder ID uses the reporter’s first seven device ID characters for discovery. The viewer checks the full expected identity against the report. That check catches mix-ups. It does not independently authenticate the status or protect against a compromised writer. Only share with trusted devices.
+The viewer discovers the shared folder by its Syncthing ID, `observatory`. Each member can read all reports. Any writer can claim another device’s identity. Only share this folder with trusted devices.
 
-The reporter atomically replaces one status.json file after each successful collection. The versioned JSON contains the collection time, device ID, display names, connection state, folder membership, normalized folder status, counts, peer estimates and volume summaries. Credentials, configuration paths, raw errors, directory trees and file lists stay local. The viewer accepts bounded, validated data only and cannot request commands from the reporter.
+Each reporter writes a temporary file and publishes the completed JSON under a filesystem-safe device name. If the filename is already taken by another device or an unrelated file, the reporter appends a device ID suffix. The viewer checks every top-level JSON report, skipping hidden files, temporary files, Syncthing conflict copies, symlinks and invalid reports. Reports are limited to 2 MiB each. The viewer keeps the latest collection per full device ID and uses its own local reading for itself.
+
+The versioned JSON contains the collection time, device ID, display names, connection state, folder membership, normalized folder status, counts, peer estimates and volume summaries. Credentials, configuration paths, raw errors, directory trees and file lists stay local. The viewer cannot request commands from the reporter.
+
+Private two-device shares still use `observatory-` followed by the reporter’s first seven device ID characters in lowercase. The sender writes `status.json` in Send Only mode. The Receive Only viewer checks the full device ID against its configured peer. A reporter requires exactly one active writable report folder.
 
 The viewer uses the collection timestamp, never the sync arrival time. A stale report may indicate a suspended machine, a stopped reporter, a sync failure or an unavailable API. It does not establish that the device is offline. If the share itself stops syncing, the latest failure may never arrive. Keep clocks synchronized and verify important events on the source.
 
