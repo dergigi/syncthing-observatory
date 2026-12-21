@@ -707,6 +707,54 @@ function swarm(known, visible) {
 }
 const deviceIcon = type => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   typeIcons[type] + '</svg>';
+function deviceId(id) {
+  return '<span class="id-prefix" title="' + esc(id) + '">' + esc(id.slice(0,7)) +
+    '<button type="button" class="copy-id" data-copy-id="' + esc(id) +
+    '" title="Copy full device ID" aria-label="Copy full Syncthing device ID">' +
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' +
+    '<rect x="5.5" y="5.5" width="9" height="9" rx="1.5"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5"/></svg>' +
+    checkmark + '</button><span class="sr-only" role="status"></span></span>';
+}
+// Plain HTTP on a private network may have no Clipboard API.
+function copySelection(id) {
+  const field = document.createElement("textarea");
+  field.className = "sr-only";
+  field.readOnly = true;
+  field.value = id;
+  const previous = document.activeElement;
+  document.body.append(field);
+  try {
+    field.focus({preventScroll:true});
+    field.select();
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    previous?.focus({preventScroll:true});
+  }
+}
+async function copyDeviceId(id) {
+  let copied = false;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(id);
+      copied = true;
+    } catch { /* Try selection-based copying below. */ }
+  }
+  if (!copied && !copySelection(id)) {
+    window.prompt("Copy the full Syncthing device ID",id);
+    return;
+  }
+  const button = $(".copy-id");
+  if (button?.dataset.copyId !== id) return;
+  button.classList.add("copied");
+  button.nextElementSibling.textContent = "Device ID copied";
+  setTimeout(() => {
+    button.classList.remove("copied");
+    button.nextElementSibling.textContent = "";
+  },1500);
+}
 function devicePanel(item) {
   const {id,report,folders} = item;
   const direct = !!report;
@@ -744,7 +792,7 @@ function devicePanel(item) {
         '<small>' + (notes.join(" · ") || "No estimate") + '</small>') + '</div>';
   }).join("");
   return '<section class="device-profile"><div class="device-heading">' + identity +
-    '<span class="id-prefix" title="' + esc(id) + '">' + esc(id.slice(0,7)) + '</span></div>' +
+    deviceId(id) + '</div>' +
     connections + '<div class="device-folders"><div class="line">' +
     sortButton(scope,"name","Shared folders (" + count(folders.size) + ")") +
     (direct ? sortButton(scope,"size","Local index","desc") + sortButton(scope,"status","Status") :
@@ -1182,6 +1230,8 @@ function render() {
   if ($(".roster")) {
     $(".roster").scrollTop = rosterTop;
     $(".device-profile").scrollTop = profileTop;
+    if (focused.dataset.copyId)
+      $('[data-copy-id="' + CSS.escape(focused.dataset.copyId) + '"]')?.focus({preventScroll:true});
     if (focused.dataset.device || focused.dataset.group) {
       const attr = focused.dataset.device ? "device" : "group";
       const scope = mapFocus ? ".network " : attr === "device" ? ".roster " : "";
@@ -1307,6 +1357,8 @@ window.addEventListener("storage", event => {
   }
 });
 $("#content").onclick = e => {
+  const copy = e.target.closest("[data-copy-id]");
+  if (copy) return copyDeviceId(copy.dataset.copyId);
   const sort = e.target.closest("[data-sort-key]");
   if (sort) {
     const {sortScope:scope, sortKey:key, sortNext:dir} = sort.dataset;
