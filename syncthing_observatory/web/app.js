@@ -818,7 +818,7 @@ function peerState(r,f,id,p) {
   if (p.remoteState === "notSharing") return "Not sharing back";
   if (p.remoteState !== "valid") return "Connected · folder status unavailable";
   if (!Number.isFinite(p.completion)) return "Sharing · estimate unavailable";
-  const details = [Math.floor(p.completion*100)/100 + "% estimated"];
+  const details = [Math.floor(p.completion*100)/100 + "% (estimated)"];
   if (p.needBytes > 0) details.push(bytes(p.needBytes) + " left");
   if (p.needItems > 0) details.push(quantity(p.needItems,"item") + " pending");
   if (p.needDeletes > 0) details.push(quantity(p.needDeletes,"deletion"));
@@ -899,18 +899,17 @@ function copyDetails(c) {
     return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
       (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Up to date","good")) + '</div>';
   }).join("");
-  function peerSection(heading, peers) {
-    if (!peers.length) return "";
-    return '<h3>' + heading + '</h3>' + peers.map(({id,name,observations}) => {
-      const lines = peerObservations(id,observations);
-      return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
-        lines.join("<br>") + '</small></div>' + (id === lostDevice ? badge("Excluded in preview") : "") + '</div>';
-    }).join("");
-  }
-  const peers = peerSection("Estimated copies",c.estimated) + peerSection("Unconfirmed peers",c.unconfirmed);
+  const estimates = c.estimated.map(({id,name,observations}) => {
+    const via = observations.map(({r}) => esc(r.label)).join(", ");
+    return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>Via ' + via + '</small></div>' +
+      (id === lostDevice ? badge("Excluded in preview") : badge("100% (estimated)","good")) + '</div>';
+  }).join("");
+  const peers = c.unconfirmed.map(({id,name,observations}) =>
+    '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
+    peerObservations(id,observations).join("<br>") + '</small></div></div>').join("");
   return '<div class="copy-detail">' +
-    '<div class="copy-evidence"><section><h3>Device reports</h3>' + sources + '</section>' +
-    (peers ? '<section>' + peers + '</section>' : "") + '</div>' +
+    '<div class="copy-evidence"><section><h3>Device reports</h3>' + sources + estimates + '</section>' +
+    (peers ? '<section><h3>Unconfirmed peers</h3>' + peers + '</section>' : "") + '</div>' +
     '<button class="copy-compare" data-index="' + c.row.index + '" data-copy-key="compare-' + esc(c.row.id) +
     '">Compare folder details</button></div>';
 }

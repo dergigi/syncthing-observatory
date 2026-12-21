@@ -54,6 +54,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Estimated copies appear alongside direct reports with a green **100% (estimated)** pill and the observing device’s name.
+
 - Redundancy includes fully synced peer estimates in copy totals and device-loss previews. Solid drives indicate direct reports and outlined drives indicate estimates.
 
 - Renamed the Redundancy filter from **Report issues** to **Needs review**. It includes ordinary sync activity as well as errors.
