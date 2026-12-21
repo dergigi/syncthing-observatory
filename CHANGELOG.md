@@ -15,6 +15,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Pin folders to the top of the overview from a row or its details. Each browser remembers its own pins in the order you added them.
 - Group volumes by device and show volume names in the overview, storage and folder details. macOS reports include internal or external when available.
 
+### Fixed
+
+- Recover after a timed-out folder request so subsequent folders can still report.
+
 ### Removed
 
 - Retired the offline mockups ahead of the live dashboard.

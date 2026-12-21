@@ -56,9 +56,13 @@ class API:
                 client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
             self.client = client
         url = "/rest/" + endpoint + ("?" + urlencode(params) if params else "")
-        self.client.request("GET", url, headers={"X-API-Key": self.key})
-        response = self.client.getresponse()
-        data = response.read()
+        try:
+            self.client.request("GET", url, headers={"X-API-Key": self.key})
+            response = self.client.getresponse()
+            data = response.read()
+        except (OSError, http.client.HTTPException) as exc:
+            self.client.close()
+            raise OSError("API request failed") from exc
         if response.status != 200:
             raise OSError("API unavailable")
         return json.loads(data)
