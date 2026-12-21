@@ -196,7 +196,7 @@ function source(r) {
   const d = r.data, folders = entries(r), bad = health.get(r).count;
   const state = !d ? statusMark(r.error || "Connecting", r.error ? "bad" : "") :
     stale(r) ? statusMark("Stale") : bad ? issueLink(r, bad) : statusMark("Reporting", "good");
-  const origin = r.local ? "Local" : "Synced report";
+  const origin = r.local ? "Local" : stale(r) ? "Stale" : "Reporting";
   return '<article><div class="source-heading"><div><h2>' + esc(r.label) + '</h2>' +
     (d && r.label !== origin ? '<small>' + origin + '</small>' : '') + '</div>' + state + '</div>' +
     (d ? '<p class="source-meta"><span>' + quantity(folders.length,"folder") + ' · ' +

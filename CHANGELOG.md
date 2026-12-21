@@ -56,6 +56,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Overview labels remote devices **Reporting** or **Stale** according to report freshness.
+
 - Status icons replace pills. Checkmarks keep healthy folders quiet, active transfers show progress, and errors retain their labels and clickable device issue counts. Sync icons respect reduced motion.
 
 - Estimated copies appear alongside direct reports with **100% (est.)** and the observing device’s name.
