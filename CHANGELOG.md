@@ -48,6 +48,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Folder pins, sync states, issue types and device controls now use Font Awesome icons.
+
 - All six tabs pair labels with Font Awesome icons. Search fields have a magnifying glass and a shorter prompt on narrow Redundancy screens.
 
 - Redundancy shows how many folders meet the three-copy target. Select a row to see folders with that many current copies. Folders without a confirmed copy are labeled unconfirmed.

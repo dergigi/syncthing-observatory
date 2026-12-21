@@ -118,6 +118,8 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .device-version {color:var(--green); font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
 .device-version.muted {color:var(--muted); font-weight:400}
 .identity .device-version {margin-top:4px}
+.roster-details .fa {font-size:11px; margin-right:5px; color:#7891a4}
+.routes .fa,#detail h3 .fa {color:#537289}
 .roster b {color:var(--muted); font-weight:500; font-size:13px}
 .presence {height:9px; width:9px; border-radius:50%; background:#079e85}
 .presence.away {background:none; border:1.5px solid #94a6b0}
@@ -148,6 +150,8 @@ article p {margin-top:5px}
 small {display:block; font-size:12px; font-weight:400}
 main.wrap {padding-bottom:40px}
 .status {font-size:12px; font-weight:600; display:inline-block; color:var(--muted); white-space:nowrap; padding:4px 9px; background:#eef2f6; border-radius:7px}
+.status.with-icon::before {display:none}
+.status.with-icon .fa {margin:0 6px 0 0; font-size:13px}
 .good {color:var(--green); background:#e5f7f1}
 .bad {color:var(--red); background:#fff0ec}
 .issue-link {position:relative; text-decoration:none}
@@ -169,11 +173,12 @@ main.wrap {padding-bottom:40px}
 .issue-pick:hover {color:var(--ink); background:#eef4f7}
 .issue-pick:is([aria-pressed=true],[aria-expanded=true]) {background:#e2f5ef; box-shadow:inset 4px 0 var(--green)}
 .issue-icon {width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:var(--paper); color:var(--tone)}
+.issue-icon .fa,.issue-empty .fa {font-size:18px}
 .issue-name {overflow-wrap:anywhere; line-height:1.35}
 .issue-name b {font-size:15px; font-weight:650; letter-spacing:-.25px}
 .issue-name small {font-size:13px; margin-top:3px}
 .issue-count {font-size:18px; font-weight:600; letter-spacing:-.5px}
-.issue-pick > svg,.issue-folder > svg:last-child {width:15px; height:15px; color:#718699; grid-column:-2}
+.issue-pick > svg,.issue-folder > svg:last-child {width:13px; height:13px; color:#718699; grid-column:-2}
 .issue-detail {padding:26px 30px 18px; overflow-wrap:anywhere; min-width:0}
 .issue-heading {display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; margin-bottom:9px}
 .issue-heading h2 {font-size:23px; letter-spacing:-.65px}
@@ -182,7 +187,7 @@ main.wrap {padding-bottom:40px}
 .issue-detail h3 {display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:14px 0 0}
 .issue-detail h3 button + button {margin-right:30px}
 .issue-folder {display:grid; width:100%; grid-template-columns:20px minmax(0,1fr) auto 15px; align-items:center; gap:12px; min-height:51px; padding:11px 3px; border-top:1px solid #e6ecf0; font-weight:600; text-align:left}
-.issue-folder svg:first-child {color:var(--green); width:19px; height:19px}
+.issue-folder svg:first-child {color:#638099; width:17px; height:17px}
 .issue-label {overflow-wrap:anywhere}
 .issue-folder small {font-size:13px; display:flex; align-items:center; gap:12px}
 .issue-share {width:86px}
@@ -269,10 +274,10 @@ tbody tr:hover td.local-column {background:#e2f5f1}
 td button,.folder {font-weight:600; text-align:left; overflow-wrap:anywhere}
 .folder-name {display:flex; align-items:center; gap:7px}
 .folder-name > div {min-width:0}
-.pin {display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:8px; color:#728598; fill:none}
-.pin svg {margin:0}
+.pin {display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:8px; color:#8399a9}
+.pin .fa {margin:0; font-size:15px; transform:rotate(35deg)}
+.pin[aria-pressed=true] .fa {transform:none}
 .pin:hover,.pin[aria-pressed=true] {background:#def6f0; color:var(--green)}
-.pin[aria-pressed=true] {fill:currentColor}
 .pin[aria-pressed=true]:hover {background:#c9ebe4}
 #pin-warning {color:#915900; margin-bottom:10px}
 td small {margin-top:3px}
@@ -342,6 +347,8 @@ dialog h3 {margin-top:22px}
 @media(max-width:680px){
   .directory {grid-template-columns:1fr}
   .roster {max-height:232px; border-right:0; border-bottom:1px solid var(--edge)}
+  .swarm-top {padding:12px 14px; gap:9px}
+  .swarm-top button {padding:7px 8px; font-size:12px}
   .device-filter button {font-size:12px; padding:6px 7px}
   .device-profile {max-height:none; padding:0 13px 10px}
   .identity h2 {font-size:20px}
@@ -386,7 +393,7 @@ dialog h3 {margin-top:22px}
 }
 .copies-view .toolbar {margin:16px 0}
 .copies-view h1 {font-size:26px}
-.copies-view #content .fa {margin:0; flex:none}
+#content :is(.copy-summary,.copy-warning,.copy-filters,.copy-entry) .fa {margin:0}
 #copy-guide {display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px; margin-top:16px; font-size:13px}
 #copy-guide[hidden] {display:none}
 #copy-guide a {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}

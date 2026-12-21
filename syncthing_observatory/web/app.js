@@ -3,6 +3,19 @@
 // https://fontawesome.com/license/free · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 // Solid and regular SVGs reduced to viewBox width and path data for local, offline use.
 const iconPaths = {
+  "arrow-rotate-left": [512,"M256 64c-56.8 0-107.9 24.7-143.1 64l47.1 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 192c-17.7 0-32-14.3-32-32L0 32C0 14.3 14.3 0 32 0S64 14.3 64 32l0 54.7C110.9 33.6 179.5 0 256 0 397.4 0 512 114.6 512 256S397.4 512 256 512c-87 0-163.9-43.4-210.1-109.7-10.1-14.5-6.6-34.4 7.9-44.6s34.4-6.6 44.6 7.9c34.8 49.8 92.4 82.3 157.6 82.3 106 0 192-86 192-192S362 64 256 64z"],
+  "arrows-rotate": [512,"M65.9 228.5c13.3-93 93.4-164.5 190.1-164.5 53 0 101 21.5 135.8 56.2 .2 .2 .4 .4 .6 .6l7.6 7.2-47.9 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-128c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 53.4-11.3-10.7C390.5 28.6 326.5 0 256 0 127 0 20.3 95.4 2.6 219.5 .1 237 12.2 253.2 29.7 255.7s33.7-9.7 36.2-27.1zm443.5 64c2.5-17.5-9.7-33.7-27.1-36.2s-33.7 9.7-36.2 27.1c-13.3 93-93.4 164.5-190.1 164.5-53 0-101-21.5-135.8-56.2-.2-.2-.4-.4-.6-.6l-7.6-7.2 47.9 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 320c-8.5 0-16.7 3.4-22.7 9.5S-.1 343.7 0 352.3l1 127c.1 17.7 14.6 31.9 32.3 31.7S65.2 496.4 65 478.7l-.4-51.5 10.7 10.1c46.3 46.1 110.2 74.7 180.7 74.7 129 0 235.7-95.4 253.4-219.5z"],
+  "circle-check": [512,"M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-464a208 208 0 1 0 0 416 208 208 0 1 0 0-416zm70.7 121.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L243.4 366.1c-4.1 5.7-10.5 9.3-17.5 9.8-7 .5-13.9-2-18.8-6.9l-55.9-55.9c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l36 36 105.6-145.2z"],
+  "circle-pause": [512,"M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 184c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 144c0 13.3 10.7 24 24 24s24-10.7 24-24l0-144zm112 0c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 144c0 13.3 10.7 24 24 24s24-10.7 24-24l0-144z"],
+  "circle-question": [512,"M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm0-336c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"],
+  "clock": [512,"M464 256a208 208 0 1 1 -416 0 208 208 0 1 1 416 0zM0 256a256 256 0 1 0 512 0 256 256 0 1 0 -512 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"],
+  "eye": [576,"M288 32c-80.8 0-145.5 36.8-192.6 80.6-46.8 43.5-78.1 95.4-93 131.1-3.3 7.9-3.3 16.7 0 24.6 14.9 35.7 46.2 87.7 93 131.1 47.1 43.7 111.8 80.6 192.6 80.6s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1 3.3-7.9 3.3-16.7 0-24.6-14.9-35.7-46.2-87.7-93-131.1-47.1-43.7-111.8-80.6-192.6-80.6zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64-11.5 0-22.3-3-31.7-8.4-1 10.9-.1 22.1 2.9 33.2 13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-12.2-45.7-55.5-74.8-101.1-70.8 5.3 9.3 8.4 20.1 8.4 31.7z"],
+  "file-pen": [640,"M128.1 0c-35.3 0-64 28.7-64 64l0 384c0 35.3 28.7 64 64 64l146.2 0 10.9-54.5c4.3-21.7 15-41.6 30.6-57.2l132.2-132.2 0-97.5c0-17-6.7-33.3-18.7-45.3L322.8 18.7C310.8 6.7 294.5 0 277.6 0L128.1 0zM389.6 176l-93.5 0c-13.3 0-24-10.7-24-24l0-93.5 117.5 117.5zM332.3 466.9l-11.9 59.6c-.2 .9-.3 1.9-.3 2.9 0 8 6.5 14.6 14.6 14.6 1 0 1.9-.1 2.9-.3l59.6-11.9c12.4-2.5 23.8-8.6 32.7-17.5l118.9-118.9-80-80-118.9 118.9c-8.9 8.9-15 20.3-17.5 32.7zm267.8-123c22.1-22.1 22.1-57.9 0-80s-57.9-22.1-80 0l-28.8 28.8 80 80 28.8-28.8z"],
+  "folder-minus": [512,"M448 448L64 448c-35.3 0-64-28.7-64-64L0 96C0 60.7 28.7 32 64 32l138.7 0c13.8 0 27.3 4.5 38.4 12.8l38.4 28.8c5.5 4.2 12.3 6.4 19.2 6.4L448 80c35.3 0 64 28.7 64 64l0 240c0 35.3-28.7 64-64 64zM184 240c-13.3 0-24 10.7-24 24s10.7 24 24 24l144 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-144 0z"],
+  "lock": [384,"M128 96l0 64 128 0 0-64c0-35.3-28.7-64-64-64s-64 28.7-64 64zM64 160l0-64C64 25.3 121.3-32 192-32S320 25.3 320 96l0 64c35.3 0 64 28.7 64 64l0 224c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 224c0-35.3 28.7-64 64-64z"],
+  "plug-circle-xmark": [640,"M192-32c17.7 0 32 14.3 32 32l0 96 128 0 0-96c0-17.7 14.3-32 32-32s32 14.3 32 32l0 96 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l0 48.7c-98.6 8.1-176 90.7-176 191.3 0 27.3 5.7 53.3 16 76.9l0 3.1c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-66.7C165.2 398.1 96 319.1 96 224l0-64c-17.7 0-32-14.3-32-32S78.3 96 96 96l64 0 0-96c0-17.7 14.3-32 32-32zM496 256a144 144 0 1 1 0 288 144 144 0 1 1 0-288zm59.3 107.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0l-36.7 36.7-36.7-36.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6l36.7 36.7-36.7 36.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l36.7-36.7 36.7 36.7c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6l-36.7-36.7 36.7-36.7z"],
+  "server": [448,"M64 32C28.7 32 0 60.7 0 96l0 64c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 32zm216 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm56 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zM64 288c-35.3 0-64 28.7-64 64l0 64c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 288zm216 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm56 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"],
+  "thumbtack": [384,"M32 32C32 14.3 46.3 0 64 0L320 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-29.5 0 10.3 134.1c37.1 21.2 65.8 56.4 78.2 99.7l3.8 13.4c2.8 9.7 .8 20-5.2 28.1S362 352 352 352L32 352c-10 0-19.5-4.7-25.5-12.7s-8-18.4-5.2-28.1L5 297.8c12.4-43.3 41-78.5 78.2-99.7L93.5 64 64 64C46.3 64 32 49.7 32 32zM160 400l64 0 0 112c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-112z"],
   "clone": [512,"M288 448l-224 0 0-224 48 0 0-64-48 0c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l224 0c35.3 0 64-28.7 64-64l0-48-64 0 0 48zm-64-96l224 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L224 0c-35.3 0-64 28.7-64 64l0 224c0 35.3 28.7 64 64 64z"],
   "database": [448,"M448 205.8c-14.8 9.8-31.8 17.7-49.5 24-47 16.8-108.7 26.2-174.5 26.2S96.4 246.5 49.5 229.8c-17.6-6.3-34.7-14.2-49.5-24L0 288c0 44.2 100.3 80 224 80s224-35.8 224-80l0-82.2zm0-77.8l0-48C448 35.8 347.7 0 224 0S0 35.8 0 80l0 48c0 44.2 100.3 80 224 80s224-35.8 224-80zM398.5 389.8C351.6 406.5 289.9 416 224 416S96.4 406.5 49.5 389.8c-17.6-6.3-34.7-14.2-49.5-24L0 432c0 44.2 100.3 80 224 80s224-35.8 224-80l0-66.2c-14.8 9.8-31.8 17.7-49.5 24z"],
   "location-dot": [384,"M0 188.6C0 84.4 86 0 192 0S384 84.4 384 188.6c0 119.3-120.2 262.3-170.4 316.8-11.8 12.8-31.5 12.8-43.3 0-50.2-54.5-170.4-197.5-170.4-316.8zM192 256a64 64 0 1 0 0-128 64 64 0 1 0 0 128z"],
@@ -47,7 +60,15 @@ function bytes(n) {
   return (n / 1000 ** i).toLocaleString(undefined, {maximumFractionDigits: 1}) +
     " " + ["B", "KB", "MB", "GB", "TB", "PB"][i];
 }
-const badge = (text, tone = "") => '<span class="status ' + tone + '">' + esc(text) + '</span>';
+const statusIcons = new Map([
+  ["Paused","circle-pause"], ["Waiting","clock"], ["Stale","clock"],
+  ["Syncing","arrows-rotate"], ["Scanning","magnifying-glass"], ["Preparing","clock"]
+]);
+function badge(text, tone = "") {
+  const icon = statusIcons.get(text);
+  return '<span class="status ' + tone + (icon ? ' with-icon' : '') + '">' +
+    (icon ? fa(icon) : "") + esc(text) + '</span>';
+}
 const meter = (fraction, tone, name) => '<progress class="' + tone + '" max="1" value="' +
   Math.min(1, Math.max(0, fraction)) + '" aria-label="' + name + '"></progress>';
 let reports = [], rows = [], view = 0, selected = null, disconnected = false;
@@ -64,9 +85,7 @@ function pinButton(row) {
   const pinned = pins.has(row.id);
   return '<button class="pin" data-pin="' + row.index + '" aria-pressed="' + pinned +
     '" aria-label="Pin ' + esc(row.name) + '" title="' + (pinned ? "Unpin folder" : "Pin folder") + '">' +
-    '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" stroke="currentColor" ' +
-    'stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">' +
-    '<path d="M14 3l7 7-3 1-4 4v4l-9-9h4l4-4zM10 14l-7 7"/></svg></button>';
+    fa("thumbtack") + '</button>';
 }
 function togglePin(row) {
   if (pins.has(row.id)) pins.delete(row.id);
@@ -271,21 +290,19 @@ function activity(filtered) {
 // A report can describe many folders with the same problem. Keep the device
 // identity in the group key even when two devices have the same display name.
 const issueKinds = new Map([
-  ["Low disk space", "M5 4h14l3 10v5H2v-5L5 4ZM2 14h20M6 17h1m3 0h1"],
-  ["Transfer errors", "M3 8h15l-4-4m4 4-4 4M3 16h10m-6-4-4 4 4 4M19 13v4m0 3h.01"],
-  ["Access denied", "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"],
-  ["Missing path", "M9 19H3V5h7l2 3h9v4M15 15l6 6m0-6-6 6"],
-  ["Missing marker", "M11 19H3V5h7l2 3h9v4m-4 1v4m0 4h.01"],
-  ["Folder error", "M12 3 2 21h20ZM12 10v4m0 3h.01"],
-  ["Local changes", "m14 6 4 4M4 20l5-1L21 7l-4-4L5 15zM13 20h8"],
-  ["Unknown", "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01"],
-  ["Report unavailable", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z"]
+  ["Low disk space", "hard-drive"],
+  ["Transfer errors", "arrow-right-arrow-left"],
+  ["Access denied", "lock"],
+  ["Missing path", "folder-minus"],
+  ["Missing marker", "location-dot"],
+  ["Folder error", "triangle-exclamation"],
+  ["Local changes", "file-pen"],
+  ["Unknown", "circle-question"],
+  ["Report unavailable", "plug-circle-xmark"]
 ]);
 const issueCompact = matchMedia("(max-width: 760px)");
 let chosenIssue = null;
 const quantity = (n, noun) => count(n) + " " + noun + (n === 1 ? "" : "s");
-const issueGlyph = path => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 const pluralIssue = kind => kind === "Missing path" ? "Missing paths" : kind;
 const issueTone = kind => kind === "Unknown" || kind === "Report unavailable" ? "quiet" :
   kind === "Local changes" ? "review" : "error";
@@ -354,10 +371,10 @@ function issueDetails({r,kind,items}) {
     const share = pending && items.length > 1 ? '<span class="issue-share" aria-hidden="true">' +
       meter(f.needBytes / pending,"","Share of pending bytes") + '</span>' : "";
     return '<button class="issue-folder" data-index="' + row.index + '" data-issue-focus="folder-' + esc(row.id) + '">' +
-      issueGlyph("M3 6a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10H3z") +
+      fa("folder") +
       '<span class="issue-label">' + esc(f.label || row.name) + '</span>' +
       (detail.length ? '<small>' + detail.join(" · ") + share + '</small>' : '') +
-      issueGlyph("m9 6 6 6-6 6") + '</button>';
+      fa("chevron-right") + '</button>';
   }).join("");
   const total = pending ? sortButton("affected","pending",bytes(pending) + " pending") : "";
   return '<h3>' +
@@ -370,7 +387,7 @@ function issues() {
   const groups = sorted("issues",issueGroups(),{kind:g => g.heading, count:g => g.items.length});
   if (!groups.length) return $("input").value.trim() ?
     '<div class="issue-empty">No matching issues. <button data-clear-issues>Clear search</button></div>' :
-    '<div class="issue-empty">' + issueGlyph("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6") +
+    '<div class="issue-empty">' + fa("circle-check") +
     'No issues in the current reports.</div>';
   const compact = issueCompact.matches;
   const overviewOnly = !issueDevice && groups.length > 1 && !$("input").value.trim();
@@ -379,14 +396,14 @@ function issues() {
   const list = groups.map(g => {
     const open = g === active;
     const {r,key,kind,items,tone} = g;
-    const icon = issueGlyph(issueKinds.get(kind) || issueKinds.get("Folder error"));
+    const icon = fa(issueKinds.get(kind) || issueKinds.get("Folder error"));
     const state = compact ? 'aria-expanded' : 'aria-pressed';
     return '<div class="issue-group"><button class="issue-pick ' + tone + '" data-issue-focus="' + esc(key) +
       '" data-issue="' + esc(key) + '" ' + state + '="' + open + '">' +
       '<span class="issue-icon">' + icon + '</span><span class="issue-name"><b>' + esc(g.heading) +
       '</b><small>' + esc(r.label) + '</small></span>' +
       (items.length ? '<span class="issue-count" aria-label="' + quantity(items.length,"folder") + '">' + count(items.length) + '</span>' : '') +
-      issueGlyph("m9 6 6 6-6 6") + '</button>' +
+      fa("chevron-right") + '</button>' +
       (compact && open ? '<section class="issue-detail">' + issueDetails(g) + '</section>' : '') + '</div>';
   }).join("");
   const heading = '<div class="issue-list-title">' + sortButton("issues","kind","Problem") +
@@ -590,8 +607,8 @@ function swarm(known, visible) {
   return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div>' +
     (selected ? '<h2>' + esc(selected.name) + '</h2><span>' + esc(versionText(selected)) + '</span>' : '') +
     '<span>' + quantity(live,"live connection") + '</span></div><div>' +
-    (selected ? typeEditor(selected) + '<button data-reset>Show all</button>' : '') +
-    '<button data-known aria-pressed="' + includeKnown + '">Include inactive peers</button></div></div>' +
+    (selected ? typeEditor(selected) + '<button data-reset>' + fa("arrow-rotate-left") + 'Show all</button>' : '') +
+    '<button data-known aria-pressed="' + includeKnown + '">' + fa(includeKnown ? "eye" : "eye-slash") + 'Include inactive peers</button></div></div>' +
     '<div class="network"><svg width="' + width + '" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-label="Select a device to highlight its connections">' +
     paths + nodes + '</svg></div><div class="map-key"><span>Direct report</span><span>Peer</span>' +
     '<span>Live connection</span>' + (edges.some(edge => !edge.live) ? '<span>Configured only</span>' : '') +
@@ -612,7 +629,7 @@ function devicePanel(item) {
   const summary = direct ? (stale(report) ? "Last observed connections" : "Connected peers") :
     links.length ? "Connected to" : "Known to";
   const partners = direct || links.length ? links : item.seen;
-  const connections = '<div class="routes"><h3>' + summary + '</h3><div>' +
+  const connections = '<div class="routes"><h3>' + fa("circle-nodes") + summary + '</h3><div>' +
     (partners.map(name => '<span>' + esc(name) + '</span>').join("") || "None reported") + '</div></div>';
   const scope = direct ? "device-shares" : "peer-shares";
   const shared = rows.filter(row => folders.has(row.id)).map(row => {
@@ -696,7 +713,7 @@ function devices() {
         '<small>' + item.type + (item.origin === "Estimated" ? "?" : "") + ' · ' + esc(item.id.slice(0,7)) +
         '</small></span><span class="roster-details"><span class="device-version' +
         (item.version.last || !item.version.value ? ' muted' : '') + '">' + esc(versionText(item)) +
-        '</span><b title="Shared folders">' +
+        '</span><b title="Shared folders">' + fa("folder") +
         item.folders.size + '</b></span></button>';
     }).join("");
   }).join("");
@@ -900,8 +917,8 @@ function detail() {
   }
   $("#detail").innerHTML = '<div class="folder-name">' + pinButton(row) +
     '<h2 id="name">' + esc(row.name) + '</h2></div><p>' + esc(row.id) +
-    '</p><h3>Direct reports</h3>' + direct.join("") +
-    '<h3>Peer estimates</h3>' +
+    '</p><h3>' + fa("server") + 'Direct reports</h3>' + direct.join("") +
+    '<h3>' + fa("circle-nodes") + 'Peer estimates</h3>' +
     ([...peers.entries()].map(([id,p]) => '<div class="row"><b>' + esc(p.name) + '</b> · ' +
       esc(id.slice(0,7)) + '<p>' + p.observations.join("<br>") + '</p></div>').join("") || empty("No additional peers."));
 }
