@@ -10,6 +10,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Overview uses a white check in dark mode and a dark check in light mode for complete peer estimates. Direct reports keep their green checks.
 - Both swarm maps and the Storage disk map now follow the system theme. In light mode, the active device filter, selected map label and profile icon match the highlighted device in the list.
 - In light mode, the Redundancy summary now uses the same white background and copy colors as the folder table.
 - The README puts Homebrew, AUR and launch commands above the first screenshot.

@@ -44,7 +44,7 @@ The dashboard listens on loopback. Other processes on the same computer can read
 
 Open a folder in **Overview** to compare its status across devices. Pin it to keep it at the top of the list. This browser saves pins by folder ID in local storage.
 
-For connected peers, Syncthing estimates completion from its index. Even 100% can’t tell you whether you could restore a backup from that device. To see the peer’s own folder errors and disk readings, set up [synced reports](#optional-synced-reports).
+A green check means the device reports that its folder is up to date. A white check (dark in light mode) means Syncthing estimates 100% completion for a peer. Even 100% can’t tell you whether you could restore a backup from that device. To see the peer’s own folder errors and disk readings, set up [synced reports](#optional-synced-reports).
 
 The header shows average download and upload speeds for the Syncthing instance running alongside Observatory. It takes two readings to show speeds. Select them to open **Activity**. The bell opens **Issues** and counts each affected folder per device, plus one for each unavailable report.
 

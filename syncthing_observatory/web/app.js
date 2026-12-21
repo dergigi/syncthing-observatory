@@ -71,8 +71,8 @@ const checkmark = '<svg class="fa" width="1em" height="1em" viewBox="0 0 16 16" 
   '<path d="M2.5 8.5 6 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function statusMark(text, tone = "", percent = "") {
   const icon = statusIcons.get(text) || (tone === "bad" || tone === "hold" ? "triangle-exclamation" : "");
-  const symbol = tone === "good" ? checkmark : icon ? fa(icon) : "";
-  const compact = ["Up to date","Reporting","Stale","Paused"].includes(text) || percent;
+  const symbol = tone === "good" || tone === "estimated" ? checkmark : icon ? fa(icon) : "";
+  const compact = tone === "estimated" || ["Up to date","Reporting","Stale","Paused"].includes(text) || percent;
   const label = compact ? '<span class="sr-only">' + esc(text) + ' </span>' : esc(text);
   return '<span class="status ' + tone + (text === "Syncing" ? ' syncing' : '') +
     '" title="' + esc(text) + '">' + symbol + label + percent + '</span>';
@@ -275,10 +275,12 @@ function overview(filtered) {
           (!r.data ? "Unknown" : !f ? "—" : '<button data-index="' + row.index + '">' +
           (stale(r) ? statusMark("Stale") : status(f) + progress(f)) + '</button>') + '</td>';
       }).join("") + peers.map(id => {
-        const peer = local.folders[row.id]?.peers[id];
+        const f = local.folders[row.id], peer = f?.peers[id];
         if (!peer) return '<td>—</td>';
-        const value = peer.remoteState === "valid" && peer.completion != null ?
-          Math.floor(peer.completion*100)/100 + "%" : esc(peer.remoteState || "Unknown");
+        const value = completeEstimate({r:reports[0], f, p:peer}) ?
+          statusMark("100% (peer estimate)", "estimated") :
+          peer.remoteState === "valid" && peer.completion != null ?
+            Math.floor(peer.completion*100)/100 + "%" : esc(peer.remoteState || "Unknown");
         return '<td><button data-index="' + row.index + '">' + value + '</button></td>';
       }).join("") + '</tr>').join("") + '</tbody></table></div>';
 }
