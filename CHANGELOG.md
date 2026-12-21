@@ -14,6 +14,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - In light mode, the Redundancy summary now uses the same white background and copy colors as the folder table.
 - The README puts Homebrew, AUR and launch commands above the first screenshot.
 
+### Fixed
+
+- Hovering over a copy count in Redundancy highlights the whole group and keeps its selection outline visible. Click anywhere in the group to filter, or click a folder to open it.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

@@ -531,14 +531,17 @@ dialog h3 {margin-top:22px}
 .copies-view .two {--tone:var(--blue)}
 .copies-view .three {--tone:var(--green)}
 .copy-summary {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--surface); box-shadow:inset 0 0 0 1px var(--edge); border-radius:14px; padding:6px; gap:4px}
-.copy-band {--signal:var(--tone); min-width:0; padding-bottom:6px}
+.copy-band {--signal:var(--tone); min-width:0; padding-bottom:6px; cursor:pointer}
 .copy-band+.copy-band {border:solid var(--edge); border-width:0 0 0 1px}
-.copy-band:has([aria-pressed=true]) {border-radius:8px; background:var(--subtle); box-shadow:inset 0 0 0 1px var(--signal)}
+.copy-band:has([aria-pressed=true]) {border-radius:8px; background:color-mix(in srgb,var(--signal) 10%,transparent); outline:1px solid var(--signal); outline-offset:-1px}
+@media (hover:hover) {
+  .copy-band:hover:not(:has([aria-pressed=true],[data-copy-jump]:hover)) {border-radius:8px; background:color-mix(in srgb,var(--signal) 6%,transparent)}
+}
 .copy-band [data-copy-filter] {display:flex; align-items:baseline; gap:4px 8px; justify-content:space-between; flex-wrap:wrap; width:100%; min-height:44px; padding:12px; color:var(--signal); text-align:left; border-radius:8px}
 .copy-band [data-copy-filter] span {color:var(--muted); font-size:12px}
 .folder-map {display:flex; flex-wrap:wrap; padding:0 6px; max-height:120px; overflow:auto; scrollbar-color:#678298 transparent}
 .folder-map button {width:30px; height:30px; display:grid; place-items:center; font-size:19px; color:var(--signal); border-radius:5px}
-.copy-band button:hover {background:var(--hover); color:var(--ink)}
+.folder-map button:hover {background:var(--hover); color:var(--ink)}
 @media (prefers-color-scheme:dark) {
   .copy-summary {background:#102c40; box-shadow:none}
   .copy-band.zero {--signal:#ff9288}
@@ -549,9 +552,8 @@ dialog h3 {margin-top:22px}
   @media(max-width:760px) {
     .copy-band+.copy-band {border-color:#264456}
   }
-  .copy-band:has([aria-pressed=true]) {background:#214458}
   .copy-band [data-copy-filter] span {color:#c3d6e1}
-  .copy-band button:hover {background:#27485e; color:white}
+  .folder-map button:hover {background:#27485e; color:white}
   .copy-summary button:focus-visible {outline-color:white}
 }
 .copy-filters {display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:11px 0; font-size:13px}
@@ -597,6 +599,8 @@ dialog h3 {margin-top:22px}
 .copy-source .status {flex:none; max-width:48%}
 .copy-compare {font-weight:600; color:var(--green); padding:12px 0}
 .copies-view :focus-visible {outline:2px solid var(--green); outline-offset:-2px}
+.copy-band:has([data-copy-filter]:focus-visible) {outline:2px solid var(--signal); outline-offset:-2px; border-radius:8px}
+.copy-band [data-copy-filter]:focus-visible {outline:none}
 @media(max-width:950px) {
   .copy-head,.copy-row {grid-template-columns:minmax(0,1.3fr) 80px 96px minmax(0,1fr) minmax(0,1fr) 14px; gap:9px; padding-inline:12px}
   .copy-evidence {display:block}

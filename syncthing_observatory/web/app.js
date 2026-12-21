@@ -1417,7 +1417,8 @@ $("#content").onclick = e => {
       target?.scrollIntoView({block:"start"});
       return;
     }
-    const filter = e.target.closest("[data-copy-filter]");
+    const filter = e.target.closest("[data-copy-filter]") ||
+      e.target.closest(".copy-band")?.querySelector("[data-copy-filter]");
     const row = e.target.closest("[data-copy-row]");
     if (filter || row) {
       if (filter) copyFilter = copyFilter === filter.dataset.copyFilter ? "all" : filter.dataset.copyFilter;
