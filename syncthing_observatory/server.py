@@ -174,13 +174,22 @@ def run_reporter(options):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["view", "report"], nargs="?", default="view")
+    parser.add_argument("mode", choices=["view", "report", "install"], nargs="?", default="view")
     parser.add_argument("--once", action="store_true", help="Publish one report and exit")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="Run without opening a browser")
     parser.add_argument("--config", type=Path, help="Local Syncthing config.xml path")
     parser.add_argument("--label", help="Display name for this device")
+    parser.add_argument("--dry-run", action="store_true", help="Preview reporter installation")
+    parser.add_argument("--directory", type=Path, help="Directory for a new report share")
     options = parser.parse_args()
+    if options.mode == "install":
+        if options.once:
+            parser.error("--once requires report mode")
+        from .install import run
+        return run(options)
+    if options.dry_run or options.directory:
+        parser.error("--dry-run and --directory require install mode")
     if options.mode == "report":
         print("Shared report folder ID", SHARED_ID, flush=True)
         return run_reporter(options)

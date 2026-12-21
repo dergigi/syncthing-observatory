@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Run `syncthing-observatory install` to create or join the reports folder and start reporting at login on macOS and Linux with systemd. Preview changes with `--dry-run`.
+
 - Select a drive in Overview or Activity to open its disk map in Storage. Back returns to the drive on the device card.
 - Select a column heading to sort folders, devices, issues or storage by that column. Select it again to reverse the order and a third time to restore the default.
 
