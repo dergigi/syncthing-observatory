@@ -16,6 +16,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Group volumes by device and show volume names in the overview, storage and folder details. macOS reports include internal or external when available.
 - Browse direct reports and known peers in Devices, including shared folders and observed connections.
 - Identify nested shares and collect bounded directory summaries on demand for disk analysis.
+- Explore volumes in a radial disk map with a ranked list, optional subfolder scans and a capacity ring. Switch to List for the grouped overview.
 
 ### Fixed
 

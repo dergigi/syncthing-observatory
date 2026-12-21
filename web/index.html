@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Syncthing Dashboard</title>
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/slices.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -24,6 +25,9 @@
     <section id="sources" aria-label="Reporting devices"></section>
     <div class="toolbar">
       <h1 id="title">Folders</h1>
+      <div id="storage-mode" hidden>
+        <button aria-pressed="true">Disk map</button><button aria-pressed="false">List</button>
+      </div>
       <input type="search" aria-label="Find a folder or device" placeholder="Find folder or device">
     </div>
     <p id="pin-warning" role="status" hidden>Browser storage unavailable. Pins will reset when you reload.</p>

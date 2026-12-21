@@ -253,7 +253,11 @@ function render() {
   const filtered = rows.filter(row => matches(...row.words));
   $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues", "Devices"][view];
   const scroll = $(".panel")?.scrollLeft || 0;
-  $("#content").innerHTML = [overview, storage, activity, activity, devices][view](filtered);
+  $("#storage-mode").hidden = view !== 1;
+  const mapVisible = view === 1 && diskMap.enabled;
+  $("input").hidden = mapVisible;
+  if (mapVisible) diskMap.render();
+  else $("#content").innerHTML = [overview, storage, activity, activity, devices][view](filtered);
   if ($(".panel")) $(".panel").scrollLeft = scroll;
   if ($("dialog").open) detail();
   if (focusedId) {
@@ -269,6 +273,7 @@ nav.forEach((button,index) => button.onclick = () => {
 });
 $("input").oninput = render;
 $("#content").onclick = e => {
+  if (view === 1 && diskMap.enabled) return diskMap.click(e);
   const pin = e.target.closest("[data-pin]");
   if (pin) return togglePin(rows[pin.dataset.pin]);
   const button = e.target.closest("[data-index]");
