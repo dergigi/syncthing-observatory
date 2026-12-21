@@ -421,7 +421,6 @@ dialog h3 {margin-top:22px}
 }
 .activity-view .toolbar {margin:16px 0}
 .activity-view .search {flex:1; min-width:0; max-width:265px}
-.activity-warning {color:var(--amber); margin-bottom:12px; overflow-wrap:anywhere}
 .activity-group {margin-bottom:20px}
 .activity-group h2 {font-size:15px; margin-bottom:7px}
 .activity-group h2 span {font-weight:500; color:var(--muted); margin-left:4px}
@@ -449,7 +448,7 @@ dialog h3 {margin-top:22px}
 }
 .copies-view .toolbar {margin:16px 0}
 .copies-view h1 {font-size:26px}
-#content :is(.copy-summary,.copy-warning,.copy-filters,.copy-row) .fa {margin:0}
+#content :is(.copy-summary,.copy-filters,.copy-row) .fa {margin:0}
 #copy-guide {display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px; margin-top:16px; font-size:13px}
 #copy-guide[hidden] {display:none}
 #copy-guide a {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}
@@ -476,7 +475,6 @@ dialog h3 {margin-top:22px}
 .copy-filters button:hover {background:var(--control)}
 .copy-filters button[aria-pressed=true] {background:var(--selected); color:var(--selected-ink)}
 .loss-result .fa {margin-right:7px; vertical-align:-.12em}
-.copy-warning {display:flex; align-items:baseline; gap:7px; color:var(--amber); font-size:13px; overflow-wrap:anywhere; margin:0 0 10px}
 .loss-result {font-size:14px; color:var(--amber); background:var(--hold-bg); padding:12px 16px; border-radius:9px; margin-bottom:12px; overflow-wrap:anywhere}
 .loss-result button {text-decoration:underline; font-weight:650; margin-left:6px}
 .copy-list {border:1px solid var(--edge); border-radius:14px; overflow:hidden; background:var(--surface)}

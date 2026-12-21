@@ -350,11 +350,8 @@ function activity(filtered) {
       '<div class="activity-list">' + items.map(activityItem).join("") + '</div></section>';
   }
   const groups = section("In progress",active) + section("Waiting",waiting) + section("Paused",paused);
-  const missing = reports.filter(r => !current.includes(r));
-  const warning = missing.length ? '<p class="activity-warning">' + fa("clock") +
-    'No current report from ' + missing.map(r => esc(r.label)).join(", ") + '</p>' : "";
-  return warning + (groups || empty($("input").value.trim() ? "No matching activity." :
-    "No transfers, waiting folders or pauses in current reports."));
+  return groups || empty($("input").value.trim() ? "No matching activity." :
+    "No transfers, waiting folders or pauses in current reports.");
 }
 
 // A report can describe many folders with the same problem. Keep the device
@@ -990,10 +987,7 @@ function redundancy(filtered) {
     '</b>, ' + quantity(lost,"folder") + ($("input").value.trim() ? " in this search" : "") +
     ' would lose ' + (lost === 1 ? "its" : "their") +
     ' last reported copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
-  const missing = reports.filter(r => !r.data || stale(r));
-  const warning = missing.length ? '<p class="copy-warning">' + fa("triangle-exclamation") +
-    'No current report from ' + missing.map(r => esc(r.label)).join(", ") + '</p>' : "";
-  return warning + preview + summary + tools + (ordered.length ?
+  return preview + summary + tools + (ordered.length ?
     '<div class="copy-list">' + header + ordered.map(copyRow).join("") + '</div>' :
     '<div class="issue-empty">No folders match these filters. <button data-copy-clear>Clear filters</button></div>');
 }
