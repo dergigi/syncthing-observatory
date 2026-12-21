@@ -272,20 +272,47 @@ function storage() {
   }
   return '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
 }
+function activityItem({r,row,f}) {
+  const key = esc(JSON.stringify([r.data.id,row.id]));
+  const size = f.globalBytes;
+  const fraction = size > 0 && f.needBytes != null ? Math.max(0, 1 - f.needBytes/size) : null;
+  const remaining = [];
+  if (f.needBytes > 0) remaining.push(bytes(f.needBytes) + ' left');
+  if (f.needFiles > 0) remaining.push(quantity(f.needFiles,"file"));
+  if (f.needDeletes > 0) remaining.push(quantity(f.needDeletes,"deletion"));
+  if (!remaining.length && f.needTotalItems > 0) remaining.push(quantity(f.needTotalItems,"item") + ' left');
+  const percent = fraction == null ? "" : Math.floor(fraction*100) + "%";
+  const progressBar = fraction != null && f.needBytes > 0 ?
+    '<span class="activity-progress">' + meter(fraction,"transfer","Estimated bytes complete") +
+      '<b>' + percent + '</b></span>' : "";
+  return '<button class="activity-item" data-index="' + row.index + '" data-activity="' + key + '">' +
+    '<span class="activity-name">' + fa("folder") + '<b>' + esc(f.label || row.name) + '</b></span>' +
+    status(f) + '<span class="activity-device">' + esc(r.label) + '</span>' +
+    progressBar + (remaining.length ? '<span class="activity-remaining">' + remaining.join(" · ") + '</span>' : "") +
+    fa("chevron-right") + '</button>';
+}
 function activity(filtered) {
-  const cards = [];
-  for (const r of reports) {
-    if (!r.data || stale(r)) continue;
+  const active = [], waiting = [], paused = [];
+  const current = reports.filter(r => r.data && !stale(r));
+  if (!current.length) return empty(disconnected ? "Observatory disconnected." : "Waiting for current reports…");
+  for (const r of current) {
     for (const row of filtered) {
       const f = r.data.folders[row.id];
-      if (!f || !(isTransfer(f) || f.state === "paused")) continue;
-      cards.push('<article><div class="line">' + folder(row) + status(f) + '</div><b>' +
-        esc(r.label) + '</b>' + progress(f) + (f.state === "paused" ? "" :
-          '<p>' + count(f.localFiles) + ' files indexed · ' + bytes(f.localBytes) + '</p>') + '</article>');
+      if (!f || !(isTransfer(f) || f.state === "paused") || !matches(row.name,f.label,row.id,r.label)) continue;
+      const group = f.state === "paused" ? paused : f.state === "idle" ? waiting : active;
+      group.push({r,row,f});
     }
   }
-  return cards.length ? '<div class="grid">' + cards.join("") + '</div>' :
-    empty("No matching sync activity or paused folders in current reports.");
+  function section(title,items) {
+    if (!items.length) return "";
+    return '<section class="activity-group"><h2>' + title + ' <span>' + count(items.length) + '</span></h2>' +
+      '<div class="activity-list">' + items.map(activityItem).join("") + '</div></section>';
+  }
+  const groups = section("In progress",active) + section("Waiting",waiting) + section("Paused",paused);
+  const missing = reports.length - current.length;
+  const warning = missing ? '<p class="activity-warning">' + fa("clock") + quantity(missing,"report") + ' unavailable</p>' : "";
+  return warning + (groups || empty($("input").value.trim() ? "No matching activity." :
+    "No transfers, waiting folders or pauses in current reports."));
 }
 
 // A report can describe many folders with the same problem. Keep the device
@@ -955,10 +982,9 @@ function render() {
   const focusedId = rows[focused.dataset.pin]?.id;
   health = new Map(reports.map(r => [r,reportHealth(r)]));
   renderIndicators();
-  $("#sources").hidden = view !== 0 && view !== 2;
+  $("#sources").hidden = view !== 0;
   $("#copy-guide").hidden = view !== 5;
-  const preview = view === 0 ? swarmPreview() : "";
-  $("#sources").innerHTML = $("#sources").hidden ? "" : preview + reports.map(source).join("");
+  $("#sources").innerHTML = view === 0 ? swarmPreview() + reports.map(source).join("") : "";
   if (focused.matches(".swarm-preview")) $(".swarm-preview")?.focus({preventScroll:true});
   if (focused.dataset.drive) focusDrive(focused.dataset.drive);
   if (focused.matches(".issue-link"))
@@ -977,7 +1003,7 @@ function render() {
     rank(a)-rank(b) || b.active-a.active || a.name.localeCompare(b.name));
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
-  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Sync activity & paused folders", "Issues", "Devices", "Redundancy"][view];
+  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Activity", "Issues", "Devices", "Redundancy"][view];
   $("#all-issues").hidden = !issueDevice;
   if (issueDevice) {
     const report = reports.find(r => r.data?.id === issueDevice);
@@ -994,6 +1020,8 @@ function render() {
   const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
   else $("#content").innerHTML = [overview, storage, activity, issues, devices, redundancy][view](filtered);
+  if (view === 2 && focused.dataset.activity)
+    $('[data-activity="' + CSS.escape(focused.dataset.activity) + '"]')?.focus({preventScroll:true});
   if (focused.dataset.sortScope) {
     const {sortScope,sortKey} = focused.dataset;
     $('[data-sort-scope="' + CSS.escape(sortScope) + '"][data-sort-key="' + CSS.escape(sortKey) + '"]')?.focus({preventScroll:true});
@@ -1030,7 +1058,7 @@ const pages = ["overview","storage","activity","issues","devices","redundancy"];
 const narrowSearch = matchMedia("(max-width: 760px)");
 function updateSearchPrompt() {
   const input = $("input");
-  input.placeholder = view === 5 && narrowSearch.matches ? "Search" : input.getAttribute("aria-label");
+  input.placeholder = (view === 5 || view === 2) && narrowSearch.matches ? "Search" : input.getAttribute("aria-label");
 }
 narrowSearch.addEventListener("change",updateSearchPrompt);
 function showPage() {
@@ -1043,6 +1071,7 @@ function showPage() {
   lostDevice = "";
   $("#loss-device").value = "";
   $("main").classList.toggle("copies-view", view === 5);
+  $("main").classList.toggle("activity-view", view === 2);
   $("main").classList.toggle("issues-view", view === 3);
   const prompt = view === 4 ? "Find device, version or folder" : view === 3 ? "Find a problem, folder or device" : "Find folder or device";
   $("input").setAttribute("aria-label",prompt);

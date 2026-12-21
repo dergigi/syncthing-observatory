@@ -20,7 +20,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 - Run `syncthing-observatory install` to create or join the reports folder and start reporting at login on macOS and Linux with systemd. The README covers setup and the `--dry-run` preview.
 
-- Select a drive in Overview or Activity to open its disk map in Storage. Back returns to the drive on the device card.
+- Select a drive in Overview to open its disk map in Storage. Back returns to the drive on the device card.
 - Select a column heading to sort folders, devices, issues or storage by that column. Select it again to reverse the order and a third time to restore the default.
 
 - Redundancy shows which devices report current copies, highlights folders below the three-copy target and previews the impact of losing a device.
@@ -47,6 +47,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Install Observatory as a standalone `syncthing-observatory` command with no third-party runtime dependencies.
 
 ### Changed
+
+- Activity groups transfers, waiting folders and paused folders by state. The device and drive overview stays on Overview.
 
 - Storage uses icons for disk and list views, volume selection, folder scans and navigation.
 
