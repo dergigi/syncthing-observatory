@@ -14,43 +14,44 @@
     <strong class="brand"><img src="/observatory.svg" width="46" height="46" alt="">Observatory <span>for Syncthing</span></strong>
     <div class="indicators">
       <a id="rates" href="#activity" aria-label="Local sync activity">
-        <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg><span id="down">—</span></span>
-        <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5"/></svg><span id="up">—</span></span>
+        <span data-icon="arrow-down"><span id="down">—</span></span>
+        <span data-icon="arrow-up"><span id="up">—</span></span>
       </a>
       <span id="offline" role="status" hidden>Disconnected</span>
-      <a id="bell" href="#issues" aria-label="Issues">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 10c0-4-2.6-7-6.5-7s-6.5 3-6.5 7c0 3-1 5-2 6.5a1 1 0 0 0 .9 1.5h15.2a1 1 0 0 0 .9-1.5c-1-1.5-2-3.5-2-6.5ZM10 21q2 2 4 0M12 1.5V3"/></svg>
+      <a id="bell" href="#issues" aria-label="Issues" data-icon="bell">
         <b hidden></b>
       </a>
     </div>
   </div></header>
   <main class="wrap">
     <nav aria-label="View">
-      <button data-page="overview" aria-pressed="true">Overview</button>
-      <button data-page="redundancy">Redundancy</button>
-      <button data-page="activity">Activity</button>
-      <button data-page="storage">Storage</button>
-      <button data-page="issues">Issues</button>
-      <button data-page="devices">Devices</button>
+      <button data-page="overview" data-icon="table-cells-large" aria-pressed="true">Overview</button>
+      <button data-page="redundancy" data-icon="shield-halved">Redundancy</button>
+      <button data-page="activity" data-icon="arrow-right-arrow-left">Activity</button>
+      <button data-page="storage" data-icon="hard-drive">Storage</button>
+      <button data-page="issues" data-icon="triangle-exclamation">Issues</button>
+      <button data-page="devices" data-icon="circle-nodes">Devices</button>
     </nav>
     <section id="sources" aria-label="Reporting devices"></section>
     <div class="toolbar">
       <h1 id="title" tabindex="-1">Folders</h1>
-      <a id="all-issues" href="#issues" hidden>All issues</a>
+      <a id="all-issues" data-icon="arrow-left" href="#issues" hidden>All issues</a>
       <div id="storage-mode" hidden>
         <button aria-pressed="true">Disk map</button><button aria-pressed="false">List</button>
       </div>
-      <input type="search" aria-label="Find a folder or device" placeholder="Find folder or device">
+      <label class="search" data-icon="magnifying-glass">
+        <input type="search" aria-label="Find a folder or device" placeholder="Find folder or device">
+      </label>
     </div>
     <p id="pin-warning" role="status" hidden>Browser storage unavailable. Pins will reset when you reload.</p>
     <div id="content">Waiting for the first report…</div>
     <section id="copy-guide" hidden aria-label="Redundancy target">
-      <a href="https://www.backblaze.com/learning-center/3-2-1-backup-strategy" target="_blank" rel="noopener noreferrer">3-2-1 backup rule ↗</a>
+      <a href="https://www.backblaze.com/learning-center/3-2-1-backup-strategy" target="_blank" rel="noopener noreferrer">3-2-1 backup rule <span data-icon="arrow-up-right-from-square"></span></a>
       <label>Simulate device loss<select id="loss-device"></select></label>
     </section>
   </main>
   <dialog aria-labelledby="name">
-    <form method="dialog"><button aria-label="Close">×</button></form>
+    <form method="dialog"><button aria-label="Close" data-icon="xmark"></button></form>
     <div id="detail"></div>
   </dialog>
 </body>

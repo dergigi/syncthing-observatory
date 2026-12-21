@@ -46,6 +46,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- All six tabs pair labels with Font Awesome icons. Search fields have a magnifying glass and a shorter prompt on narrow Redundancy screens.
+
 - Redundancy shows how many folders meet the three-copy target. Select a row to see folders with that many current copies. Folders without a confirmed copy are labeled unconfirmed.
 
 - Redundancy puts the 3-2-1 link and device loss simulation below the folder list. Starting a simulation brings the preview into view.
