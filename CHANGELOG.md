@@ -28,6 +28,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- The new dome and orbit logo appears in the header, browser tab and README.
+
 - Renamed the app to Observatory for Syncthing. The command, package and configuration directory now use `syncthing-observatory`. Browser preferences start fresh.
 
 - Devices now pairs a searchable, filterable roster with a selected device’s connections, folders and local status or peer estimates. Each view has a link you can bookmark.

@@ -18,4 +18,4 @@ packages = ["syncthing_observatory"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-syncthing_observatory = ["web/index.html", "web/app.js", "web/slices.js", "web/style.css"]
+syncthing_observatory = ["web/index.html", "web/app.js", "web/slices.js", "web/style.css", "web/observatory.svg"]

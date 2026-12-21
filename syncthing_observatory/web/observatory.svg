@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="name">
+  <title id="name">Observatory</title>
+  <rect width="128" height="128" rx="26" fill="#122b3d"/>
+  <path fill="#42e0bf" d="M15 88C11 50 42 21 79 32L62 49Q60 57 68 60L95 44Q106 53 110 67C88 82 40 95 15 88Z"/>
+  <g fill="#cfeeff">
+    <ellipse cx="101" cy="27" rx="12.5" ry="6.3" transform="rotate(53 101 27)"/>
+    <path d="M13 77C-4 108 77 94 122 59C93 100 19 119 7 94Q3 86 13 77Z"/>
+  </g>
+</svg>

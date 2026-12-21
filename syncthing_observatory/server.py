@@ -15,6 +15,7 @@ from .reporting import channel_id, receive
 ROOT = Path(__file__).resolve().parent
 DEVICE_TYPES = Path.home() / ".config" / "syncthing-observatory" / "device-types.json"
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/observatory.svg": ("observatory.svg", "image/svg+xml"),
           "/slices.js": ("slices.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
 INTERVAL = 25

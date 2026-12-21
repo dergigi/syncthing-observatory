@@ -1,3 +1,5 @@
+<img src="syncthing_observatory/web/observatory.svg" alt="" width="80">
+
 # Observatory for Syncthing
 
 An independent, read-only companion for [Syncthing](https://syncthing.net/). With Syncthing running under your account, launch Observatory to see your folders, storage and known peers. No setup wizard, configuration files or manual API key entry required.
