@@ -570,16 +570,15 @@ function swarm(known, visible) {
       '<rect x="' + (-span/2) + '" y="' + (r+4) + '" width="' + span + '" height="21" rx="6"/>' +
       '<text y="' + (r+19) + '" text-anchor="middle">' + esc(label) + '</text></g>';
   }).join("");
-  return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div><h2>' +
-    (selected ? esc(selected.name) : "Swarm") + '</h2>' +
-    (selected ? '<span>' + esc(versionText(selected)) + '</span>' : healthLabel(swarmHealth())) + '<span>' + live +
-    (live === 1 ? ' live connection' : ' live connections') + '</span></div><div>' +
+  return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div>' +
+    (selected ? '<h2>' + esc(selected.name) + '</h2><span>' + esc(versionText(selected)) + '</span>' : '') +
+    '<span>' + quantity(live,"live connection") + '</span></div><div>' +
     (selected ? typeEditor(selected) + '<button data-reset>Show all</button>' : '') +
     '<button data-known aria-pressed="' + includeKnown + '">Include inactive peers</button></div></div>' +
     '<div class="network"><svg width="' + width + '" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-label="Select a device to highlight its connections">' +
     paths + nodes + '</svg></div><div class="map-key"><span>Direct report</span><span>Peer</span>' +
     '<span>Live connection</span>' + (edges.some(edge => !edge.live) ? '<span>Configured only</span>' : '') +
-    '</div></section>';
+    healthLabel(swarmHealth()) + '</div></section>';
 }
 const deviceIcon = type => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   typeIcons[type] + '</svg>';
