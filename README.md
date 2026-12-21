@@ -9,7 +9,27 @@ The [product goals](design/README.md) and [connection proposal](design/reporting
 - What is transferring, waiting or stuck?
 - What should I check first when something goes wrong?
 
-The dashboard should distinguish a direct check from a peer's estimate. A machine can be connected while its disk is missing.
+## Run locally
+
+Start Syncthing, then run `python3 -B dashboard.py` with Python 3.8 or newer and open [the local dashboard](http://127.0.0.1:8765/). Stop with Ctrl-C. No packages are required. Use `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
+
+The collector looks for the local Syncthing config using `syncthing paths` and common user directories. It needs a TCP GUI reachable on IPv4 loopback and read access to config.xml and, for HTTPS, https-cert.pem. It reads the API key locally, issues GET requests, and returns a summary without credentials, paths or file lists. Folder labels and device names are visible.
+
+## Optional direct reports
+
+To replace automatic local discovery, create `~/.config/syncthing-dashboard/sources.json` outside the checkout and restart. Use a JSON array with one object per source. Include `{}` for local discovery. Each source accepts optional fields.
+
+| Field | Purpose |
+|---|---|
+| `label` | Display name |
+| `path` | Config XML path on that host |
+| `ssh` | Trusted SSH destination with verified host key and noninteractive access |
+| `host_key_alias` | Existing SSH known-hosts alias |
+| `as_user` | Optional remote service account via runuser, when permitted |
+
+Remote checks send the collector code over SSH to Python 3 on a POSIX host. Use a restricted account with access to the relevant config and disks. No remote installation or exposed REST port is needed. Protect the checkout and settings from other writers. Pairing in the design notes is a proposal.
+
+Each source is polled independently about every 25 seconds. Reports stay in memory. A failed check marks the previous report stale. A connected peer’s completion estimate cannot verify its disk or files.
 
 All examples are fictional. Keep deployment data and configuration outside this repository.
 

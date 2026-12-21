@@ -10,6 +10,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - A companion design that starts from one Syncthing instance and distinguishes local observations from peer estimates.
 - Proposed automatic local discovery and optional pairing for direct device reports.
 - Read-only local collection of folder status, storage and connected peers’ completion estimates.
+- A loopback server with independent local and SSH checks and last known reports for unreachable sources.
 
 ### Removed
 

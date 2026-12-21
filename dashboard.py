@@ -1,0 +1,118 @@
+"""Loopback-only dashboard. No Syncthing credentials leave the collector."""
+import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = Path(__file__).resolve().parent
+SOURCES = Path.home() / ".config" / "syncthing-dashboard" / "sources.json"
+ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/style.css": ("style.css", "text/css")}
+INTERVAL = 25
+
+
+def command(source):
+    host = source.get("ssh")
+    args = [sys.executable, "-B", "-"]
+    if source.get("path"):
+        args.append(source["path"])
+    if not host:
+        return args
+    if not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9@_.:-]*", host):
+        raise ValueError("Invalid SSH destination")
+    args[0] = "python3"
+    user = source.get("as_user")
+    if user:
+        if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_-]*", user):
+            raise ValueError("Invalid service account")
+        args = ["runuser", "-u", user, "--"] + args
+    ssh = ["ssh", "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
+           "-oConnectTimeout=6", "-oClearAllForwardings=yes", "-oForwardAgent=no"]
+    alias = source.get("host_key_alias")
+    if alias:
+        if not re.fullmatch(r"[a-zA-Z0-9_.:-]+", alias):
+            raise ValueError("Invalid host key alias")
+        ssh.append("-oHostKeyAlias=" + alias)
+    return ssh + [host, shlex.join(args)]
+
+
+class Source:
+    def __init__(self, config):
+        self.command = command(config)
+        self.label = config.get("label") or ("Remote" if config.get("ssh") else "Local")
+        self.report = dict(label=self.label, data=None, error=None, updated=None)
+
+    def refresh(self):
+        try:
+            result = subprocess.run(self.command, input=(ROOT / "collector.py").read_bytes(),
+                                    capture_output=True, timeout=30, check=True)
+            data = json.loads(result.stdout)
+            if not isinstance(data, dict) or not data.get("id"):
+                raise ValueError()
+            self.report = dict(label=self.label, data=data, error=None, updated=int(time.time()))
+            return
+        except subprocess.TimeoutExpired:
+            message = "Timed out"
+        except subprocess.CalledProcessError as e:
+            message = "SSH unavailable" if e.returncode == 255 else "Check Syncthing and config access"
+        except (ValueError, OSError):
+            message = "Collector unavailable"
+        self.report = dict(self.report, error=message)
+
+    def watch(self):
+        while True:
+            self.refresh()
+            time.sleep(INTERVAL)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        if self.headers.get("Host") != "127.0.0.1:%s" % self.server.server_port:
+            return self.send_error(403)
+        if self.path == "/api/snapshot":
+            if self.headers.get("X-Dashboard") != "1":
+                return self.send_error(403)
+            mime = "application/json"
+            body = json.dumps([s.report for s in self.server.sources]).encode()
+        elif self.path in ASSETS:
+            name, mime = ASSETS[self.path]
+            body = (ROOT / "web" / name).read_bytes()
+        else:
+            return self.send_error(404)
+        self.send_response(200)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; "
+                         "object-src 'none'; base-uri 'none'; form-action 'none'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    options = parser.parse_args()
+    settings = json.loads(SOURCES.read_text()) if SOURCES.exists() else [{}]
+    if not isinstance(settings, list) or not settings:
+        parser.error("Provide a nonempty array of sources")
+    with ThreadingHTTPServer(("127.0.0.1", options.port), Handler) as server:
+        server.sources = [Source(s) for s in settings]
+        for source in server.sources:
+            threading.Thread(target=source.watch, daemon=True).start()
+        print("http://127.0.0.1:%s/" % server.server_port, flush=True)
+        server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
