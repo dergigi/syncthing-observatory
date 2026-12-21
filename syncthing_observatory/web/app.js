@@ -115,14 +115,17 @@ const hasIssue = f => f.issue || f.state === "unknown";
 let issueDevice = null;
 const folder = row => '<button class="folder" data-index="' + row.index + '">' + esc(row.name) + '</button>';
 const empty = text => '<p class="empty">' + text + '</p>';
-function volumeName(v) {
-  const kind = v.internal == null ? "" : v.internal ? "Internal" : "External";
-  return esc([kind, v.name].filter(Boolean).join(" · ") || "Volume");
-}
+const volumeKind = v => v.internal == null ? "" : v.internal ? "Internal" : "External";
+const volumeName = v => esc([volumeKind(v), v.name].filter(Boolean).join(" · ") || "Volume");
 function disk(v) {
-  return '<div class="disk"><h3>' + volumeName(v) + '</h3><div class="line"><b>' + bytes(v.free) + ' free</b><span>of ' +
-    bytes(v.total) + '</span></div>' + meter(1 - v.free / v.total,
-    v.free / v.total < .05 ? "low" : "", "Space used or reserved") + '</div>';
+  const low = v.total > 0 && v.free / v.total < .05;
+  const kind = volumeKind(v);
+  const detail = [kind, low && '<strong>Low space</strong>'].filter(Boolean).join(" · ");
+  return '<div class="disk' + (low ? ' low' : '') + '">' + fa("hard-drive") +
+    '<div><h3>' + esc(v.name || "Volume") + '</h3>' + (detail ? '<small>' + detail + '</small>' : '') + '</div>' +
+    '<div class="disk-size"><b>' + bytes(v.free) + ' free</b><small>of ' + bytes(v.total) + '</small></div>' +
+    (v.total > 0 ? meter(1 - v.free / v.total, low ? "low" : "", volumeName(v) + " space used or reserved") : "") +
+    '</div>';
 }
 function issueLink(r, total) {
   const label = count(total) + (total === 1 ? " issue" : " issues");
@@ -130,15 +133,17 @@ function issueLink(r, total) {
     '" aria-label="View ' + label + ' on ' + esc(r.label) + '">' + label + '</a>';
 }
 function source(r) {
-  const d = r.data, bad = entries(r).filter(([,f]) => hasIssue(f)).length;
+  const d = r.data, folders = entries(r), bad = folders.filter(([,f]) => hasIssue(f)).length;
   const state = !d ? badge(r.error || "Connecting", r.error ? "bad" : "") :
     stale(r) ? badge("Stale", "hold") : bad ? issueLink(r, bad) : badge("Reporting", "good");
-  return '<article><div class="line"><h2>' + esc(r.label) + '</h2>' + state + '</div>' +
-    (d ? '<p>' + (r.local ? "Local" : "Synced report") + ' · ' + entries(r).length + ' folders · ' +
-      Object.values(d.links).filter(Boolean).length + ' connections · ' +
-      (stale(r) ? new Date(r.updated*1000).toLocaleString() : time(r.updated)) + '</p>' +
+  const origin = r.local ? "Local" : "Synced report";
+  return '<article><div class="source-heading"><div><h2>' + esc(r.label) + '</h2>' +
+    (d && r.label !== origin ? '<small>' + origin + '</small>' : '') + '</div>' + state + '</div>' +
+    (d ? '<p class="source-meta"><span>' + quantity(folders.length,"folder") + ' · ' +
+      quantity(Object.values(d.links).filter(Boolean).length,"connection") + '</span><time>' +
+      (stale(r) ? new Date(r.updated*1000).toLocaleString() : time(r.updated)) + '</time></p>' +
       Object.values(d.volumes).map(disk).join("") : "") +
-    (r.error ? '<p>' + esc(r.error) + '</p>' : '') + '</article>';
+    (d && r.error ? '<p class="source-error">' + esc(r.error) + '</p>' : '') + '</article>';
 }
 function progress(f) {
   if (!isTransfer(f)) return "";

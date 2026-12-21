@@ -33,6 +33,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Device cards and the Storage list show each drive’s icon, available space and capacity together. A low-space label appears below 5% free.
 - Overview highlights the device running Observatory with a teal column and a Local label.
 - Removed inline guides and repeated tips across the dashboard. Live warnings, status labels and the 3-2-1 reference remain.
 - Redundancy labels each current device copy “Up to date”.

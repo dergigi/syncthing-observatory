@@ -178,12 +178,23 @@ progress::-webkit-progress-value {background:var(--fill,var(--green))}
 progress::-moz-progress-bar {background:var(--fill,var(--green))}
 progress.low {--fill:#e0644e}
 progress.transfer {--fill:#227bda}
-.disk {margin-top:16px; font-size:13px}
-.disk h3 {font-size:13px; overflow-wrap:anywhere; margin-bottom:3px}
+.source-heading {display:flex; justify-content:space-between; align-items:flex-start; gap:9px}
+.source-heading>div,.source-meta {display:flex; align-items:center; flex-wrap:wrap; gap:0 9px; overflow-wrap:anywhere}
+.source-heading .status {flex:none; max-width:55%; white-space:normal; overflow-wrap:anywhere}
+.source-heading .issue-link:focus-visible {outline:2px solid var(--red); outline-offset:3px}
+.source-meta {justify-content:space-between; margin:4px 0 12px; font-size:12px}
+.source-meta time {white-space:nowrap}
+.source-error {margin-top:12px; color:var(--red); overflow-wrap:anywhere}
+.disk {display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:7px 10px; padding-top:12px; line-height:1.35}
+.source-meta + .disk {border-top:1px solid var(--edge)}
+.disk .fa {margin:0; color:#537289; font-size:24px}
+.disk h3 {font-size:14px; font-weight:600; overflow-wrap:anywhere}
+.disk-size {text-align:right}
+.disk.low :is(.fa,b,strong) {color:var(--red)}
+.disk progress {grid-column:1/-1; margin:0; height:6px}
 .volume {border-top:1px solid var(--edge); margin-top:14px}
 .volume .row:last-child {border-bottom:0}
 .volume .row span {white-space:nowrap}
-.disk span {color:var(--muted)}
 .toolbar {margin:28px 0 13px; flex-wrap:wrap}
 input {background:white; border:1px solid #cad6df; border-radius:9px; padding:8px 13px; width:min(255px,100%)}
 .panel {overflow:auto}
