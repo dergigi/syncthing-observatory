@@ -20,7 +20,7 @@ syncthing-observatory
 
 Or run `python3 -B -m syncthing_observatory` directly without installing anything. Observatory opens in your browser. Stop with Ctrl-C. Use `--no-browser` to suppress automatic launch or `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read Observatory reports without signing in.
 
-With one report, Overview includes connected peers’ completion estimates. Select **View swarm** to explore the device map. Additional direct reports replace estimate columns with each device’s local status. Peer estimates remain in folder details.
+With one report, Overview includes connected peers’ completion estimates. Select **View swarm** to explore the device map. Peer estimates cannot verify disk space or local errors.
 
 The collector looks for the local Syncthing config using `syncthing paths` and common user directories. It needs a TCP GUI reachable on IPv4 loopback and read access to config.xml and, for HTTPS, https-cert.pem. It reads the API key locally, issues GET requests, and returns a summary without credentials, full paths or file lists. Folder labels, device names and volume names are visible. Where a volume name is unavailable the collector uses the mount point’s last component.
 
@@ -42,21 +42,9 @@ The outer capacity ring shows filesystem use and available space. The folder bre
 
 Choose a share and select **Scan folder** to read directory sizes on demand. On POSIX systems the collector returns directory names and logical sizes up to four levels deep. File names stay on the host. This includes ignored files and counts hard links separately. Symlinks, Syncthing metadata and other filesystems are skipped. The scan stops after 30 seconds or 400,000 entries. Partial results are marked. The browser keeps the current scan in memory until you leave the folder or reload.
 
-## Optional direct reports
+## Local collection
 
-To replace automatic local discovery, create `~/.config/syncthing-observatory/sources.json` outside the checkout and restart. Use a JSON array with one object per source. Include `{}` for local discovery. Each source accepts optional fields.
-
-| Field | Purpose |
-|---|---|
-| `label` | Display name |
-| `path` | Config XML path on that host |
-| `ssh` | Trusted SSH destination with verified host key and noninteractive access |
-| `host_key_alias` | Existing SSH known-hosts alias |
-| `as_user` | Optional remote service account via runuser, when permitted |
-
-Remote checks send the collector code over SSH to Python 3 on a POSIX host. Use a restricted account with access to the relevant config and disks. No remote installation or exposed REST port is needed. Protect the checkout and settings from other writers. Pairing in the design notes is a proposal.
-
-Each source is polled independently about every 25 seconds. Reports stay in memory. A failed check marks the previous report stale. A connected peer’s completion estimate cannot verify its disk or files.
+Observatory reads the local Syncthing API on loopback. It never logs in to peers. Use `--config` to point to a nonstandard local config.xml or `--label` to set the local display name. Reports refresh about every 25 seconds. If the check fails, the previous report is marked stale. Folder scans run only on this computer.
 
 All examples are fictional. Keep deployment data and configuration outside this repository.
 

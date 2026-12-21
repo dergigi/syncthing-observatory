@@ -1,4 +1,5 @@
 """Collect an allowlisted snapshot on the same host as Syncthing (Python 3.8+)."""
+import argparse
 import http.client
 import json
 import os
@@ -186,19 +187,20 @@ def collect(api):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--scan", action="store_true")
+    options = parser.parse_args()
     try:
-        path = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else discover()
-        api = API(path)
+        api = API(options.config.expanduser() if options.config else discover())
+        if options.scan:
+            from scanner import scan
+            print(json.dumps(scan(api, *json.load(sys.stdin))))
+        else:
+            print(json.dumps(collect(api)))
     except FileNotFoundError:
         sys.exit(41)
     except PermissionError:
         sys.exit(42)
-    request = globals().get("SCAN_REQUEST")
-    if request:
-        # Observatory prepends scanner.py only for an explicit scan.
-        print(json.dumps(scan(api, *request)))
-    else:
-        try:
-            print(json.dumps(collect(api)))
-        except ConnectionRefusedError:
-            sys.exit(43)
+    except ConnectionRefusedError:
+        sys.exit(43)

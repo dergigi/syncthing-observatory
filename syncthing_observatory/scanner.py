@@ -1,4 +1,4 @@
-"""On-demand POSIX directory summaries, bundled before the collector over stdin."""
+"""On-demand POSIX directory summaries for local shares."""
 import os
 from pathlib import Path
 import stat

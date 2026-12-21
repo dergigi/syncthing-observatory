@@ -3,8 +3,6 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import re
-import shlex
 import subprocess
 import sys
 import threading
@@ -13,8 +11,7 @@ import webbrowser
 from urllib.parse import parse_qs
 
 ROOT = Path(__file__).resolve().parent
-SOURCES = Path.home() / ".config" / "syncthing-observatory" / "sources.json"
-DEVICE_TYPES = SOURCES.with_name("device-types.json")
+DEVICE_TYPES = Path.home() / ".config" / "syncthing-observatory" / "device-types.json"
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/slices.js": ("slices.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
@@ -22,53 +19,34 @@ INTERVAL = 25
 SCAN_LOCK = threading.Lock()
 
 
-def command(source):
-    host = source.get("ssh")
-    args = [sys.executable, "-B", "-"]
-    if source.get("path"):
-        args.append(source["path"])
-    if not host:
-        return args
-    if not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9@_.:-]*", host):
-        raise ValueError("Invalid SSH destination")
-    args[0] = "python3"
-    user = source.get("as_user")
-    if user:
-        if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_-]*", user):
-            raise ValueError("Invalid service account")
-        args = ["runuser", "-u", user, "--"] + args
-    ssh = ["ssh", "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
-           "-oConnectTimeout=6", "-oClearAllForwardings=yes", "-oForwardAgent=no"]
-    alias = source.get("host_key_alias")
-    if alias:
-        if not re.fullmatch(r"[a-zA-Z0-9_.:-]+", alias):
-            raise ValueError("Invalid host key alias")
-        ssh.append("-oHostKeyAlias=" + alias)
-    return ssh + [host, shlex.join(args)]
+def local_command(path):
+    args = [sys.executable, "-B", str(ROOT / "collector.py")]
+    if path:
+        args.extend(["--config", str(path)])
+    return args
 
 
 class Source:
-    def __init__(self, config):
-        self.command = command(config)
-        self.use_device_name = not config.get("label")
-        self.label = config.get("label") or ("Remote" if config.get("ssh") else "Local")
-        self.report = dict(label=self.label, data=None, error=None, updated=None)
+    def __init__(self, path=None, label=None):
+        self.command = local_command(path)
+        self.label = label
+        self.report = dict(label=label or "Local", data=None, error=None, updated=None, local=True)
 
     def refresh(self):
         try:
-            result = subprocess.run(self.command, input=(ROOT / "collector.py").read_bytes(),
+            result = subprocess.run(self.command, stdin=subprocess.DEVNULL,
                                     capture_output=True, timeout=30, check=True)
             data = json.loads(result.stdout)
             if not isinstance(data, dict) or not data.get("id"):
                 raise ValueError()
-            label = data["names"].get(data["id"]) if self.use_device_name else self.label
-            self.report = dict(label=label or self.label, data=data, error=None, updated=int(time.time()))
+            label = self.label or data["names"].get(data["id"])
+            self.report = dict(label=label or "Local", local=True, data=data, error=None, updated=int(time.time()))
             return
         except subprocess.TimeoutExpired:
             message = "Timed out"
         except subprocess.CalledProcessError as e:
             message = {41: "Syncthing configuration missing", 42: "Access denied",
-                       43: "Syncthing is unreachable", 255: "SSH unavailable"}.get(
+                       43: "Syncthing is unreachable"}.get(
                            e.returncode, "Check Syncthing and config access")
         except (ValueError, OSError):
             message = "Collector unavailable"
@@ -84,8 +62,8 @@ def scan_tree(sources, query):
     try:
         params = parse_qs(query, strict_parsing=True, max_num_fields=2, errors="strict")
         index, folder = params["source"][0], params["folder"][0]
-        if not re.fullmatch(r"[0-9]{1,6}", index):
-            raise ValueError()
+        if index != "0":
+            return dict(error="Directory scans are local only.")
         source = sources[int(index)]
         report = source.report
         if report["error"] or not report["data"] or time.time() - report["updated"] > 65:
@@ -98,11 +76,8 @@ def scan_tree(sources, query):
     if not SCAN_LOCK.acquire(blocking=False):
         return dict(error="Another scan is running. Please try again shortly.")
     try:
-        # Pass data as an escaped string tuple over stdin, never as shell arguments.
-        request = ascii((folder, item["volume"])).encode("ascii")
-        program = ((ROOT / "scanner.py").read_bytes() + b"\nSCAN_REQUEST = " +
-                   request + b"\n" + (ROOT / "collector.py").read_bytes())
-        result = subprocess.run(source.command, input=program, capture_output=True,
+        request = json.dumps([folder, item["volume"]]).encode()
+        result = subprocess.run(source.command + ["--scan"], input=request, capture_output=True,
                                 timeout=50, check=True)
         return json.loads(result.stdout)
     except subprocess.TimeoutExpired:
@@ -167,12 +142,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="Run without opening a browser")
+    parser.add_argument("--config", type=Path, help="Local Syncthing config.xml path")
+    parser.add_argument("--label", help="Display name for this device")
     options = parser.parse_args()
-    settings = json.loads(SOURCES.read_text()) if SOURCES.exists() else [{}]
-    if not isinstance(settings, list) or not settings:
-        parser.error("Provide a nonempty array of sources")
     with ThreadingHTTPServer(("127.0.0.1", options.port), Handler) as server:
-        server.sources = [Source(s) for s in settings]
+        server.sources = [Source(options.config, options.label)]
         for source in server.sources:
             threading.Thread(target=source.watch, daemon=True).start()
         url = "http://127.0.0.1:%s/" % server.server_port

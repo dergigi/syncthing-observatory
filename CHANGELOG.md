@@ -10,7 +10,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - A companion design that starts from one Syncthing instance and distinguishes local observations from peer estimates.
 - Proposed automatic local discovery and optional pairing for direct device reports.
 - Read-only local collection of folder status, storage and connected peers’ completion estimates.
-- A loopback server with independent local and SSH checks and last known reports for unreachable sources.
+- A loopback server with local checks and last known reports for unreachable sources.
 - A searchable live folder matrix, per-disk breakdowns, transfers, issues and a comparison of direct reports with peer estimates.
 - Pin folders to the top of the overview from a row or its details. Each browser remembers its own pins in the order you added them.
 - Group volumes by device and show volume names in the overview, storage and folder details. macOS reports include internal or external when available.
@@ -35,5 +35,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Keep hardware icon outlines visible on every swarm node.
 
 ### Removed
+
+- Removed SSH polling, remote execution and remote directory scans. Observatory ignores the former source list.
 
 - Retired the offline mockups ahead of the live app.
