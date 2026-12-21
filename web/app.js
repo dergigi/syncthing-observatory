@@ -150,6 +150,50 @@ function activity(filtered) {
 }
 let chosenDevice = null, deviceGroup = -1;
 let includeKnown = false;
+const typeIcons = {
+  Server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2"/>',
+  NAS:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 7v7m4-7v7m4-7v7M8 17h.1m4 0h.1m4 0h.1"/>',
+  Laptop:'<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16l-2 3h20l-2-3"/>',
+  Desktop:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>',
+  Computer:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h4"/>',
+  Phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/>',
+  Tablet:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18.5h.1"/>',
+  Unknown:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.1"/>'
+};
+const types = Object.keys(typeIcons);
+const typeKey = "syncthing-dashboard.device-types";
+function loadTypes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(typeKey));
+    return new Map(Object.entries(saved || {}).filter(([,type]) => types.includes(type)));
+  } catch { return new Map(); }
+}
+let overrides = loadTypes(), typeWarning = false;
+function classify(item) {
+  const manual = overrides.get(item.id);
+  if (manual) return {type:manual, origin:"This browser"};
+  const saved = reports.map(r => r.deviceTypes?.[item.id]).find(type => types.includes(type));
+  if (saved) return {type:saved, origin:"Inventory"};
+  const patterns = [
+    ["Tablet", /\b(tablet|ipad\w*|galaxy tab)\b/],
+    ["Phone", /\b(phone|iphone\w*|smartphone|pixel *(?:[0-9]\w*|fold)|galaxy [asz]\d+\w*)\b/],
+    ["NAS", /\b(nas|diskstation|truenas|qnap|synology)\b/],
+    ["Laptop", /\b(notebook|laptop|macbook\w*|thinkpad\w*|chromebook|elitebook)\b/],
+    ["Desktop", /\b(desktop|imac|mac mini|workstation)\b/],
+    ["Server", /\b(server|vps|homeserver|fileserver)\b/],
+    ["Computer", /\bpc\b/]
+  ];
+  const names = [...item.names].join(" ").replaceAll("_"," ").toLowerCase();
+  const guesses = patterns.filter(([,pattern]) => pattern.test(names));
+  return guesses.length === 1 ? {type:guesses[0][0],origin:"Estimated"} : {type:"Unknown",origin:"Unclassified"};
+}
+function typeEditor(item) {
+  return '<label class="type-picker">Device type<select data-type-id="' + esc(item.id) + '">' +
+    '<option value="">Automatic</option>' + types.map(type => '<option' +
+      (overrides.get(item.id) === type ? " selected" : "") + '>' + type + '</option>').join("") +
+    '</select></label><small>' + (typeWarning ? "Temporary · storage unavailable" :
+      overrides.has(item.id) ? "Saved in this browser" : item.type + " · " + item.origin) + '</small>';
+}
 function swarm(known, visible) {
   const selected = known.get(chosenDevice);
   const links = new Map(), adjacent = new Set();
@@ -216,31 +260,31 @@ function swarm(known, visible) {
     return '<g transform="translate(' + x + ' ' + y + ')" class="vertex' +
       (direct ? ' direct' : '') + (inactive ? ' quiet' : '') + (!priority(item) ? ' faint' : '') +
       '" role="button" tabindex="0" data-device="' + esc(item.id) + '" aria-pressed="' +
-      (selected === item) + '" aria-label="' + name + '"><title>' + name + ' · ' + esc(item.id.slice(0,7)) +
+      (selected === item) + '" aria-label="' + name + ', ' + item.type + ', ' + item.origin + '"><title>' +
+      name + ' · ' + item.type + ' · ' + item.origin + ' · ' + esc(item.id.slice(0,7)) +
       '</title><circle class="halo" r="' + (r+5) + '"/><circle class="core" r="' + r + '"/>' +
-      '<svg x="-10.5" y="-10.5" width="21" height="21">' + deviceIcon(direct) + '</svg>' +
+      '<svg x="-10.5" y="-10.5" width="21" height="21">' + deviceIcon(item.type) + '</svg>' +
       '<rect x="' + (-span/2) + '" y="' + (r+4) + '" width="' + span + '" height="21" rx="6"/>' +
       '<text y="' + (r+19) + '" text-anchor="middle">' + esc(label) + '</text></g>';
   }).join("");
   return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div><h2>' +
     (selected ? esc(selected.name) : "Swarm") + '</h2><span>' + live +
     (live === 1 ? ' live connection' : ' live connections') + '</span></div><div>' +
-    (selected ? '<button data-reset>Show all</button>' : '') +
+    (selected ? typeEditor(selected) + '<button data-reset>Show all</button>' : '') +
     '<button data-known aria-pressed="' + includeKnown + '">Include inactive peers</button></div></div>' +
     '<div class="network"><svg width="' + width + '" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-label="Select a device to highlight its connections">' +
     paths + nodes + '</svg></div><div class="map-key"><span>Direct report</span><span>Peer</span>' +
     '<span>Live connection</span>' + (edges.some(edge => !edge.live) ? '<span>Configured only</span>' : '') +
     '<small>Only links seen by reporting devices are shown.</small></div></section>';
 }
-const deviceIcon = direct => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  (direct ? '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2"/>' :
-    '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 8l-4 7m8-7 4 7M8 18h8"/>') + '</svg>';
+const deviceIcon = type => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  typeIcons[type] + '</svg>';
 function devicePanel(item) {
   const {id,report,folders} = item;
   const direct = !!report;
-  const icon = '<span class="device-icon">' + deviceIcon(direct) + '</span>';
+  const icon = '<span class="device-icon">' + deviceIcon(item.type) + '</span>';
   const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
-    (direct ? (stale(report) ? "Last report " : "Direct report at ") + time(report.updated) :
+    item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report at ") + time(report.updated) :
     item.links.length ? "Connected peer" : "No connection observed") + '</p></div></div>';
   const links = direct ? Object.entries(report.data.links).filter(([,on]) => on).map(([peer]) =>
     reports.find(r => r.data?.id === peer)?.label || report.data.names[peer] || peer.slice(0,7)) : item.links;
@@ -293,7 +337,8 @@ function devices() {
   for (const item of known.values()) {
     const labels = [...item.folders].map(id => rows.find(row => row.id === id)?.name);
     item.name = item.report?.label || [...item.names][0] || item.id.slice(0,7);
-    if (!matches(...item.names, item.id, ...labels)) continue;
+    Object.assign(item, classify(item));
+    if (!matches(...item.names, item.id, item.type, ...labels)) continue;
     groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
   }
   const headings = ["Direct reports", "Connected peers", "Other known peers"];
@@ -308,8 +353,8 @@ function devices() {
     return '<h3>' + headings[i] + '</h3>' + group.map(item => {
       const state = item.report && stale(item.report) ? "old" : i === 2 ? "away" : "on";
       return '<button data-device="' + esc(item.id) + '" aria-pressed="' + (current === item) + '">' +
-        '<span class="presence ' + state + '"></span><span>' + esc(item.name) +
-        '<small>' + esc(item.id.slice(0,7)) + '</small></span><b title="Shared folders">' +
+        '<span class="roster-icon">' + deviceIcon(item.type) + '<i class="presence ' + state + '"></i></span><span>' + esc(item.name) +
+        '<small>' + item.type + (item.origin === "Estimated" ? "?" : "") + ' · ' + esc(item.id.slice(0,7)) + '</small></span><b title="Shared folders">' +
         item.folders.size + '</b></button>';
     }).join("");
   }).join("");
@@ -420,13 +465,31 @@ $("input").oninput = () => {
   render();
 };
 $("#content").onkeydown = e => {
-  if (view !== 4) return;
+  if (view !== 4 || e.target.matches("select")) return;
   if (e.key === "Escape") { chosenDevice = null; render(); }
   if (e.target.matches(".vertex") && ["Enter"," "].includes(e.key)) {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
   }
 };
+$("#content").onchange = e => {
+  const id = e.target.dataset.typeId;
+  if (!id) return;
+  if (types.includes(e.target.value)) overrides.set(id,e.target.value);
+  else overrides.delete(id);
+  try {
+    localStorage.setItem(typeKey,JSON.stringify(Object.fromEntries(overrides)));
+    typeWarning = false;
+  } catch { typeWarning = true; }
+  render();
+  $(".swarm [aria-pressed=true].vertex")?.focus({preventScroll:true});
+};
+window.addEventListener("storage", event => {
+  if (event.key === typeKey || event.key === null) {
+    overrides = loadTypes();
+    render();
+  }
+});
 $("#content").onclick = e => {
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
   if (e.target.closest("[data-known]")) { includeKnown = !includeKnown; render(); return; }
@@ -483,7 +546,7 @@ async function poll() {
   } catch {
     disconnected = true;
   }
-  render();
+  if (!document.activeElement?.matches("[data-type-id]")) render();
   setTimeout(poll, 5000);
 }
 window.onhashchange();

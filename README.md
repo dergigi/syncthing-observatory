@@ -23,6 +23,8 @@ The map draws a solid line for each connection observed by at least one current 
 
 ### Device types
 
+Select a device on the map or in the roster. Use **Device type** to change its icon. Choices stay in your browser and follow the device ID across renames. Choose **Automatic** to use an inventory entry or a best guess from the name. A question mark marks an estimate. Ambiguous devices show as Unknown.
+
 The optional `~/.config/syncthing-dashboard/device-types.json` file maps full Syncthing IDs to type names. It is read on each dashboard refresh. Supported values are `Server`, `NAS`, `Laptop`, `Desktop`, `Computer`, `Phone`, `Tablet` and `Unknown`. Use Computer if the form factor is unclear. Keep this inventory outside the project.
 
 ## Disk map
