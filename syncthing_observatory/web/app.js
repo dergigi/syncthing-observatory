@@ -190,6 +190,7 @@ let chosenIssue = null;
 const quantity = (n, noun) => count(n) + " " + noun + (n === 1 ? "" : "s");
 const issueGlyph = path => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" ' +
   'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+const pluralIssue = kind => kind === "Missing path" ? "Missing paths" : kind;
 function issueGroups() {
   const groups = [];
   for (const r of reports) {
@@ -202,7 +203,7 @@ function issueGroups() {
         const f = r.data.folders[row.id];
         if (!f || !hasIssue(f)) continue;
         const kind = f.issue || "Unknown";
-        if (!matches(r.label, f.label, row.name, row.id, kind)) continue;
+        if (!matches(r.label, f.label, row.name, row.id, pluralIssue(kind))) continue;
         if (!byKind.has(kind)) byKind.set(kind, []);
         byKind.get(kind).push({row,f});
       }
@@ -211,7 +212,7 @@ function issueGroups() {
       const key = JSON.stringify([r.data?.id || r.label,kind]);
       if (kind === "Transfer errors") items.sort((a,b) => (b.f.needBytes || 0)-(a.f.needBytes || 0));
       const tone = !items.length || kind === "Unknown" ? "quiet" : kind === "Local changes" ? "review" : "error";
-      groups.push({r,key,kind,items,tone});
+      groups.push({r,key,kind,items,tone,heading:items.length > 1 ? pluralIssue(kind) : kind});
     }
   }
   const order = [...issueKinds.keys()];
@@ -264,7 +265,7 @@ function issues() {
     const state = compact ? 'aria-expanded' : 'aria-pressed';
     return '<div class="issue-group"><button class="issue-pick ' + tone + '" data-issue-focus="' + esc(key) +
       '" data-issue="' + esc(key) + '" ' + state + '="' + open + '">' +
-      '<span class="issue-icon">' + icon + '</span><span class="issue-name"><b>' + esc(kind) +
+      '<span class="issue-icon">' + icon + '</span><span class="issue-name"><b>' + esc(g.heading) +
       '</b><small>' + esc(r.label) + '</small></span>' +
       (items.length ? '<span class="issue-count" aria-label="' + quantity(items.length,"folder") + '">' + count(items.length) + '</span>' : '') +
       issueGlyph("m9 6 6 6-6 6") + '</button>' +
@@ -272,7 +273,7 @@ function issues() {
   }).join("");
   const heading = '<div class="issue-list-title"><h2>Problem</h2><span>Folders</span></div>';
   const panel = compact ? "" : '<section class="issue-detail"><div class="issue-heading"><h2>' +
-    esc(active.kind) + '</h2><span>' + esc(active.r.label) + '</span></div>' + issueDetails(active) + '</section>';
+    esc(active.heading) + '</h2><span>' + esc(active.r.label) + '</span></div>' + issueDetails(active) + '</section>';
   return '<div class="issue-board"><section class="issue-list" aria-label="Issues by device">' +
     heading + list + '</section>' + panel + '</div>';
 }
