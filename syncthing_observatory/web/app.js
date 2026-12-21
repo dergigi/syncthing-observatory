@@ -485,15 +485,15 @@ function swarmGraph(known, {selected, showInactive, showMatches, filter, compact
   const positions = new Map();
   const width = Math.max(1000,Math.ceil(peers.length/2)*148,sources.length*110);
   const height = Math.max(444,Math.ceil(peers.length/2)*77,sources.length*70);
+  const centerY = compact ? height/2 : height/2-9;
   function orbit(group,rx,ry,angle) {
     group.forEach((item,i) => {
       const theta = angle + 2*Math.PI*i/group.length;
-      positions.set(item.id,[width/2+rx*Math.cos(theta),height/2-9+ry*Math.sin(theta)]);
+      positions.set(item.id,[width/2+rx*Math.cos(theta),centerY+ry*Math.sin(theta)]);
     });
   }
-  orbit(sources,sources.length === 1 ? 0 : width*.155,height*.195,
-    sources.length === 2 ? Math.PI : -Math.PI/2);
-  if (sources.length === 1) positions.set(sources[0].id,[width/2,height/2-9]);
+  if (sources.length === 1) positions.set(sources[0].id,[width/2,centerY]);
+  else orbit(sources,width*(compact ? .18 : .155),height*.195,sources.length === 2 ? Math.PI : -Math.PI/2);
   // Stagger the outer ring so the larger preview icons clear the inner ring.
   if (compact) {
     const angle = peers.length < 2 ? 0 : -Math.PI/2 + Math.PI/peers.length;
@@ -536,9 +536,8 @@ function swarmPreview() {
   const state = swarmHealth();
   const summary = quantity(positions.size,"device") + " · " + quantity(live,"live connection");
   return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + state.label + ', ' + summary + '">' +
-    '<div class="line">' + healthLabel(state) + '<span>' + summary + '</span>' + fa("chevron-right") + '</div>' +
     '<svg class="mini-map" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-hidden="true">' +
-    paths + nodes + '</svg></a>';
+    paths + nodes + '</svg><span class="swarm-counts">' + summary + fa("chevron-right") + '</span></a>';
 }
 function swarm(known, visible) {
   const selected = known.get(chosenDevice);
