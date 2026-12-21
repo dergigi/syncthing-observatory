@@ -6,6 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Share one `observatory` folder across trusted devices. Each reporter writes a device-named JSON file. The viewer reads all valid reports and shows the latest per device.
 - Tap a device’s issue count to see its affected folders and suggested fixes. Choose **All issues** to return to the full list.
 - Run `syncthing-observatory report` to publish a summary through a dedicated Syncthing share. Viewers recognize incoming reports automatically and flag stale readings.
 - Keep connected peers’ completion estimates visible alongside synced reports.

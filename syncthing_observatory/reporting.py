@@ -1,4 +1,4 @@
-"""One dedicated Syncthing share per reporter and one latest status file."""
+"""Discover and exchange status reports in Syncthing folders."""
 import json
 import math
 import os
@@ -9,7 +9,7 @@ import tempfile
 import time
 
 LIMIT = 2 * 1024 * 1024
-FILENAME = "status.json"
+SHARED_ID = "observatory"
 ID = re.compile(r"[A-Z2-7]{7}(?:-[A-Z2-7]{7}){7}")
 COUNTS = ("globalBytes", "globalFiles", "localBytes", "localFiles", "needBytes",
           "needFiles", "needDeletes", "needTotalItems", "pullErrors")
@@ -20,9 +20,17 @@ def channel_id(device):
 
 
 def channel(config, me):
-    """Recognize only two-party channels with one explicit reporting device."""
+    """Keep private two-party reports separate from the shared report folder."""
     members = {d["deviceID"] for d in config["devices"]}
-    if me not in members or len(members) != 2 or config.get("paused"):
+    if me not in members:
+        return None
+    if config["id"] == SHARED_ID:
+        if config["type"] == "sendonly":
+            return "publish", None
+        if config["type"] in ("sendreceive", "receiveonly"):
+            return "shared", None
+        return None
+    if len(members) != 2:
         return None
     peer, = members - {me}
     if config["type"] == "sendonly" and config["id"] == channel_id(me):
@@ -39,8 +47,25 @@ def directory(config):
     return path
 
 
+def report_path(path, label, identity):
+    """Choose a portable filename without taking over another device's name."""
+    stem = re.sub(r"[^a-zA-Z0-9._-]+", "-", label)[:100].strip(" .-") or "device"
+    if re.fullmatch(r"(?i:con|prn|aux|nul|com\d|lpt\d)(?:\..*)?", stem):
+        stem = "_" + stem
+    stem = re.sub(r"(?i)\.sync-conflict-", "-sync-conflict-", stem)
+    for name in (stem, stem + "-" + identity[:7].lower(), stem + "-" + identity.lower()):
+        target = path / (name + ".json")
+        if not os.path.lexists(target):
+            return target, False
+        if read_report(target, identity):
+            return target, True
+    raise ValueError("No available name for report")
+
+
 def publish(config, data, label):
     path = directory(config)
+    target, replace = (report_path(path, label, data["id"]) if config["id"] == SHARED_ID
+                       else (path / "status.json", True))
     payload = json.dumps(dict(version=1, label=label, data=data), allow_nan=False).encode()
     if len(payload) > LIMIT:
         raise ValueError("Report exceeds size limit")
@@ -50,7 +75,11 @@ def publish(config, data, label):
         try:
             f.write(payload)
             f.close()
-            temp.replace(path / FILENAME)
+            if replace:
+                temp.replace(target)
+            else:
+                # Publish the complete file only if the name is still free.
+                os.link(temp, target)
         finally:
             temp.unlink(missing_ok=True)
 
@@ -88,7 +117,8 @@ def validate(raw, expected):
     """Only allow summary fields of known shapes into the browser."""
     check(raw["version"] == 1)
     data = raw["data"]
-    check(device(data["id"]) == expected)
+    identity = device(data["id"])
+    check(expected is None or identity == expected)
     checked = number(data["checked"])
     check(checked <= time.time() + 30)
     names = {device(k): text(v) for k, v in entries(data["names"])}
@@ -112,15 +142,14 @@ def validate(raw, expected):
                             nested=f.get("nested") is True, issue=text(f["issue"] or ""),
                             label=text(f["label"]), mode=text(f["mode"]),
                             state=text(f["state"] or "unknown"))
-    return dict(label=text(raw["label"] or names.get(expected) or expected[:7]),
-                data=dict(id=expected, names=names, links=links, volumes=volumes,
+    return dict(label=text(raw["label"] or names.get(identity) or identity[:7]),
+                data=dict(id=identity, names=names, links=links, volumes=volumes,
                           folders=folders, checked=checked),
                 local=False, error=None, updated=checked)
 
 
-def receive(config, peer, name):
+def read_report(path, peer=None):
     try:
-        path = directory(config) / FILENAME
         if path.is_symlink() or not path.is_file():
             raise ValueError()
         fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
@@ -130,5 +159,37 @@ def receive(config, peer, name):
         check(len(payload) <= LIMIT)
         return validate(json.loads(payload), peer)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError):
-        return dict(label=name, local=False, data=None, updated=None,
-                    error="Waiting for a valid synced report")
+        return None
+
+
+def incoming_reports(channels, local_id):
+    """Keep the freshest snapshot per full device ID across all report folders."""
+    latest = {}
+    missing = {}
+    for config, peer, name in channels:
+        if peer:
+            missing[peer] = name
+        try:
+            root = directory(config)
+            for path in root.iterdir():
+                filename = path.name.lower()
+                if (not filename.endswith(".json") or filename.startswith((".", "~syncthing~"))
+                        or ".sync-conflict-" in filename):
+                    continue
+                report = read_report(path, peer)
+                if not report:
+                    continue
+                identity = report["data"]["id"]
+                if identity == local_id:
+                    continue
+                if identity not in latest or report["updated"] > latest[identity]["updated"]:
+                    latest[identity] = report
+        except (OSError, ValueError):
+            if not peer:
+                missing[None] = "Observatory"
+    for identity, name in missing.items():
+        if identity not in latest:
+            latest[identity] = dict(label=name, local=False, data=None, updated=None,
+                                    error="Waiting for a valid synced report" if identity else
+                                    "Check the shared report folder and its marker")
+    return sorted(latest.values(), key=lambda r: r["label"].casefold())

@@ -153,7 +153,8 @@ def collect(api, publishing=False, label=None):
     for config in api.get("config/folders"):
         channel = reporting.channel(config, me)
         if channel:
-            channels.append((config, *channel))
+            if not config.get("paused"):
+                channels.append((config, *channel))
             continue
         fid = config["id"]
         peers = {}
@@ -198,14 +199,15 @@ def collect(api, publishing=False, label=None):
     data = dict(id=me, names=names, links=connected, volumes=volumes,
                 folders=folders, checked=int(time.time()))
     if publishing:
-        outgoing = [config for config, role, _ in channels if role == "publish"]
+        outgoing = [config for config, role, _ in channels if role == "publish" or
+                    (role == "shared" and config["type"] == "sendreceive")]
         if len(outgoing) != 1:
             raise SystemExit(44)
         reporting.publish(outgoing[0], data, label or names.get(me) or me[:7])
         return dict(checked=data["checked"])
     # These descriptors stay inside the local viewer process.
     incoming = [({"path":config["path"]}, peer, names.get(peer) or peer[:7])
-                for config, role, peer in channels if role == "receive"]
+                for config, role, peer in channels if role in ("receive", "shared")]
     return dict(local=data, incoming=incoming)
 
 

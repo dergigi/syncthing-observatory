@@ -10,7 +10,7 @@ import time
 import webbrowser
 from urllib.parse import parse_qs
 
-from .reporting import channel_id, receive
+from .reporting import SHARED_ID, incoming_reports
 
 ROOT = Path(__file__).resolve().parent
 DEVICE_TYPES = Path.home() / ".config" / "syncthing-observatory" / "device-types.json"
@@ -105,7 +105,7 @@ def snapshot(sources):
         inventory = {}
     reports = []
     local = sources[0]
-    incoming = [receive(*description) for description in local.incoming]
+    incoming = incoming_reports(local.incoming, (local.report["data"] or {}).get("id"))
     for report in [local.report, *incoming]:
         data = report["data"]
         ids = set(data["names"]) | {data["id"]} if data else set()
@@ -160,7 +160,7 @@ def run_reporter(options):
         except subprocess.CalledProcessError as e:
             success = False
             if e.returncode == 44:
-                print("Waiting for a dedicated send-only share. Use the folder ID printed at startup.",
+                print("Configure exactly one writable report folder. Check the folder ID and sync mode.",
                       file=sys.stderr, flush=True)
             else:
                 print("Cannot publish. Check local Syncthing and the report folder.", file=sys.stderr)
@@ -182,12 +182,7 @@ def main():
     parser.add_argument("--label", help="Display name for this device")
     options = parser.parse_args()
     if options.mode == "report":
-        from .collector import API, discover
-        try:
-            api = API(options.config.expanduser() if options.config else discover())
-            print("Send-only folder ID", channel_id(api.get("system/status")["myID"]), flush=True)
-        except (OSError, ValueError, KeyError):
-            print("Waiting for local Syncthing", file=sys.stderr)
+        print("Shared report folder ID", SHARED_ID, flush=True)
         return run_reporter(options)
     if options.once:
         parser.error("--once requires report mode")
