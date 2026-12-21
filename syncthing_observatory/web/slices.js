@@ -133,7 +133,11 @@ const diskMap = (() => {
       ring + marks + '</svg><button class="hub" data-up ' + (chosen ? 'title="Go back"' : 'disabled') +
       '><span>' + (chosen ? "↶ " : "") + center + '</span><b>' + bytes(amount) + '</b><span>' +
       (focus ? "in this folder" : "of " + bytes(v.total)) + '</span></button></div>';
-    const legend = list.map(n => {
+    const legendHeader = '<div class="slice-head">' + sortButton("slices","name","Name") +
+      sortButton("slices","size","Size") + sortButton("slices","share","Share") + '</div>';
+    const legend = sorted("slices", list, {
+      name:n => n.name, size:n => n.f ? n.f.localBytes : n.bytes, share:n => basis && n.bytes ? n.bytes/basis : null
+    }).map(n => {
       const i = nodes.findIndex(x => x.n === n);
       const color = nodes[i]?.color || n.color;
       const actionable = (n.id && !chosen) || n.children?.length;
@@ -160,7 +164,7 @@ const diskMap = (() => {
       (v.total-v.used-v.free > 0 ? '<span>Reserved ' + bytes(v.total-v.used-v.free) + '</span>' : '') +
       '<span>Free ' + bytes(v.free) + '</span></div></div>' +
       '<div class="breakdown"><div class="line"><h2>' + unit + '</h2>' + controls +
-      '</div><p role="status">' + esc(hint) + '</p><div class="slice-list">' + (legend ||
+      '</div><p role="status">' + esc(hint) + '</p>' + (legend ? legendHeader : "") + '<div class="slice-list">' + (legend ||
       empty("No directory sizes available.")) + '</div></div></div>';
   }
   function draw() {

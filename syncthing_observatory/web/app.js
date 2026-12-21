@@ -1,4 +1,24 @@
 "use strict";
+// Font Awesome Free 7.3.1 by @fontawesome, copyright 2026 Fonticons, Inc.
+// https://fontawesome.com/license/free · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+// Solid SVGs reduced to viewBox width and path data for local, offline use.
+const iconPaths = {
+  "sort": [384,"M2.4 204.2c5 12 16.6 19.8 29.6 19.8l320 0c12.9 0 24.6-7.8 29.6-19.8s2.2-25.7-6.9-34.9l-160-160c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-9.2 9.2-11.9 22.9-6.9 34.9zm0 103.5c-5 12-2.2 25.7 6.9 34.9l160 160c12.5 12.5 32.8 12.5 45.3 0l160-160c9.2-9.2 11.9-22.9 6.9-34.9S364.9 288 352 288L32 288c-12.9 0-24.6 7.8-29.6 19.8z"],
+  "sort-up": [384,"M32 224c-12.9 0-24.6-7.8-29.6-19.8S.2 178.5 9.4 169.4l160-160c12.5-12.5 32.8-12.5 45.3 0l160 160c9.2 9.2 11.9 22.9 6.9 34.9S364.9 224 352 224L32 224z"],
+  "sort-down": [384,"M32 288c-12.9 0-24.6 7.8-29.6 19.8S.2 333.5 9.4 342.6l160 160c12.5 12.5 32.8 12.5 45.3 0l160-160c9.2-9.2 11.9-22.9 6.9-34.9S364.9 288 352 288L32 288z"],
+  "hard-drive": [448,"M64 32C28.7 32 0 60.7 0 96L0 260.1C18.1 247.4 40.2 240 64 240l320 0c23.8 0 45.9 7.4 64 20.1L448 96c0-35.3-28.7-64-64-64L64 32zM448 352c0-35.3-28.7-64-64-64L64 288c-35.3 0-64 28.7-64 64l0 64c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-64zM224 384a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm128-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"],
+  "folder": [512,"M64 448l384 0c35.3 0 64-28.7 64-64l0-240c0-35.3-28.7-64-64-64L298.7 80c-6.9 0-13.7-2.2-19.2-6.4L241.1 44.8C230 36.5 216.5 32 202.7 32L64 32C28.7 32 0 60.7 0 96L0 384c0 35.3 28.7 64 64 64z"],
+  "folder-open": [576,"M56 225.6L32.4 296.2 32.4 96c0-35.3 28.7-64 64-64l138.7 0c13.8 0 27.3 4.5 38.4 12.8l38.4 28.8c5.5 4.2 12.3 6.4 19.2 6.4l117.3 0c35.3 0 64 28.7 64 64l0 16-365.4 0c-41.3 0-78 26.4-91.1 65.6zM477.8 448L99 448c-32.8 0-55.9-32.1-45.5-63.2l48-144C108 221.2 126.4 208 147 208l378.8 0c32.8 0 55.9 32.1 45.5 63.2l-48 144c-6.5 19.6-24.9 32.8-45.5 32.8z"],
+  "circle-info": [512,"M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM224 160a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm-8 64l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"],
+  "triangle-exclamation": [512,"M256 0c14.7 0 28.2 8.1 35.2 21l216 400c6.7 12.4 6.4 27.4-.8 39.5S486.1 480 472 480L40 480c-14.1 0-27.2-7.4-34.4-19.5s-7.5-27.1-.8-39.5l216-400c7-12.9 20.5-21 35.2-21zm0 352a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.5 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"],
+  "chevron-right": [320,"M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"],
+  "eye-slash": [576,"M41-24.9c-9.4-9.4-24.6-9.4-33.9 0S-2.3-.3 7 9.1l528 528c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-96.4-96.4c2.7-2.4 5.4-4.8 8-7.2 46.8-43.5 78.1-95.4 93-131.1 3.3-7.9 3.3-16.7 0-24.6-14.9-35.7-46.2-87.7-93-131.1-47.1-43.7-111.8-80.6-192.6-80.6-56.8 0-105.6 18.2-146 44.2L41-24.9zM204.5 138.7c23.5-16.8 52.4-26.7 83.5-26.7 79.5 0 144 64.5 144 144 0 31.1-9.9 59.9-26.7 83.5l-34.7-34.7c12.7-21.4 17-47.7 10.1-73.7-13.7-51.2-66.4-81.6-117.6-67.9-8.6 2.3-16.7 5.7-24 10l-34.7-34.7zM325.3 395.1c-11.9 3.2-24.4 4.9-37.3 4.9-79.5 0-144-64.5-144-144 0-12.9 1.7-25.4 4.9-37.3L69.4 139.2c-32.6 36.8-55 75.8-66.9 104.5-3.3 7.9-3.3 16.7 0 24.6 14.9 35.7 46.2 87.7 93 131.1 47.1 43.7 111.8 80.6 192.6 80.6 37.3 0 71.2-7.9 101.5-20.6l-64.2-64.2z"],
+};
+function fa(name) {
+  const [width,path] = iconPaths[name];
+  return '<svg class="fa" width="1em" height="1em" viewBox="0 0 ' + width +
+    ' 512" aria-hidden="true" fill="currentColor"><path d="' + path + '"/></svg>';
+}
 const $ = selector => document.querySelector(selector);
 const nav = [...document.querySelectorAll("nav button")];
 const esc = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -50,15 +70,44 @@ window.addEventListener("storage", event => {
   }
 });
 const stale = r => disconnected || r.error || Date.now()/1000 - r.updated > (r.local ? 90 : 180);
-const status = f => {
-  if (f.issue) return badge(f.issue, f.issue === "Local changes" ? "hold" : "bad");
-  if (f.state === "paused") return badge("Paused", "hold");
+function statusParts(f) {
+  if (f.issue) return [f.issue, f.issue === "Local changes" ? "hold" : "bad"];
+  if (f.state === "paused") return ["Paused", "hold"];
   if (f.state === "idle") return f.needTotalItems || f.needBytes || f.needDeletes ?
-    badge("Waiting", "hold") : badge("Up to date", "good");
-  if (!f.state || f.state === "unknown") return badge("Unknown");
+    ["Waiting", "hold"] : ["Up to date", "good"];
+  if (!f.state || f.state === "unknown") return ["Unknown"];
   const names = {"sync-preparing":"Preparing", syncing:"Syncing", scanning:"Scanning"};
-  return badge(names[f.state] || f.state, "busy");
-};
+  return [names[f.state] || f.state, "busy"];
+}
+const status = f => badge(...statusParts(f));
+const sortState = new Map();
+const collator = new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+function sortButton(scope, key, label, first = "asc", hint = "") {
+  const sort = sortState.get(scope);
+  const dir = sort?.key === key ? sort.dir : "";
+  const next = !dir ? first : dir !== first ? "" : dir === "asc" ? "desc" : "asc";
+  const action = next ? "Sort " + (next === "asc" ? "ascending" : "descending") : "Restore default order";
+  const state = dir ? (dir === "asc" ? "ascending" : "descending") + ". " : "";
+  const glyph = !dir ? "sort" : dir === "asc" ? "sort-up" : "sort-down";
+  return '<button class="sort-button' + (dir ? ' active' : '') + '" data-sort-scope="' + esc(scope) +
+    '" data-sort-key="' + esc(key) + '" data-sort-next="' + next + '" title="' + action +
+    '" aria-label="' + esc(label + (hint ? " " + hint : "")) + '. ' + state + action + '">' +
+    '<span>' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span>' +
+    fa(glyph) + '</button>';
+}
+// Sort a view of the rows. Folder actions and disk slices still use their original indices.
+function sorted(scope, items, columns) {
+  const sort = sortState.get(scope);
+  const value = sort && columns[sort.key];
+  if (!value) return items;
+  const direction = sort.dir === "asc" ? 1 : -1;
+  return [...items].sort((a,b) => {
+    const x = value(a), y = value(b);
+    if (x == null || y == null) return Number(x == null) - Number(y == null);
+    if (typeof x !== typeof y) return typeof x === "number" ? -1 : 1;
+    return direction * (typeof x === "number" ? x-y : collator.compare(x,y));
+  });
+}
 const isTransfer = f => !f.issue && f.state !== "paused" &&
   (f.state?.startsWith("sync") || f.needTotalItems || f.needBytes || f.needDeletes);
 const matches = (...words) => words.join(" ").toLowerCase().includes($("input").value.trim().toLowerCase());
@@ -111,10 +160,35 @@ function overview(filtered) {
     !reports.some(r => r.data?.id === id && !stale(r))) : [];
   const intro = local ? '<div class="peer-intro"><p>' + peers.length +
     ' connected peers. Estimates come from this device’s index.</p><a href="#devices">View swarm</a></div>' : '';
-  return intro + '<div class="panel"><table><thead><tr><th>Folder</th>' +
-    reports.map(r => '<th>' + esc(r.label) + (r.data && !stale(r) ? '' : ' · unavailable') + '</th>').join("") +
-    peers.map(id => '<th>' + esc(local.names[id] || id.slice(0,7)) + '<small>Peer estimate</small></th>').join("") +
-    '</tr></thead><tbody>' + filtered.map(row => '<tr><td><div class="folder-name">' + pinButton(row) +
+  const columns = {name:row => row.name, size:row => row.size};
+  const header = (key,label,hint="") => {
+    const sort = sortState.get("overview");
+    const active = sort?.key === key || (key === "name" && sort?.key === "size");
+    const aria = active ? ' aria-sort="' + (sort.dir === "asc" ? "ascending" : "descending") + '"' : "";
+    return '<th scope="col"' + aria + '>' + sortButton("overview",key,label,"asc",hint) +
+      (key === "name" ? sortButton("overview","size","Size","desc") : "") + '</th>';
+  };
+  const directHeaders = reports.map(r => {
+    const key = "device-" + (r.data?.id || r.label);
+    columns[key] = row => {
+      const f = r.data?.folders[row.id];
+      return f && !stale(r) ? statusParts(f)[0] : null;
+    };
+    return header(key,r.label,r.data && !stale(r) ? "" : "Unavailable");
+  });
+  const peerHeaders = peers.map(id => {
+    const key = "peer-" + id;
+    columns[key] = row => {
+      const p = local.folders[row.id]?.peers[id];
+      return p?.remoteState === "valid" ? p.completion : p?.remoteState;
+    };
+    return header(key,local.names[id] || id.slice(0,7),"Peer estimate");
+  });
+  const visible = sorted("overview",filtered,columns);
+  if (pins.size) visible.sort((a,b) => Number(pins.has(b.id)) - Number(pins.has(a.id)));
+  return intro + '<div class="panel"><table><thead><tr>' + header("name","Folder") +
+    directHeaders.join("") + peerHeaders.join("") +
+    '</tr></thead><tbody>' + visible.map(row => '<tr><td><div class="folder-name">' + pinButton(row) +
       '<div>' + folder(row) + '<small>' + bytes(row.size) + ' indexed</small></div></div></td>' +
       reports.map(r => {
         const f = r.data?.folders[row.id];
@@ -130,14 +204,18 @@ function overview(filtered) {
 }
 function storage() {
   const cards = [];
+  const byID = new Map(rows.map(row => [row.id,row]));
   for (const r of reports) {
     const volumes = [];
     for (const [id,v] of Object.entries(r.data?.volumes || {})) {
       const folders = entries(r).filter(([,f]) => f.volume === id).sort((a,b) => b[1].localBytes-a[1].localBytes);
       if (!matches(r.label, v.name, ...folders.map(([,f]) => f.label))) continue;
+      const scope = "volume-" + r.data.id + "-" + id;
+      const ordered = sorted(scope,folders,{name:([key]) => byID.get(key).name, size:([,f]) => f.localBytes});
       volumes.push('<section class="volume">' + disk(v) +
-        '<p>Indexed locally</p>' + folders.map(([key,f]) => '<div class="row line">' +
-          folder(rows.find(row => row.id === key)) + '<span>' + bytes(f.localBytes) + '</span></div>').join("") + '</section>');
+        '<div class="volume-head">' + sortButton(scope,"name","Folder") +
+        sortButton(scope,"size","Indexed locally") + '</div>' + ordered.map(([key,f]) => '<div class="row line">' +
+          folder(byID.get(key)) + '<span>' + bytes(f.localBytes) + '</span></div>').join("") + '</section>');
     }
     if (volumes.length) cards.push('<article><div class="line"><h2>' + esc(r.label) +
       (stale(r) ? " · stale" : "") + '</h2>' + badge(volumes.length + (volumes.length === 1 ? " volume" : " volumes")) +
@@ -228,7 +306,9 @@ function issueDetails({r,kind,items}) {
   }
   const pending = kind === "Transfer errors" && items.every(({f}) => f.needBytes != null) ?
     items.reduce((sum,{f}) => sum + f.needBytes, 0) : 0;
-  const list = items.map(({row,f}) => {
+  const list = sorted("affected",items,{
+    name:x => x.f.label || x.row.name, pending:x => x.f.needBytes
+  }).map(({row,f}) => {
     const detail = [];
     if (f.pullErrors) detail.push(quantity(f.pullErrors, "error"));
     if (f.needBytes) detail.push(bytes(f.needBytes) + (pending ? "" : " pending"));
@@ -242,14 +322,15 @@ function issueDetails({r,kind,items}) {
       (detail.length ? '<small>' + detail.join(" · ") + share + '</small>' : '') +
       issueGlyph("m9 6 6 6-6 6") + '</button>';
   }).join("");
-  const total = pending ? '<span>' + bytes(pending) + ' pending</span>' : '';
-  return '<p class="issue-hint">' + advice + '</p><h3>' + quantity(items.length,"affected folder") + total + '</h3>' + list;
+  const total = pending ? sortButton("affected","pending",bytes(pending) + " pending") : "";
+  return '<p class="issue-hint">' + advice + '</p><h3>' +
+    sortButton("affected","name",quantity(items.length,"affected folder")) + total + '</h3>' + list;
 }
 function issues() {
   if (!reports.length) return empty(disconnected ? "Observatory disconnected." : "Waiting for reports…");
   if (issueDevice && !reports.some(r => r.data?.id === issueDevice))
     return empty("No report available for this device.");
-  const groups = issueGroups();
+  const groups = sorted("issues",issueGroups(),{kind:g => g.heading, count:g => g.items.length});
   if (!groups.length) return $("input").value.trim() ?
     '<div class="issue-empty">No matching issues. <button data-clear-issues>Clear search</button></div>' :
     '<div class="issue-empty">' + issueGlyph("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6") +
@@ -271,7 +352,8 @@ function issues() {
       issueGlyph("m9 6 6 6-6 6") + '</button>' +
       (compact && open ? '<section class="issue-detail">' + issueDetails(g) + '</section>' : '') + '</div>';
   }).join("");
-  const heading = '<div class="issue-list-title"><h2>Problem</h2><span>Folders</span></div>';
+  const heading = '<div class="issue-list-title">' + sortButton("issues","kind","Problem") +
+    sortButton("issues","count","Folders","desc") + '</div>';
   const panel = compact ? "" : '<section class="issue-detail"><div class="issue-heading"><h2>' +
     esc(active.heading) + '</h2><span>' + esc(active.r.label) + '</span></div>' + issueDetails(active) + '</section>';
   return '<div class="issue-board"><section class="issue-list" aria-label="Issues by device">' +
@@ -423,22 +505,33 @@ function devicePanel(item) {
   const partners = direct || links.length ? links : item.seen;
   const connections = '<div class="routes"><h3>' + summary + '</h3><div>' +
     (partners.map(name => '<span>' + esc(name) + '</span>').join("") || "None reported") + '</div></div>';
-  const shares = rows.filter(row => folders.has(row.id)).map(row => {
+  const scope = direct ? "device-shares" : "peer-shares";
+  const shared = rows.filter(row => folders.has(row.id)).map(row => {
     const f = report?.data.folders[row.id];
     const notes = [];
+    let estimate = null;
     if (!direct) for (const r of reports) {
       const peer = r.data?.folders[row.id]?.peers[id];
       if (!peer || stale(r) || !r.data.links[id] || peer.remoteState !== "valid" || peer.completion == null) continue;
+      estimate = Math.min(estimate ?? Infinity, peer.completion);
       notes.push(esc(r.label) + ' ' + Math.floor(peer.completion*100)/100 + '%');
     }
+    return {row,f,notes,estimate};
+  });
+  const shares = sorted(scope, shared, {
+    name:x => x.row.name, size:x => x.f?.localBytes, estimate:x => x.estimate,
+    status:x => x.f && !stale(report) ? statusParts(x.f)[0] : null
+  }).map(({row,f,notes}) => {
     return '<div class="device-share"><div>' + pinButton(row) + folder(row) + '</div>' +
       (f ? '<span>' + bytes(f.localBytes) + '</span>' + (stale(report) ? badge("Stale") : status(f)) :
         '<small>' + (notes.join(" · ") || "No estimate") + '</small>') + '</div>';
   }).join("");
   return '<section class="device-profile"><div class="device-heading">' + identity +
     '<span class="id-prefix" title="' + esc(id) + '">' + esc(id.slice(0,7)) + '</span></div>' +
-    connections + '<div class="device-folders"><div class="line"><h3>Shared folders (' + folders.size +
-    ')</h3><small>' + (direct ? "Local index" : "Estimates by source") + '</small></div>' +
+    connections + '<div class="device-folders"><div class="line">' +
+    sortButton(scope,"name","Shared folders (" + count(folders.size) + ")") +
+    (direct ? sortButton(scope,"size","Local index","desc") + sortButton(scope,"status","Status") :
+      sortButton(scope,"estimate","Lowest estimate")) + '</div>' +
     (shares || empty("No shared folders reported.")) + '</div></section>';
 }
 function devices() {
@@ -715,6 +808,10 @@ function render() {
   const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
   else $("#content").innerHTML = [overview, storage, activity, issues, devices, redundancy][view](filtered);
+  if (focused.dataset.sortScope) {
+    const {sortScope,sortKey} = focused.dataset;
+    $('[data-sort-scope="' + CSS.escape(sortScope) + '"][data-sort-key="' + CSS.escape(sortKey) + '"]')?.focus({preventScroll:true});
+  }
   if (view === 5 && focused.dataset.copyKey)
     $('[data-copy-key="' + CSS.escape(focused.dataset.copyKey) + '"]')?.focus({preventScroll:true});
   if (view === 3 && focused.dataset.issueFocus) {
@@ -808,6 +905,15 @@ window.addEventListener("storage", event => {
   }
 });
 $("#content").onclick = e => {
+  const sort = e.target.closest("[data-sort-key]");
+  if (sort) {
+    const {sortScope:scope, sortKey:key, sortNext:dir} = sort.dataset;
+    if (dir) sortState.set(scope,{key,dir});
+    else sortState.delete(scope);
+    if ($(".slice-list")) $(".slice-list").scrollTop = 0;
+    render();
+    return;
+  }
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
   if (view === 5) {
     const filter = e.target.closest("[data-copy-filter]");

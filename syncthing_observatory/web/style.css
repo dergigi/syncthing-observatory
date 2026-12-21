@@ -119,8 +119,7 @@ footer {padding:20px 0 40px}
 .issue-board svg,.issue-empty svg {margin:0; flex:none}
 .issue-board :focus-visible,.issue-empty button:focus-visible {outline:2px solid var(--green); outline-offset:-3px}
 .issue-list {background:#f9fbfc; border-right:1px solid var(--edge); align-self:stretch; min-width:0}
-.issue-list-title {display:flex; align-items:center; justify-content:space-between; color:var(--muted); padding:16px 42px 12px 21px; font-size:12px}
-.issue-list-title h2 {font-size:14px; letter-spacing:0; color:var(--ink)}
+.issue-list-title {display:flex; align-items:center; justify-content:space-between; color:var(--muted); padding:5px 42px 5px 21px}
 .issue-group {border-top:1px solid var(--edge)}
 .issue-pick {display:grid; grid-template-columns:auto minmax(0,1fr) auto 15px; align-items:center; gap:12px; text-align:left; width:100%; padding:16px 16px 16px 20px; --tone:var(--red); --paper:#ffebe7}
 .issue-pick.review {--tone:#986000; --paper:#fff1d2}
@@ -138,8 +137,8 @@ footer {padding:20px 0 40px}
 .issue-heading h2 {font-size:23px; letter-spacing:-.65px}
 .issue-heading span {font-weight:600; color:var(--muted)}
 .issue-detail p {font-size:14px; line-height:1.55; max-width:68ch; color:#405d70}
-.issue-detail h3 {display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; font-size:13px; margin:24px 0 8px; color:var(--muted); font-weight:600}
-.issue-detail h3 span {color:var(--ink); margin-right:30px}
+.issue-detail h3 {display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:14px 0 0}
+.issue-detail h3 button + button {margin-right:30px}
 .issue-folder {display:grid; width:100%; grid-template-columns:20px minmax(0,1fr) auto 15px; align-items:center; gap:12px; min-height:51px; padding:11px 3px; border-top:1px solid #e6ecf0; font-weight:600; text-align:left}
 .issue-folder svg:first-child {color:var(--green); width:19px; height:19px}
 .issue-label {overflow-wrap:anywhere}
@@ -154,7 +153,7 @@ footer {padding:20px 0 40px}
   .issue-folder {grid-template-columns:20px minmax(0,1fr) 15px; gap:2px 10px}
   .issue-folder small {grid-column:2; justify-content:space-between; flex-wrap:wrap; gap:4px}
   .issue-share {width:min(27%,72px)}
-  .issue-detail h3 span {margin-right:25px}
+  .issue-detail h3 button + button {margin-right:25px}
   .issue-folder svg:last-child {grid-row:1}
 }
 @media(max-width:760px) {
@@ -163,12 +162,13 @@ footer {padding:20px 0 40px}
   .issues-view input {width:100%; font-size:16px}
   .issue-board {display:block}
   .issue-list {border:0; background:white}
-  .issue-list-title {padding:12px 38px 11px 15px; background:#f9fbfc}
+  .issue-list-title {padding:5px 38px 5px 15px; background:#f9fbfc}
   .issue-pick {gap:10px; padding:13px 14px}
   .issue-pick > svg {transform:rotate(90deg)}
   .issue-pick[aria-expanded=true] > svg {transform:rotate(-90deg)}
   .issue-detail {padding:15px 15px 4px}
-  .issue-detail h3 {margin:16px 0 6px}
+  .issue-detail h3 {margin:6px 0 0}
+  .issue-detail h3 button + button {margin-right:0}
   .issue-folder {padding:11px 0}
   .issue-detail p:last-child {margin-bottom:13px}
 }
@@ -291,6 +291,29 @@ dialog h3 {margin-top:22px}
   input {width:100%}
   dialog {padding:15px}
   .line {flex-wrap:wrap; gap:5px}
+}
+.sort-button {display:inline-flex; align-items:center; gap:6px; min-height:36px; text-align:left; font-size:13px; font-weight:600; color:var(--muted); line-height:1.35; overflow-wrap:anywhere}
+.sort-button svg {width:11px; height:14px; flex:none; margin:0; color:#788e9d}
+.sort-button:hover,.sort-button.active,.sort-button:is(:hover,.active) svg {color:var(--green)}
+.sort-button:focus-visible {outline:2px solid var(--green); outline-offset:2px; border-radius:3px}
+.panel th {padding-block:6px}
+.panel th:first-child .sort-button + .sort-button {margin-left:12px}
+.panel th:not(:first-child) .sort-button {width:100%; justify-content:space-between}
+.volume-head,.slice-head {display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--edge)}
+.slice-head {padding:0 28px 0 6px; gap:16px}
+.slice-head .sort-button:first-child,.device-folders .sort-button:first-child {margin-right:auto}
+.device-folders>.line {padding-bottom:0}
+.device-folders .status {justify-self:end}
+.device-share>span:not(.status) {text-align:right}
+@media(min-width:950px) {
+  .device-share {grid-template-columns:1fr 90px 142px}
+  .device-folders .sort-button:nth-child(3) {justify-content:flex-end; width:142px}
+}
+@media(max-width:680px) {
+  .sort-button {min-height:44px; gap:4px; font-size:12px}
+  .slice-head {padding-right:17px}
+  .device-folders>.line {gap:6px}
+  .device-share>span:not(.status) {text-align:left}
 }
 .copies-view .toolbar {margin:20px 0 15px}
 .copies-view h1 {font-size:26px}
