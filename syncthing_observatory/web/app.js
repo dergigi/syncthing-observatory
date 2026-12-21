@@ -63,6 +63,8 @@ const isTransfer = f => !f.issue && f.state !== "paused" &&
   (f.state?.startsWith("sync") || f.needTotalItems || f.needBytes || f.needDeletes);
 const matches = (...words) => words.join(" ").toLowerCase().includes($("input").value.trim().toLowerCase());
 const entries = r => Object.entries(r.data?.folders || {});
+const hasIssue = f => f.issue || f.state === "unknown";
+let issueDevice = null;
 const folder = row => '<button class="folder" data-index="' + row.index + '">' + esc(row.name) + '</button>';
 const empty = text => '<p class="empty">' + text + '</p>';
 function volumeName(v) {
@@ -74,10 +76,15 @@ function disk(v) {
     bytes(v.total) + '</span></div>' + meter(1 - v.free / v.total,
     v.free / v.total < .05 ? "low" : "", "Space used or reserved") + '</div>';
 }
+function issueLink(r, total) {
+  const label = count(total) + (total === 1 ? " issue" : " issues");
+  return '<a class="status bad issue-link" href="#issues/' + encodeURIComponent(r.data.id) +
+    '" aria-label="View ' + label + ' on ' + esc(r.label) + '">' + label + '</a>';
+}
 function source(r) {
-  const d = r.data, bad = entries(r).filter(([,f]) => f.issue || f.state === "unknown").length;
+  const d = r.data, bad = entries(r).filter(([,f]) => hasIssue(f)).length;
   const state = !d ? badge(r.error || "Connecting", r.error ? "bad" : "") :
-    stale(r) ? badge("Stale", "hold") : bad ? badge(bad + " issues", "bad") : badge("Reporting", "good");
+    stale(r) ? badge("Stale", "hold") : bad ? issueLink(r, bad) : badge("Reporting", "good");
   return '<article><div class="line"><h2>' + esc(r.label) + '</h2>' + state + '</div>' +
     (d ? '<p>' + (r.local ? "Local" : "Synced report") + ' · ' + entries(r).length + ' folders · ' +
       Object.values(d.links).filter(Boolean).length + ' connections · ' +
@@ -149,7 +156,10 @@ const advice = {
 };
 function activity(filtered) {
   const cards = [];
+  if (issueDevice && !reports.some(r => r.data?.id === issueDevice))
+    return empty("No report available for this device.");
   for (const r of reports) {
+    if (issueDevice && r.data?.id !== issueDevice) continue;
     if (!r.data || stale(r)) {
       if (view === 3 && matches(r.label)) cards.push('<article><h2>' + esc(r.label) + '</h2><p>' +
         esc(r.error || "No recent report") + '</p></article>');
@@ -157,7 +167,7 @@ function activity(filtered) {
     }
     for (const row of filtered) {
       const f = r.data.folders[row.id];
-      if (!f || !(view === 2 ? isTransfer(f) || f.state === "paused" : f.issue || f.state === "unknown")) continue;
+      if (!f || !(view === 2 ? isTransfer(f) || f.state === "paused" : hasIssue(f))) continue;
       cards.push('<article><div class="line">' + folder(row) + status(f) + '</div><b>' +
         esc(r.label) + '</b>' + progress(f) + '<p>' + (view === 3 ?
           advice[f.issue] || "Check folder status in Syncthing." : f.state === "paused" ?
@@ -421,8 +431,10 @@ function render() {
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
   $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";
-  $("#sources").hidden = view === 1 || view === 4;
+  $("#sources").hidden = view === 1 || view === 4 || !!issueDevice;
   $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
+  if (focused.matches(".issue-link"))
+    [...document.querySelectorAll(".issue-link")].find(a => a.href === focused.href)?.focus({preventScroll:true});
   const unique = new Map();
   for (const r of reports) for (const [id,f] of entries(r)) {
     const row = unique.get(id) || {id, name:f.label, words:[], active:false, size:null};
@@ -438,6 +450,11 @@ function render() {
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
   $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues", "Devices"][view];
+  $("#all-issues").hidden = !issueDevice;
+  if (issueDevice) {
+    const report = reports.find(r => r.data?.id === issueDevice);
+    $("#title").textContent += " · " + (report?.label || "Device unavailable");
+  }
   const scroll = $(".panel")?.scrollLeft || 0;
   $("#storage-mode").hidden = view !== 1;
   const mapVisible = view === 1 && diskMap.enabled;
@@ -470,16 +487,22 @@ function render() {
   }
 }
 const pages = ["overview","storage","transfers","issues","devices"];
-function showPage(index) {
-  view = index;
+function showPage() {
+  const [page, device] = location.hash.slice(1).split("/");
+  view = Math.max(0, pages.indexOf(page));
+  issueDevice = page === "issues" && device ? device : null;
   nav.forEach((b,i) => b.setAttribute("aria-pressed", String(i === view)));
   $("input").value = "";
   render();
+  if (issueDevice) {
+    $("#title").focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
 }
 nav.forEach((button,index) => button.onclick = () => {
   location.hash = pages[index];
 });
-window.onhashchange = () => showPage(Math.max(0,pages.indexOf(location.hash.slice(1))));
+window.onhashchange = showPage;
 $("input").oninput = () => {
   if (view === 4) chosenDevice = null;
   render();
