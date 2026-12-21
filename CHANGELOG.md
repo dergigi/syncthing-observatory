@@ -18,6 +18,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Identify nested shares and collect bounded directory summaries on demand for disk analysis.
 - Explore volumes in a radial disk map with a ranked list, optional subfolder scans and a capacity ring. Switch to List for the grouped overview.
 
+### Changed
+
+- Devices now pairs a searchable, filterable roster with a selected device’s connections, folders and local status or peer estimates. Each dashboard view has a link you can bookmark.
+
 ### Fixed
 
 - Recover after a timed-out folder request so subsequent folders can still report.

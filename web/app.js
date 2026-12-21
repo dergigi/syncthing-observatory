@@ -148,6 +148,42 @@ function activity(filtered) {
   return cards.length ? '<div class="grid">' + cards.join("") + '</div>' :
     empty(view === 2 ? "No matching transfers in current reports." : "No matching issues reported.");
 }
+let chosenDevice = null, deviceGroup = -1;
+const deviceIcon = direct => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  (direct ? '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2"/>' :
+    '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 8l-4 7m8-7 4 7M8 18h8"/>') + '</svg>';
+function devicePanel(item) {
+  const {id,report,folders} = item;
+  const direct = !!report;
+  const icon = '<span class="device-icon">' + deviceIcon(direct) + '</span>';
+  const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
+    (direct ? (stale(report) ? "Last report " : "Direct report at ") + time(report.updated) :
+    item.links.length ? "Connected peer" : "No connection observed") + '</p></div></div>';
+  const links = direct ? Object.entries(report.data.links).filter(([,on]) => on).map(([peer]) =>
+    reports.find(r => r.data?.id === peer)?.label || report.data.names[peer] || peer.slice(0,7)) : item.links;
+  const summary = direct ? (stale(report) ? "Last observed connections" : "Connected peers") :
+    links.length ? "Connected to" : "Known to";
+  const partners = direct || links.length ? links : item.seen;
+  const connections = '<div class="routes"><h3>' + summary + '</h3><div>' +
+    (partners.map(name => '<span>' + esc(name) + '</span>').join("") || "None reported") + '</div></div>';
+  const shares = rows.filter(row => folders.has(row.id)).map(row => {
+    const f = report?.data.folders[row.id];
+    const notes = [];
+    if (!direct) for (const r of reports) {
+      const peer = r.data?.folders[row.id]?.peers[id];
+      if (!peer || stale(r) || !r.data.links[id] || peer.remoteState !== "valid" || peer.completion == null) continue;
+      notes.push(esc(r.label) + ' ' + Math.floor(peer.completion*100)/100 + '%');
+    }
+    return '<div class="device-share"><div>' + pinButton(row) + folder(row) + '</div>' +
+      (f ? '<span>' + bytes(f.localBytes) + '</span>' + (stale(report) ? badge("Stale") : status(f)) :
+        '<small>' + (notes.join(" · ") || "No estimate") + '</small>') + '</div>';
+  }).join("");
+  return '<section class="device-profile"><div class="device-heading">' + identity +
+    '<span class="id-prefix" title="' + esc(id) + '">' + esc(id.slice(0,7)) + '</span></div>' +
+    connections + '<div class="device-folders"><div class="line"><h3>Shared folders (' + folders.size +
+    ')</h3><small>' + (direct ? "Local index" : "Estimates by source") + '</small></div>' +
+    (shares || empty("No shared folders reported.")) + '</div></section>';
+}
 function devices() {
   const known = new Map();
   function device(id, name) {
@@ -178,24 +214,26 @@ function devices() {
     groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
   }
   const headings = ["Direct reports", "Connected peers", "Other known peers"];
-  const sections = groups.map((group,i) => {
-    if (!group.length) return "";
-    group.sort((a,b) => a.name.localeCompare(b.name));
-    return '<section class="device-group"><h2>' + headings[i] + ' · ' + group.length +
-      '</h2><div class="grid">' + group.map(item => {
-        const {report,links,seen} = item;
-        const state = report ? stale(report) ? badge("Stale","hold") : badge("Reporting","good") :
-          links.length ? badge("Connected","good") : badge(seen.length ? "No connection" : "Unknown");
-        const note = report ? 'Last report ' + time(report.updated) : links.length ?
-          'Connected to ' + esc(links.join(", ")) : seen.length ? 'Known to ' + esc(seen.join(", ")) : 'Last known report only';
-        const shared = rows.filter(row => item.folders.has(row.id));
-        return '<article><div class="line"><h3>' + esc(item.name) + '</h3>' + state +
-          '</div><small>' + esc(item.id.slice(0,7)) + ' · ' + note + '</small><div class="shares">' +
-          (shared.map(folder).join("") || '<small>No known shared folders</small>') + '</div></article>';
-      }).join("") + '</div></section>';
+  groups.forEach(group => group.sort((a,b) => a.name.localeCompare(b.name)));
+  const visible = deviceGroup < 0 ? groups.flat() : groups[deviceGroup];
+  const current = visible.find(item => item.id === chosenDevice) || visible[0];
+  const filters = ["All", "Direct", "Connected peers", "Other peers"].map((label,i) =>
+    '<button data-group="' + (i-1) + '" aria-pressed="' + (deviceGroup === i-1) + '">' +
+    label + ' <b>' + (i ? groups[i-1].length : groups.flat().length) + '</b></button>').join("");
+  const roster = groups.map((group,i) => {
+    if (!group.length || (deviceGroup >= 0 && deviceGroup !== i)) return "";
+    return '<h3>' + headings[i] + '</h3>' + group.map(item => {
+      const state = item.report && stale(item.report) ? "old" : i === 2 ? "away" : "on";
+      return '<button data-device="' + esc(item.id) + '" aria-pressed="' + (current === item) + '">' +
+        '<span class="presence ' + state + '"></span><span>' + esc(item.name) +
+        '<small>' + esc(item.id.slice(0,7)) + '</small></span><b title="Shared folders">' +
+        item.folders.size + '</b></button>';
+    }).join("");
   }).join("");
-  return '<p>Overview shows devices that report directly. Peer connections and shared folders come from those reports. A peer can be online elsewhere.</p>' +
-    (sections || empty("No matching device reports."));
+  return '<div class="device-filter">' + filters + '</div>' + (current ?
+    '<div class="directory"><div class="roster">' + roster + '</div>' + devicePanel(current) + '</div>' :
+    empty("No devices match this filter.")) +
+    '<p class="device-note">Only direct reports appear in Overview. A peer without a connection here may be online elsewhere.</p>';
 }
 function detail() {
   const row = rows.find(x => x.id === selected);
@@ -256,8 +294,18 @@ function render() {
   $("#storage-mode").hidden = view !== 1;
   const mapVisible = view === 1 && diskMap.enabled;
   $("input").hidden = mapVisible;
+  const rosterTop = $(".roster")?.scrollTop || 0;
+  const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
   else $("#content").innerHTML = [overview, storage, activity, activity, devices][view](filtered);
+  if ($(".roster")) {
+    $(".roster").scrollTop = rosterTop;
+    $(".device-profile").scrollTop = profileTop;
+    if (focused.dataset.device || focused.dataset.group) {
+      const attr = focused.dataset.device ? "device" : "group";
+      $('[data-' + attr + '="' + CSS.escape(focused.dataset[attr]) + '"]')?.focus({preventScroll:true});
+    }
+  }
   if ($(".panel")) $(".panel").scrollLeft = scroll;
   if ($("dialog").open) detail();
   if (focusedId) {
@@ -266,14 +314,33 @@ function render() {
     $(scope + ' [data-pin="' + index + '"]')?.focus({preventScroll:true});
   }
 }
-nav.forEach((button,index) => button.onclick = () => {
+const pages = ["overview","storage","transfers","issues","devices"];
+function showPage(index) {
   view = index;
-  nav.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  nav.forEach((b,i) => b.setAttribute("aria-pressed", String(i === view)));
+  $("input").value = "";
   render();
+}
+nav.forEach((button,index) => button.onclick = () => {
+  location.hash = pages[index];
 });
+window.onhashchange = () => showPage(Math.max(0,pages.indexOf(location.hash.slice(1))));
 $("input").oninput = render;
 $("#content").onclick = e => {
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
+  const peer = e.target.closest("[data-device]");
+  const group = e.target.closest("[data-group]");
+  if (peer || group) {
+    if (peer) chosenDevice = peer.dataset.device;
+    if (group) {
+      deviceGroup = Number(group.dataset.group);
+      if ($(".roster")) $(".roster").scrollTop = 0;
+    }
+    if ($(".device-profile")) $(".device-profile").scrollTop = 0;
+    render();
+    if (peer && matchMedia("(max-width:680px)").matches) $(".device-profile").scrollIntoView({block:"start"});
+    return;
+  }
   const pin = e.target.closest("[data-pin]");
   if (pin) return togglePin(rows[pin.dataset.pin]);
   const button = e.target.closest("[data-index]");
@@ -299,4 +366,5 @@ async function poll() {
   render();
   setTimeout(poll, 5000);
 }
+window.onhashchange();
 poll();

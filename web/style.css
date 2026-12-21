@@ -21,12 +21,40 @@ nav button {padding:15px 0 13px; border-bottom:3px solid transparent; font-weigh
 nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 #sources,.grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr)); gap:15px}
 #sources[hidden] {display:none}
-.device-group h2 {margin:24px 0 10px}
-.device-group h3 {overflow-wrap:anywhere}
-.device-group .line {flex-wrap:wrap}
-.shares {display:flex; gap:5px; flex-wrap:wrap; margin-top:12px}
-.device-group .shares .folder {background:#f1f5f8; padding:4px 8px; border-radius:6px; font-size:12px; max-width:100%}
-.device-group .shares .folder:hover {background:#def6f0; color:var(--green)}
+.device-filter {display:flex; flex-wrap:wrap; gap:5px; margin-bottom:15px}
+.device-filter button {padding:7px 12px; color:var(--muted); font-weight:500; font-size:13px; border-radius:8px}
+.device-filter b {margin-left:5px; color:var(--green)}
+.device-filter button:hover {background:#e2ebef}
+.device-filter button[aria-pressed=true] {background:#18384c; color:white}
+.device-filter button[aria-pressed=true] b {color:#81e7d4}
+.directory {display:grid; grid-template-columns:minmax(245px,30%) 1fr; background:white; border-radius:14px; border:1px solid var(--edge); overflow:hidden}
+.roster,.device-profile {overflow:auto; min-width:0; max-height:clamp(470px,calc(100dvh - 322px),810px); scrollbar-width:thin}
+.roster {padding:0 10px 10px; background:#f9fbfc; border-right:1px solid var(--edge)}
+.roster h3 {font-size:12px; padding:14px 12px 9px; color:var(--muted); position:sticky; top:0; background:#f9fbfc}
+.roster button {width:100%; display:grid; grid-template-columns:9px 1fr auto; align-items:center; gap:12px; text-align:left; font-weight:600; padding:9px 12px; border-radius:8px; overflow-wrap:anywhere}
+.roster button:hover {background:#edf3f7}
+.roster button[aria-pressed=true] {background:#dff4ef; color:#005d51}
+.roster small {font-size:11px; letter-spacing:.05em}
+.roster b {color:var(--muted); font-weight:500; font-size:13px}
+.presence {height:9px; width:9px; border-radius:50%; background:#079e85}
+.presence.away {background:none; border:1.5px solid #94a6b0}
+.presence.old {background:#e0a02a}
+.device-profile {padding:0 28px 8px; scroll-margin-top:10px}
+.device-heading,.identity,.routes>div,.device-share>div {display:flex; align-items:center; gap:12px}
+.device-heading {justify-content:space-between; padding:24px 0 18px; border-bottom:1px solid var(--edge)}
+.identity h2 {font-size:24px; letter-spacing:-.7px; line-height:1.3}
+.device-icon {display:grid; place-items:center; background:#18384c; color:#81e7d4; width:46px; height:46px; flex:none; border-radius:13px}
+.device-icon svg {margin:0}
+.id-prefix {font-size:12px; color:var(--muted); letter-spacing:.08em}
+.routes {padding:17px 0 22px}
+.routes>div {margin-top:8px; flex-wrap:wrap; gap:6px}
+.routes span {display:flex; align-items:center; gap:6px; background:#eff4f7; border-radius:6px; padding:4px 9px; font-size:12px; overflow-wrap:anywhere; min-width:0}
+.device-folders>.line {border-bottom:1px solid var(--edge); padding-bottom:9px}
+.device-share {display:grid; grid-template-columns:1fr auto auto; gap:14px; align-items:center; padding:9px 0; border-bottom:1px solid #e8edf0}
+.device-share>div {min-width:0; gap:6px}
+.device-share>small {text-align:right; max-width:250px; overflow-wrap:anywhere; grid-column:2/-1}
+.device-share>span:not(.status) {color:var(--muted); font-size:13px; white-space:nowrap}
+.device-note {margin-top:14px}
 article,.panel,dialog {background:white; border:1px solid var(--edge); border-radius:14px; box-shadow:0 2px 3px #162b3c05}
 article {padding:18px 20px; min-width:0}
 h1,h2,h3,p {margin:0}
@@ -137,6 +165,16 @@ dialog h3 {margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){.wheel path[data-node] {transition:none}}
 @media(max-width:680px){
+  .directory {grid-template-columns:1fr}
+  .roster {max-height:232px; border-right:0; border-bottom:1px solid var(--edge)}
+  .device-filter button {font-size:12px; padding:6px 7px}
+  .device-profile {max-height:none; padding:0 13px 10px}
+  .identity h2 {font-size:20px}
+  .device-heading {flex-wrap:wrap}
+  .device-share {grid-template-columns:1fr auto; gap:4px}
+  .device-share>div {grid-column:1/-1}
+  .device-share>small {grid-column:1/-1; text-align:left; padding-left:38px}
+  .device-share>span:not(.status) {padding-left:38px}
   nav {gap:10px; font-size:12px; justify-content:space-between}
   .bar {gap:5px}
   .brand {font-size:19px}
