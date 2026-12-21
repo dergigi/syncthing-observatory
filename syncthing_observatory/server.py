@@ -1,4 +1,4 @@
-"""Loopback-only dashboard. No Syncthing credentials leave the collector."""
+"""Observatory for Syncthing. Listens on loopback only. No Syncthing credentials leave the collector."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -13,7 +13,7 @@ import webbrowser
 from urllib.parse import parse_qs
 
 ROOT = Path(__file__).resolve().parent
-SOURCES = Path.home() / ".config" / "syncthing-dashboard" / "sources.json"
+SOURCES = Path.home() / ".config" / "syncthing-observatory" / "sources.json"
 DEVICE_TYPES = SOURCES.with_name("device-types.json")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/slices.js": ("slices.js", "text/javascript"),
@@ -139,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != "127.0.0.1:%s" % self.server.server_port:
             return self.send_error(403)
         if self.path == "/api/snapshot" or self.path.startswith("/api/tree?"):
-            if self.headers.get("X-Dashboard") != "1":
+            if self.headers.get("X-Observatory") != "1":
                 return self.send_error(403)
             mime = "application/json"
             if self.path == "/api/snapshot":

@@ -1,4 +1,4 @@
-# Product proposal
+# Observatory product proposal
 
 An independent, read-only companion for people running Syncthing. Start with one instance. A second connection is useful but optional. No fixed device roster, vendor, filesystem layout, central server or particular VPN is assumed.
 

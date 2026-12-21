@@ -15,7 +15,7 @@ const badge = (text, tone = "") => '<span class="status ' + tone + '">' + esc(te
 const meter = (fraction, tone, name) => '<progress class="' + tone + '" max="1" value="' +
   Math.min(1, Math.max(0, fraction)) + '" aria-label="' + name + '"></progress>';
 let reports = [], rows = [], view = 0, selected = null, disconnected = false;
-const pinKey = "syncthing-dashboard.pins";
+const pinKey = "syncthing-observatory.pins";
 function loadPins() {
   try {
     const saved = JSON.parse(localStorage.getItem(pinKey));
@@ -91,9 +91,9 @@ function progress(f) {
 }
 function overview(filtered) {
   if (!reports.some(r => r.data)) {
-    if (disconnected) return empty("Waiting for the local dashboard server. It will reconnect automatically.");
+    if (disconnected) return empty("Waiting for the local Observatory server. It will reconnect automatically.");
     if (!reports.some(r => r.error)) return empty("Looking for Syncthing…");
-    return empty("Start Syncthing under the same user account as the dashboard and check that its web interface is enabled. Retrying automatically.");
+    return empty("Start Syncthing under the same user account as Observatory and check that its web interface is enabled. Retrying automatically.");
   }
   if (!rows.length) return empty("Add a folder in Syncthing to see it here.");
   if (!filtered.length) return empty("No matching folders reported.");
@@ -178,7 +178,7 @@ const typeIcons = {
   Unknown:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.1"/>'
 };
 const types = Object.keys(typeIcons);
-const typeKey = "syncthing-dashboard.device-types";
+const typeKey = "syncthing-observatory.device-types";
 function loadTypes() {
   try {
     const saved = JSON.parse(localStorage.getItem(typeKey));
@@ -417,7 +417,7 @@ function render() {
   const focusedId = rows[focused.dataset.pin]?.id;
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
-  $("#live").textContent = disconnected ? "Dashboard disconnected" : live + " of " + reports.length + " sources live";
+  $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";
   $("#sources").hidden = view === 1 || view === 4;
   $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
   const unique = new Map();
@@ -556,7 +556,7 @@ $("#detail").onclick = e => {
 };
 async function poll() {
   try {
-    const result = await fetch("/api/snapshot", {headers:{"X-Dashboard":"1"}, signal:AbortSignal.timeout(5000)});
+    const result = await fetch("/api/snapshot", {headers:{"X-Observatory":"1"}, signal:AbortSignal.timeout(5000)});
     if (!result.ok) throw Error();
     reports = await result.json();
     disconnected = false;

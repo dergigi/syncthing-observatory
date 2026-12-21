@@ -7,7 +7,7 @@ header {background:#122b3d; color:white}
 .bar,.line,.toolbar {justify-content:space-between}
 .bar {min-height:74px; flex-wrap:wrap; padding-block:14px}
 .brand {font-size:21px; gap:6px; letter-spacing:-.6px}
-.brand span {font-weight:400; color:#c2d1df}
+.brand span {font-size:15px; letter-spacing:0; font-weight:400; color:#c2d1df}
 svg {margin-right:7px}
 #live {font-size:13px; color:#c9e6ef}
 #live:before,.status:before {content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:currentColor}

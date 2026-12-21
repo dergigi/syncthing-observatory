@@ -89,7 +89,7 @@ const diskMap = (() => {
     const request = scan = {pending:true};
     render();
     try {
-      const response = await fetch("/api/tree?" + params, {headers:{"X-Dashboard":"1"},signal:AbortSignal.timeout(56000)});
+      const response = await fetch("/api/tree?" + params, {headers:{"X-Observatory":"1"},signal:AbortSignal.timeout(56000)});
       if (!response.ok) throw Error();
       const result = await response.json();
       if (request !== scan) return;

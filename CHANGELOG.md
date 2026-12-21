@@ -20,12 +20,14 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Select a device on the swarm map to focus its observed connections. Show inactive peers on demand and distinguish configured links from live connections.
 - Load optional device types from a private inventory keyed by full Syncthing device ID.
 - See device icons on the map and roster, search by type and override automatic guesses in your browser.
-- Launch directly into a browser with automatic local discovery, retry guidance and connected peer estimates on single-source dashboards.
-- Install the dashboard as a standalone `syncthing-dashboard` command with no third-party runtime dependencies.
+- Launch directly into a browser with automatic local discovery, retry guidance and connected peer estimates on installations with one source.
+- Install Observatory as a standalone `syncthing-observatory` command with no third-party runtime dependencies.
 
 ### Changed
 
-- Devices now pairs a searchable, filterable roster with a selected device’s connections, folders and local status or peer estimates. Each dashboard view has a link you can bookmark.
+- Renamed the app to Observatory for Syncthing. The command, package and configuration directory now use `syncthing-observatory`. Browser preferences start fresh.
+
+- Devices now pairs a searchable, filterable roster with a selected device’s connections, folders and local status or peer estimates. Each view has a link you can bookmark.
 
 ### Fixed
 
@@ -34,4 +36,4 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Removed
 
-- Retired the offline mockups ahead of the live dashboard.
+- Retired the offline mockups ahead of the live app.

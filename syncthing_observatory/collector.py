@@ -195,7 +195,7 @@ if __name__ == "__main__":
         sys.exit(42)
     request = globals().get("SCAN_REQUEST")
     if request:
-        # The dashboard prepends scanner.py only for an explicit scan.
+        # Observatory prepends scanner.py only for an explicit scan.
         print(json.dumps(scan(api, *request)))
     else:
         try:

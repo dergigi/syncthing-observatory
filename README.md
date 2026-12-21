@@ -1,6 +1,6 @@
-# Syncthing Dashboard
+# Observatory for Syncthing
 
-An independent, read-only companion for [Syncthing](https://syncthing.net/). With Syncthing running under your account, launch the dashboard to see your folders, storage and known peers. No setup wizard, configuration files or manual API key entry required.
+An independent, read-only companion for [Syncthing](https://syncthing.net/). With Syncthing running under your account, launch Observatory to see your folders, storage and known peers. No setup wizard, configuration files or manual API key entry required.
 
 The [product goals](design/README.md) and [connection proposal](design/reporting.md) cover four questions.
 
@@ -11,14 +11,14 @@ The [product goals](design/README.md) and [connection proposal](design/reporting
 
 ## Run locally
 
-With Syncthing running and Python 3.8 or newer, install from this checkout and launch the dashboard.
+With Syncthing running and Python 3.8 or newer, install from this checkout and launch Observatory.
 
 ```sh
 pipx install .
-syncthing-dashboard
+syncthing-observatory
 ```
 
-Or run `python3 -B dashboard.py` directly without installing anything. The dashboard opens in your browser. Stop with Ctrl-C. Use `--no-browser` to suppress automatic launch or `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
+Or run `python3 -B -m syncthing_observatory` directly without installing anything. Observatory opens in your browser. Stop with Ctrl-C. Use `--no-browser` to suppress automatic launch or `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read Observatory reports without signing in.
 
 With one report, Overview includes connected peers’ completion estimates. Select **View swarm** to explore the device map. Additional direct reports replace estimate columns with each device’s local status. Peer estimates remain in folder details.
 
@@ -34,7 +34,7 @@ The map draws a solid line for each connection observed by at least one current 
 
 Select a device on the map or in the roster. Use **Device type** to change its icon. Choices stay in your browser and follow the device ID across renames. Choose **Automatic** to use an inventory entry or a best guess from the name. A question mark marks an estimate. Ambiguous devices show as Unknown.
 
-The optional `~/.config/syncthing-dashboard/device-types.json` file maps full Syncthing IDs to type names. It is read on each dashboard refresh. Supported values are `Server`, `NAS`, `Laptop`, `Desktop`, `Computer`, `Phone`, `Tablet` and `Unknown`. Use Computer if the form factor is unclear. Keep this inventory outside the project.
+The optional `~/.config/syncthing-observatory/device-types.json` file maps full Syncthing IDs to type names. It is read on each refresh. Supported values are `Server`, `NAS`, `Laptop`, `Desktop`, `Computer`, `Phone`, `Tablet` and `Unknown`. Use Computer if the form factor is unclear. Keep this inventory outside the project.
 
 ## Disk map
 
@@ -44,7 +44,7 @@ Choose a share and select **Scan folder** to read directory sizes on demand. On 
 
 ## Optional direct reports
 
-To replace automatic local discovery, create `~/.config/syncthing-dashboard/sources.json` outside the checkout and restart. Use a JSON array with one object per source. Include `{}` for local discovery. Each source accepts optional fields.
+To replace automatic local discovery, create `~/.config/syncthing-observatory/sources.json` outside the checkout and restart. Use a JSON array with one object per source. Include `{}` for local discovery. Each source accepts optional fields.
 
 | Field | Purpose |
 |---|---|
