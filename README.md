@@ -67,17 +67,19 @@ The scan includes ignored files and counts each hard link separately. It skips s
 
 ## Optional synced reports
 
-Install the same package on each device you want a report from. You can leave the rest of your devices as ordinary Syncthing peers.
+On macOS or Linux with systemd, install the package on each device you want reports from. Run this as your Syncthing user, without sudo.
 
-Everyone in the report folder can read every report. That includes device and volume names, peer IDs, folder labels and health information, even for folders the devices don’t share. Anyone who can write to the folder can also change someone else’s report. Share it only with devices you trust.
+```sh
+syncthing-observatory install
+```
 
-1. In Syncthing, create a new folder with the folder ID `observatory`. Give it an empty directory outside your other shares and keep the default folder marker.
-2. Share it with the other devices. Use **Send & Receive** on each device that publishes a report. A device that only views reports can use **Receive Only**.
-3. On each publisher, run `syncthing-observatory report`. From a checkout, use `python3 -B -m syncthing_observatory report`. Start it at login for continuous updates or add `--once` to write a single report.
+Choose trusted peers on the first device. On the others, confirm the invitation. Setup creates or reuses the `observatory` share and starts the reporter at login. Preview with `syncthing-observatory install --dry-run`.
 
-Each publisher updates a JSON file about once a minute. The filename comes from its Syncthing device name or the label you give it with `--label`. Use a distinct name for each publisher.
+Everyone in the share can read device names, disk usage and folder labels, even for folders they don’t share. Writers can change any report.
 
-Open Observatory on any device in the share. It reads all valid reports in the top level of the folder automatically. If several files describe the same device, the newest report wins. The viewer always uses its own local reading for itself. Run the reporter alongside the viewer if you want to share that reading too.
+For manual setup, share an empty folder with ID `observatory` outside other shares. Use **Send & Receive** on publishers and run `syncthing-observatory report`. Add `--once` for one update or `--label` to name the report. Viewers can use **Receive Only**.
+
+Each reporter updates a device-named JSON file about once a minute. Observatory shows the freshest report per device and uses its own local reading for itself.
 
 If you’re switching from a private one-way share, pause the old report share before starting the new publisher. The reporter won’t choose between two writable report folders.
 
@@ -87,7 +89,7 @@ Observatory marks reports older than three minutes as stale. If you see that lab
 
 Observatory looks for Syncthing’s configuration using `syncthing paths` and common user directories. Use `--config` to point to a nonstandard config.xml or `--label` to set the local display name.
 
-The Syncthing GUI must be reachable over TCP on IPv4 loopback. Observatory needs read access to config.xml and, for HTTPS, https-cert.pem. It reads the API key locally and makes only GET requests to the local Syncthing REST API. It never logs in to peers or changes Syncthing settings.
+The Syncthing GUI must be reachable over TCP on IPv4 loopback. Observatory needs read access to config.xml and, for HTTPS, https-cert.pem. The dashboard and reporter read the local API key and make only GET requests. Only the interactive installer can add the reports folder, after confirmation. No mode logs in to peers.
 
 The local report refreshes about every 25 seconds. If a check fails, Observatory marks the previous report as stale. Reports omit credentials, full paths and file lists. They show folder labels, device names and volume names. When a volume has no name, Observatory uses the last part of its mount path. Folder scans run only on this computer.
 
