@@ -33,6 +33,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Overview highlights the device running Observatory with a teal column and a Local label.
 - Removed inline guides and repeated tips across the dashboard. Live warnings, status labels and the 3-2-1 reference remain.
 - Redundancy labels each current device copy “Up to date”.
 

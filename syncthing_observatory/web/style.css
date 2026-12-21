@@ -196,6 +196,11 @@ td:first-child,th:first-child {position:sticky; left:0; background:white; min-wi
 th:first-child {background:#f9fbfc}
 tr:last-child td {border:0}
 tbody tr:hover td {background:#f6fafc}
+th.local-column {background:#ddf3ef; box-shadow:inset 0 3px var(--green)}
+th.local-column .sort-button {color:#15574f}
+th.local-column small {color:#096858; font-weight:550}
+td.local-column {background:#f0faf8}
+tbody tr:hover td.local-column {background:#e2f5f1}
 td button,.folder {font-weight:600; text-align:left; overflow-wrap:anywhere}
 .folder-name {display:flex; align-items:center; gap:7px}
 .folder-name > div {min-width:0}

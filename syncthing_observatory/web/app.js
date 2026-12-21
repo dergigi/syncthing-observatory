@@ -160,11 +160,12 @@ function overview(filtered) {
   const intro = local ? '<div class="peer-intro"><p>' + quantity(peers.length,"connected peer") +
     '</p><a href="#devices">View swarm</a></div>' : '';
   const columns = {name:row => row.name, size:row => row.size};
-  const header = (key,label,hint="") => {
+  const header = (key,label,hint="",isLocal=false) => {
     const sort = sortState.get("overview");
     const active = sort?.key === key || (key === "name" && sort?.key === "size");
     const aria = active ? ' aria-sort="' + (sort.dir === "asc" ? "ascending" : "descending") + '"' : "";
-    return '<th scope="col"' + aria + '>' + sortButton("overview",key,label,"asc",hint) +
+    return '<th scope="col"' + (isLocal ? ' class="local-column"' : '') + aria + '>' +
+      sortButton("overview",key,label,"asc",hint) +
       (key === "name" ? sortButton("overview","size","Size","desc") : "") + '</th>';
   };
   const directHeaders = reports.map(r => {
@@ -173,7 +174,10 @@ function overview(filtered) {
       const f = r.data?.folders[row.id];
       return f && !stale(r) ? statusParts(f)[0] : null;
     };
-    return header(key,r.label,r.data && !stale(r) ? "" : "Unavailable");
+    const hints = [];
+    if (r.local && r.label !== "Local") hints.push("Local");
+    if (!r.data || stale(r)) hints.push("Unavailable");
+    return header(key,r.label,hints.join(" · "),r.local);
   });
   const peerHeaders = peers.map(id => {
     const key = "peer-" + id;
@@ -191,7 +195,8 @@ function overview(filtered) {
       '<div>' + folder(row) + '<small>' + bytes(row.size) + ' indexed</small></div></div></td>' +
       reports.map(r => {
         const f = r.data?.folders[row.id];
-        return '<td>' + (!r.data ? "Unknown" : !f ? "—" : '<button data-index="' + row.index + '">' +
+        return (r.local ? '<td class="local-column">' : '<td>') +
+          (!r.data ? "Unknown" : !f ? "—" : '<button data-index="' + row.index + '">' +
           (stale(r) ? badge("Stale") : status(f) + progress(f)) + '</button>') + '</td>';
       }).join("") + peers.map(id => {
         const peer = local.folders[row.id]?.peers[id];
