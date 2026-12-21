@@ -16,8 +16,6 @@ const iconPaths = {
   "plug-circle-xmark": [640,"M192-32c17.7 0 32 14.3 32 32l0 96 128 0 0-96c0-17.7 14.3-32 32-32s32 14.3 32 32l0 96 64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l0 48.7c-98.6 8.1-176 90.7-176 191.3 0 27.3 5.7 53.3 16 76.9l0 3.1c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-66.7C165.2 398.1 96 319.1 96 224l0-64c-17.7 0-32-14.3-32-32S78.3 96 96 96l64 0 0-96c0-17.7 14.3-32 32-32zM496 256a144 144 0 1 1 0 288 144 144 0 1 1 0-288zm59.3 107.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0l-36.7 36.7-36.7-36.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6l36.7 36.7-36.7 36.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l36.7-36.7 36.7 36.7c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6l-36.7-36.7 36.7-36.7z"],
   "server": [448,"M64 32C28.7 32 0 60.7 0 96l0 64c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 32zm216 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm56 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zM64 288c-35.3 0-64 28.7-64 64l0 64c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-64c0-35.3-28.7-64-64-64L64 288zm216 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm56 24a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"],
   "thumbtack": [384,"M32 32C32 14.3 46.3 0 64 0L320 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-29.5 0 10.3 134.1c37.1 21.2 65.8 56.4 78.2 99.7l3.8 13.4c2.8 9.7 .8 20-5.2 28.1S362 352 352 352L32 352c-10 0-19.5-4.7-25.5-12.7s-8-18.4-5.2-28.1L5 297.8c12.4-43.3 41-78.5 78.2-99.7L93.5 64 64 64C46.3 64 32 49.7 32 32zM160 400l64 0 0 112c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-112z"],
-  "clone": [512,"M288 448l-224 0 0-224 48 0 0-64-48 0c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l224 0c35.3 0 64-28.7 64-64l0-48-64 0 0 48zm-64-96l224 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L224 0c-35.3 0-64 28.7-64 64l0 224c0 35.3 28.7 64 64 64z"],
-  "database": [448,"M448 205.8c-14.8 9.8-31.8 17.7-49.5 24-47 16.8-108.7 26.2-174.5 26.2S96.4 246.5 49.5 229.8c-17.6-6.3-34.7-14.2-49.5-24L0 288c0 44.2 100.3 80 224 80s224-35.8 224-80l0-82.2zm0-77.8l0-48C448 35.8 347.7 0 224 0S0 35.8 0 80l0 48c0 44.2 100.3 80 224 80s224-35.8 224-80zM398.5 389.8C351.6 406.5 289.9 416 224 416S96.4 406.5 49.5 389.8c-17.6-6.3-34.7-14.2-49.5-24L0 432c0 44.2 100.3 80 224 80s224-35.8 224-80l0-66.2c-14.8 9.8-31.8 17.7-49.5 24z"],
   "location-dot": [384,"M0 188.6C0 84.4 86 0 192 0S384 84.4 384 188.6c0 119.3-120.2 262.3-170.4 316.8-11.8 12.8-31.5 12.8-43.3 0-50.2-54.5-170.4-197.5-170.4-316.8zM192 256a64 64 0 1 0 0-128 64 64 0 1 0 0 128z"],
   "arrow-down": [384,"M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7 224 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 370.7-105.4-105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"],
   "arrow-left": [512,"M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 105.4-105.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"],
@@ -799,7 +797,7 @@ function copyNotes(c) {
   if (c.differs) notes.push("Totals differ");
   notes.push(...c.problems);
   if (c.peers.size) notes.push(quantity(c.peers.size,"peer") + " unconfirmed");
-  if (!notes.length) notes.push(c.n < copyTarget ? "Below target" : "Target reached");
+  if (!notes.length) notes.push(c.n === 1 ? "Single copy" : c.n < copyTarget ? "Two copies" : "Target reached");
   return notes;
 }
 function copyRow(c) {
@@ -808,7 +806,7 @@ function copyRow(c) {
   const notes = copyNotes(c);
   const primary = notes.shift();
   const names = counted.map(d => esc(d.r.label)).join(", ");
-  const tone = n === 0 ? "zero" : n === 1 ? "one" : n < copyTarget ? "two" : "three";
+  const tone = copyBand(c);
   const drives = Array.from({length:copyTarget},(_,i) =>
     '<i class="' + (i<n ? "filled" : "") + '">' + fa("hard-drive") + '</i>').join("");
   return '<div class="copy-entry ' + tone + '"><button class="copy-row" aria-expanded="' + open +
@@ -822,36 +820,38 @@ function copyRow(c) {
     esc(primary) + (notes.length ? ' <small>+' + count(notes.length) + ' more</small>' : '') + '</span>' +
     fa("chevron-right") + '</button>' + (open ? copyDetails(c) : "") + '</div>';
 }
+const copyBands = [
+  ["zero","Unconfirmed"], ["one","1 copy"], ["two","2 copies"], ["three",copyTarget + "+ copies"]
+];
+const copyBand = c => copyBands[Math.min(c.n,copyTarget)][0];
 function copySummary(all) {
-  const filters = [
-    ["zero","no confirmed copy",c => !c.n], ["one","1 current copy",c => c.n === 1],
-    ["two","2 current copies",c => c.n === 2], ["three",copyTarget + "+ current copies",c => c.n >= copyTarget]
-  ];
-  const lost = c => c.lost && !c.n;
-  function button(key,label,total,summary=false) {
-    const content = summary ?
-      '<span><b>' + quantity(total,"folder") + '</b> with ' + label + '</span>' +
-      '<progress aria-hidden="true" max="' + (all.length || 1) + '" value="' + total + '"></progress>' + fa("chevron-right") :
-      fa({all:"folder", check:"triangle-exclamation", lost:"eye-slash"}[key]) + label + ' <b>' + count(total) + '</b>';
-    return '<button class="' + key + '" data-copy-filter="' + key + '" data-copy-key="filter-' + key +
+  function filter(key,content) {
+    return '<button data-copy-filter="' + key + '" data-copy-key="filter-' + key +
       '" aria-pressed="' + (copyFilter === key) + '">' + content + '</button>';
   }
-  const tally = filters.map(([key,label,include]) => ({key,label,total:all.filter(include).length}));
-  const atTarget = tally.find(item => item.key === "three").total;
-  // Syncthing identities cannot establish physical media or offsite locations.
-  const summary = !all.length ? "" : '<section class="copy-summary" aria-labelledby="backup-title">' +
-    '<h2 id="backup-title">' + (lostDevice ? "Preview · " : "") + '3-2-1 backup health</h2>' +
-    '<dl class="backup-checks"><div><dt>' + fa("clone") + copyTarget + ' copies</dt>' +
-    '<dd>' + count(atTarget) + ' of ' + quantity(all.length,"folder") + '</dd></div>' +
-    '<div><dt>' + fa("database") + '2 media types</dt><dd>Unknown</dd></div>' +
-    '<div><dt>' + fa("location-dot") + '1 offsite copy</dt><dd>Unknown</dd></div></dl>' +
-    tally.map(({key,label,total}) => button(key,label,total,true)).join("") + '</section>';
-  const tools = '<div class="copy-filters">' + button("all","All folders",all.length) +
-    button("check","Report issues",all.filter(c => c.check).length) +
-    (lostDevice ? button("lost","Newly at zero",all.filter(lost).length) : "") + '</div>';
-  const include = filters.find(([key]) => key === copyFilter)?.[2] ||
-    (copyFilter === "check" ? c => c.check : copyFilter === "lost" ? lost : () => true);
-  return {summary,tools,visible:all.filter(include),lost:all.filter(lost).length};
+  const groups = new Map(copyBands.map(([key]) => [key,[]]));
+  for (const c of all) groups.get(copyBand(c)).push(c);
+  const bands = copyBands.map(([key,label]) => {
+    const group = groups.get(key);
+    const heading = filter(key,'<b>' + label + '</b><span>' + quantity(group.length,"folder") + '</span>');
+    const folders = group.map(({row,n}) => {
+      const description = esc(row.name) + " · " + (n ? count(n) + (n === 1 ? " current copy" : " current copies") : "No confirmed current copy");
+      return '<button data-copy-jump="' + esc(row.id) + '" data-band="' + key + '" data-copy-key="jump-' + esc(row.id) +
+        '" title="' + description + '" aria-label="' + description + '">' +
+        fa(expandedCopy === row.id ? "folder-open" : "folder") + '</button>';
+    }).join("");
+    return '<div class="copy-band ' + key + '">' + heading + '<div class="folder-map">' + folders + '</div></div>';
+  }).join("");
+  const summary = all.length ? '<section class="copy-summary" aria-label="Folders by current copy count">' +
+    bands + '</section>' : "";
+  const checks = all.filter(c => c.check);
+  const lost = all.filter(c => c.lost && !c.n);
+  const tools = '<div class="copy-filters">' +
+    filter("all",fa("folder") + 'All folders <b>' + count(all.length) + '</b>') +
+    filter("check",fa("triangle-exclamation") + 'Report issues <b>' + count(checks.length) + '</b>') +
+    (lostDevice ? filter("lost",fa("eye-slash") + 'Newly at zero <b>' + count(lost.length) + '</b>') : "") + '</div>';
+  const visible = groups.get(copyFilter) || (copyFilter === "check" ? checks : copyFilter === "lost" ? lost : all);
+  return {summary,tools,visible,lost:lost.length};
 }
 function redundancy(filtered) {
   const select = $("#loss-device");
@@ -984,6 +984,7 @@ function render() {
   $("#storage-mode").hidden = view !== 1;
   const mapVisible = view === 1 && diskMap.enabled;
   $(".search").hidden = mapVisible;
+  const mapScrolls = [...document.querySelectorAll(".folder-map")].map(el => el.scrollTop);
   const rosterTop = $(".roster")?.scrollTop || 0;
   const mapLeft = $(".network")?.scrollLeft;
   const mapFocus = focused.closest(".network");
@@ -994,6 +995,7 @@ function render() {
     const {sortScope,sortKey} = focused.dataset;
     $('[data-sort-scope="' + CSS.escape(sortScope) + '"][data-sort-key="' + CSS.escape(sortKey) + '"]')?.focus({preventScroll:true});
   }
+  if (view === 5) document.querySelectorAll(".folder-map").forEach((el,i) => { el.scrollTop = mapScrolls[i] || 0; });
   if (view === 5 && focused.dataset.copyKey)
     $('[data-copy-key="' + CSS.escape(focused.dataset.copyKey) + '"]')?.focus({preventScroll:true});
   if (view === 3 && focused.dataset.issueFocus) {
@@ -1142,6 +1144,16 @@ $("#content").onclick = e => {
   }
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
   if (view === 5) {
+    const jump = e.target.closest("[data-copy-jump]");
+    if (jump) {
+      expandedCopy = jump.dataset.copyJump;
+      copyFilter = jump.dataset.band;
+      render();
+      const target = $('[data-copy-row="' + CSS.escape(expandedCopy) + '"]');
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"start"});
+      return;
+    }
     const filter = e.target.closest("[data-copy-filter]");
     const row = e.target.closest("[data-copy-row]");
     if (filter || row) {

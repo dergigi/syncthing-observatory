@@ -6,7 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
-- The 3-2-1 backup health view shows how many folders have three current copies and marks media diversity and offsite storage as unknown.
+- Redundancy groups folder icons by current copy count. Select a group to filter the list or a folder to inspect its devices.
 
 - The header shows local download and upload speeds and a bell with the current issue count. Select them to open Activity or Issues.
 
@@ -51,8 +51,6 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Folder pins, sync states, issue types and device controls now use Font Awesome icons.
 
 - All six tabs pair labels with Font Awesome icons. Search fields have a magnifying glass and a shorter prompt on narrow Redundancy screens.
-
-- Redundancy shows how many folders meet the three-copy target. Select a row to see folders with that many current copies. Folders without a confirmed copy are labeled unconfirmed.
 
 - Redundancy puts the 3-2-1 link and device loss simulation below the folder list. Starting a simulation brings the preview into view.
 

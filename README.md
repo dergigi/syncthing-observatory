@@ -37,7 +37,7 @@ If a folder falls behind, check **Activity** for remaining work and paused folde
 
 ## Redundancy
 
-**3-2-1 backup health** shows how many folders have at least three current copies on reporting devices. The reports can’t tell which storage media you use or where a device lives, so those checks stay **Unknown**. Select a copy count to filter the list, then open a folder to compare devices.
+Each icon represents one folder. Select a folder to see which devices have a current copy, or select a group to filter the list. A single current copy needs attention. Two give you a second copy, and three or more meet the target. **Unconfirmed** means no current copy could be verified from the reports.
 
 Choose a device under **Simulate device loss** below the list to see which folders would lose their last reported copy. The preview only changes the numbers on screen.
 

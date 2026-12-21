@@ -399,26 +399,20 @@ dialog h3 {margin-top:22px}
 #copy-guide a {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}
 #copy-guide label {display:flex; align-items:center; gap:10px; margin-left:auto; font-weight:550}
 #loss-device {font:inherit; max-width:210px; padding:7px; color:var(--ink); background:white; border:1px solid #cad6df; border-radius:8px}
-.copies-view .zero {--tone:#b13839; --signal:#da5955}
-.copies-view .one {--tone:#aa4d15; --signal:#e49442}
-.copies-view .two {--tone:#27659a; --signal:#5698d6}
-.copies-view .three {--tone:var(--green); --signal:#159980}
-.copy-summary {background:white; border:1px solid var(--edge); border-radius:14px; overflow:hidden}
-.copy-summary h2 {padding:14px 20px 10px; font-size:17px}
-.backup-checks {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 16px}
-.backup-checks div {padding:0 20px}
-.backup-checks div+div {border-left:1px solid var(--edge)}
-.backup-checks dt {display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600}
-.backup-checks .fa {color:#537289}
-.backup-checks dd {margin:3px 0 0 21px; color:var(--muted); font-size:13px}
-.backup-checks div:first-child dd {color:var(--ink); font-weight:600}
-.copy-summary button {display:grid; grid-template-columns:255px 1fr auto; align-items:center; gap:16px; width:100%; min-height:44px; padding:8px 20px; border-top:1px solid #e8edf0; text-align:left}
-.copy-summary b {color:var(--tone)}
-.copy-summary progress {--fill:var(--signal); margin:0; pointer-events:none}
-.copy-summary .fa {color:#738a98; font-size:12px}
-.copy-summary button:is(:hover,[aria-pressed=true]) {background:#f4faf9; color:var(--ink)}
-.copy-summary button[aria-pressed=true] {box-shadow:inset 4px 0 var(--tone)}
-.copy-summary button[aria-pressed=true] .fa {color:var(--tone); transform:rotate(90deg)}
+.copies-view .zero {--tone:#b13839; --signal:#ff9288}
+.copies-view .one {--tone:#aa4d15; --signal:#ffbf69}
+.copies-view .two {--tone:#27659a; --signal:#8ac6ff}
+.copies-view .three {--tone:var(--green); --signal:#62dfc6}
+.copy-summary {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#102c40; color:white; border-radius:14px; padding:6px; gap:4px}
+.copy-band {min-width:0; padding-bottom:6px}
+.copy-band+.copy-band {border-left:1px solid #2a485c}
+.copy-band:has([aria-pressed=true]) {border-radius:8px; background:#214458; box-shadow:inset 0 0 0 1px var(--signal)}
+.copy-band [data-copy-filter] {display:flex; align-items:baseline; gap:4px 8px; justify-content:space-between; flex-wrap:wrap; width:100%; min-height:44px; padding:12px; color:var(--signal); text-align:left; border-radius:8px}
+.copy-band [data-copy-filter] span {color:#c3d6e1; font-size:12px}
+.folder-map {display:flex; flex-wrap:wrap; padding:0 6px; max-height:120px; overflow:auto; scrollbar-color:#678298 transparent}
+.folder-map button {width:30px; height:30px; display:grid; place-items:center; font-size:19px; color:var(--signal); border-radius:5px}
+.copy-band button:hover {background:#27485e; color:white}
+.copy-summary button:focus-visible {outline-color:white}
 .copy-filters {display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:11px 0; font-size:13px}
 .copy-filters button {display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:7px; font-weight:550; color:#425e70}
 .copy-filters .fa {opacity:.85}
@@ -472,13 +466,12 @@ dialog h3 {margin-top:22px}
   #copy-guide {justify-content:space-between; font-size:12px; gap:6px; margin-top:10px}
   #copy-guide label {gap:6px; font-size:12px}
   #loss-device {max-width:34vw; min-height:38px}
-  .copy-summary h2 {font-size:16px; padding:12px 13px}
-  .backup-checks {margin-bottom:12px}
-  .backup-checks div {padding:0 3px; text-align:center}
-  .backup-checks dt {flex-direction:column; gap:4px; font-size:12px}
-  .backup-checks .fa {font-size:16px}
-  .backup-checks dd {margin:2px 0 0; font-size:12px}
-  .copy-summary button {grid-template-columns:min(205px,68%) 1fr auto; gap:10px; padding:7px 13px; font-size:13px}
+  .copy-summary {display:block}
+  .copy-band {display:grid; grid-template-columns:102px 1fr; align-items:center; padding:0}
+  .copy-band+.copy-band {border-left:none; border-top:1px solid #264456}
+  .copy-band [data-copy-filter] {display:grid; gap:1px; line-height:1.3; font-size:13px; padding:8px}
+  .folder-map {padding:4px; max-height:108px}
+  .folder-map button {width:28px; height:28px; font-size:16px}
   .copy-filters {margin:6px 0 9px; gap:4px; font-size:12px}
   .copy-filters button {min-height:40px; padding:6px 8px}
   .copy-head {display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 4px; padding:0 11px}
@@ -500,8 +493,6 @@ dialog h3 {margin-top:22px}
   .copies-view h1 {font-size:20px}
   .copy-head {padding:0 7px}
   .copy-head .sort-button {font-size:11px; gap:1px}
-  .copy-summary button {grid-template-columns:1fr 15% auto; font-size:12px; gap:6px; padding-inline:10px}
-  .backup-checks dt,.backup-checks dd {font-size:11px}
 }
 @media(max-width:790px) {
   nav {gap:12px; font-size:13px; justify-content:space-between}
