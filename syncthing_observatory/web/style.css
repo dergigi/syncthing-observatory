@@ -55,9 +55,7 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .swarm-top button:hover,.swarm-top button[aria-pressed=true] {color:var(--link); background:#244557; border-color:var(--link)}
 .network,.swarm-preview {background:radial-gradient(circle,#38556980 .8px,transparent 1px) center/18px 18px}
 .network {overflow:auto; scrollbar-color:#678298 transparent}
-.swarm-preview {display:flex; flex-direction:column; min-width:0; border-radius:14px; padding:10px 0 12px; background-color:#102c40; color:#e7f4fc; text-decoration:none}
-.swarm-counts {display:flex; align-items:center; justify-content:flex-end; gap:10px; padding:2px 16px 0; color:#bed4e0; font-size:12px; text-align:right}
-.swarm-counts .fa {margin:0; color:#62dfc6; flex:none}
+.swarm-preview {display:flex; flex-direction:column; min-width:0; border-radius:14px; padding:10px 0; background-color:#102c40}
 .swarm-preview:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #62dfc6}
 .swarm-preview:focus-visible {outline:2px solid var(--green); outline-offset:3px}
 .mini-map {width:100%; height:145px; flex:auto; margin:0; pointer-events:none}

@@ -10,7 +10,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 - Both swarm maps mark devices with errors or warnings. Devices also shows overall swarm health.
 
-- Overview shows a compact swarm map with device and live connection counts. Select it to open the interactive graph in Devices.
+- Overview shows a compact swarm map. Select it to open the interactive graph in Devices.
 
 - See and search Syncthing versions in Devices. Offline devices show the last version this browser saw.
 
@@ -46,7 +46,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
-- The Overview map uses colored device rings for warnings and errors, with counts and a chevron in the lower right. The full map shows “Needs attention” for folder errors, warnings and missing reports.
+- The Overview map shows only devices and connections, with colored rings for warnings and errors. The full map shows “Needs attention” for folder errors, warnings and missing reports.
 
 - Device cards and the Storage list show each drive’s icon, available space and capacity together. A low-space label appears below 5% free.
 - Overview highlights the device running Observatory with a teal column and a Local label.

@@ -537,7 +537,7 @@ function swarmPreview() {
   const summary = quantity(positions.size,"device") + " · " + quantity(live,"live connection");
   return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + state.label + ', ' + summary + '">' +
     '<svg class="mini-map" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-hidden="true">' +
-    paths + nodes + '</svg><span class="swarm-counts">' + summary + fa("chevron-right") + '</span></a>';
+    paths + nodes + '</svg></a>';
 }
 function swarm(known, visible) {
   const selected = known.get(chosenDevice);
