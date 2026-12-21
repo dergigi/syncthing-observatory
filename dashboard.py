@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import webbrowser
 from urllib.parse import parse_qs
 
 ROOT = Path(__file__).resolve().parent
@@ -49,6 +50,7 @@ def command(source):
 class Source:
     def __init__(self, config):
         self.command = command(config)
+        self.use_device_name = not config.get("label")
         self.label = config.get("label") or ("Remote" if config.get("ssh") else "Local")
         self.report = dict(label=self.label, data=None, error=None, updated=None)
 
@@ -59,12 +61,15 @@ class Source:
             data = json.loads(result.stdout)
             if not isinstance(data, dict) or not data.get("id"):
                 raise ValueError()
-            self.report = dict(label=self.label, data=data, error=None, updated=int(time.time()))
+            label = data["names"].get(data["id"]) if self.use_device_name else self.label
+            self.report = dict(label=label or self.label, data=data, error=None, updated=int(time.time()))
             return
         except subprocess.TimeoutExpired:
             message = "Timed out"
         except subprocess.CalledProcessError as e:
-            message = "SSH unavailable" if e.returncode == 255 else "Check Syncthing and config access"
+            message = {41: "Syncthing configuration missing", 42: "Access denied",
+                       43: "Syncthing is unreachable", 255: "SSH unavailable"}.get(
+                           e.returncode, "Check Syncthing and config access")
         except (ValueError, OSError):
             message = "Collector unavailable"
         self.report = dict(self.report, error=message)
@@ -161,6 +166,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true", help="Run without opening a browser")
     options = parser.parse_args()
     settings = json.loads(SOURCES.read_text()) if SOURCES.exists() else [{}]
     if not isinstance(settings, list) or not settings:
@@ -169,7 +175,10 @@ def main():
         server.sources = [Source(s) for s in settings]
         for source in server.sources:
             threading.Thread(target=source.watch, daemon=True).start()
-        print("http://127.0.0.1:%s/" % server.server_port, flush=True)
+        url = "http://127.0.0.1:%s/" % server.server_port
+        print(url, flush=True)
+        if not options.no_browser:
+            threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
         server.serve_forever()
 
 

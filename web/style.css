@@ -125,6 +125,8 @@ progress.transfer {--fill:#227bda}
 .toolbar {margin:28px 0 13px; flex-wrap:wrap}
 input {background:white; border:1px solid #cad6df; border-radius:9px; padding:8px 13px; width:min(255px,100%)}
 .panel {overflow:auto}
+.peer-intro {display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.peer-intro a {color:var(--green); font-weight:600}
 table {border-collapse:separate; border-spacing:0; width:100%; text-align:left}
 th,td {padding:12px 19px; border-bottom:1px solid #e8edf0; min-width:165px}
 th {background:#f9fbfc; font-size:13px; color:var(--muted)}

@@ -1,5 +1,11 @@
 # Project conventions
 
+## Zero setup
+
+A first launch with Syncthing running must give a useful local dashboard and show known peers automatically. Keep files, manual API key entry, SSH, pairing and device classification optional. Explain missing data in the interface and provide sensible defaults when no preferences exist.
+
+## Development
+
 - Commit early and often. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and keep each commit focused on a single reviewable change.
 - Maintain [CHANGELOG.md](CHANGELOG.md) using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Describe the user impact of notable changes in the same commit, under Unreleased. Group by Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty categories.
 - Use [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Keep initial development in 0.y.z. Document the public interface before 1.0.0. After 1.0.0, bump the major version for incompatible changes, minor for compatible additions or deprecations, patch for compatible fixes.

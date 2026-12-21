@@ -20,6 +20,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Select a device on the swarm map to focus its observed connections. Show inactive peers on demand and distinguish configured links from live connections.
 - Load optional device types from a private inventory keyed by full Syncthing device ID.
 - See device icons on the map and roster, search by type and override automatic guesses in your browser.
+- Launch directly into a browser with automatic local discovery, retry guidance and connected peer estimates on single-source dashboards.
 
 ### Changed
 

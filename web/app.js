@@ -90,15 +90,32 @@ function progress(f) {
     '<small>' + bytes(f.needBytes) + ' left · ' + count(f.needFiles) + ' files</small>';
 }
 function overview(filtered) {
+  if (!reports.some(r => r.data)) {
+    if (disconnected) return empty("Waiting for the local dashboard server. It will reconnect automatically.");
+    if (!reports.some(r => r.error)) return empty("Looking for Syncthing…");
+    return empty("Start Syncthing under the same user account as the dashboard and check that its web interface is enabled. Retrying automatically.");
+  }
+  if (!rows.length) return empty("Add a folder in Syncthing to see it here.");
   if (!filtered.length) return empty("No matching folders reported.");
-  return '<div class="panel"><table><thead><tr><th>Folder</th>' +
+  const local = reports.length === 1 && !stale(reports[0]) ? reports[0].data : null;
+  const peers = local ? Object.keys(local.links).filter(id => local.links[id] && id !== local.id) : [];
+  const intro = local ? '<div class="peer-intro"><p>' + peers.length +
+    ' connected peers. Estimates come from this device’s index.</p><a href="#devices">View swarm</a></div>' : '';
+  return intro + '<div class="panel"><table><thead><tr><th>Folder</th>' +
     reports.map(r => '<th>' + esc(r.label) + (r.data && !stale(r) ? '' : ' · unavailable') + '</th>').join("") +
+    peers.map(id => '<th>' + esc(local.names[id] || id.slice(0,7)) + '<small>Peer estimate</small></th>').join("") +
     '</tr></thead><tbody>' + filtered.map(row => '<tr><td><div class="folder-name">' + pinButton(row) +
       '<div>' + folder(row) + '<small>' + bytes(row.size) + ' indexed</small></div></div></td>' +
       reports.map(r => {
         const f = r.data?.folders[row.id];
         return '<td>' + (!r.data ? "Unknown" : !f ? "—" : '<button data-index="' + row.index + '">' +
           (stale(r) ? badge("Stale") : status(f) + progress(f)) + '</button>') + '</td>';
+      }).join("") + peers.map(id => {
+        const peer = local.folders[row.id]?.peers[id];
+        if (!peer) return '<td>—</td>';
+        const value = peer.remoteState === "valid" && peer.completion != null ?
+          Math.floor(peer.completion*100)/100 + "%" : esc(peer.remoteState || "Unknown");
+        return '<td><button data-index="' + row.index + '">' + value + '</button></td>';
       }).join("") + '</tr>').join("") + '</tbody></table></div>';
 }
 function storage() {
@@ -361,7 +378,7 @@ function devices() {
   return (known.size ? swarm(known,visible) : '') + '<div class="device-filter">' + filters + '</div>' + (current ?
     '<div class="directory"><div class="roster">' + roster + '</div>' + devicePanel(current) + '</div>' :
     empty("No devices match this filter.")) +
-    '<p class="device-note">Only direct reports appear in Overview. A peer without a connection here may be online elsewhere.</p>';
+    '<p class="device-note">Direct reports include local storage. A peer without a connection here may be online elsewhere.</p>';
 }
 function detail() {
   const row = rows.find(x => x.id === selected);

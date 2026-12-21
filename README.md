@@ -1,6 +1,6 @@
 # Syncthing Dashboard
 
-An independent, read-only companion for [Syncthing](https://syncthing.net/). Connect one instance to explore its folders and devices. Add more sources when you need their local view.
+An independent, read-only companion for [Syncthing](https://syncthing.net/). With Syncthing running under your account, launch the dashboard to see your folders, storage and known peers. No setup wizard, configuration files or manual API key entry required.
 
 The [product goals](design/README.md) and [connection proposal](design/reporting.md) cover four questions.
 
@@ -11,7 +11,9 @@ The [product goals](design/README.md) and [connection proposal](design/reporting
 
 ## Run locally
 
-Start Syncthing, then run `python3 -B dashboard.py` with Python 3.8 or newer and open [the local dashboard](http://127.0.0.1:8765/). Stop with Ctrl-C. No packages are required. Use `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
+Start Syncthing, then run `python3 -B dashboard.py` with Python 3.8 or newer. The dashboard opens in your browser. Stop with Ctrl-C. No packages are required. Use `--no-browser` to suppress automatic launch or `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
+
+With one report, Overview includes connected peers’ completion estimates. Select **View swarm** to explore the device map. Additional direct reports replace estimate columns with each device’s local status. Peer estimates remain in folder details.
 
 The collector looks for the local Syncthing config using `syncthing paths` and common user directories. It needs a TCP GUI reachable on IPv4 loopback and read access to config.xml and, for HTTPS, https-cert.pem. It reads the API key locally, issues GET requests, and returns a summary without credentials, full paths or file lists. Folder labels, device names and volume names are visible. Where a volume name is unavailable the collector uses the mount point’s last component.
 

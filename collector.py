@@ -1,6 +1,7 @@
 """Collect an allowlisted snapshot on the same host as Syncthing (Python 3.8+)."""
 import http.client
 import json
+import os
 from pathlib import Path
 import plistlib
 import shutil
@@ -14,11 +15,20 @@ import xml.etree.ElementTree as ET
 
 def discover():
     if shutil.which("syncthing"):
-        result = subprocess.run(["syncthing", "paths"], capture_output=True,
-                                text=True, timeout=5)
-        for line in result.stdout.splitlines():
-            candidate = Path(line.strip())
-            if candidate.name == "config.xml" and candidate.is_file():
+        try:
+            result = subprocess.run(["syncthing", "paths"], capture_output=True,
+                                    text=True, timeout=5)
+            for line in result.stdout.splitlines():
+                candidate = Path(line.strip())
+                if candidate.name == "config.xml" and candidate.is_file():
+                    return candidate
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    for var, suffix in (("STCONFDIR", ""), ("STHOMEDIR", ""), ("XDG_STATE_HOME", "syncthing"),
+                        ("XDG_CONFIG_HOME", "syncthing"), ("LOCALAPPDATA", "Syncthing")):
+        if os.environ.get(var):
+            candidate = Path(os.environ[var]).expanduser() / suffix / "config.xml"
+            if candidate.is_file():
                 return candidate
     for folder in ("Library/Application Support/Syncthing", ".local/state/syncthing",
                    ".config/syncthing", "AppData/Local/Syncthing"):
@@ -176,10 +186,19 @@ def collect(api):
 
 
 if __name__ == "__main__":
-    path = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else discover()
+    try:
+        path = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else discover()
+        api = API(path)
+    except FileNotFoundError:
+        sys.exit(41)
+    except PermissionError:
+        sys.exit(42)
     request = globals().get("SCAN_REQUEST")
     if request:
         # The dashboard prepends scanner.py only for an explicit scan.
-        print(json.dumps(scan(API(path), *request)))
+        print(json.dumps(scan(api, *request)))
     else:
-        print(json.dumps(collect(API(path))))
+        try:
+            print(json.dumps(collect(api)))
+        except ConnectionRefusedError:
+            sys.exit(43)
