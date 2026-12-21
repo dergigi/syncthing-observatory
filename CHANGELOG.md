@@ -10,7 +10,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
-- The swarm maps in Overview and Devices now follow the system theme.
+- Both swarm maps and the Storage disk map now follow the system theme.
 - In light mode, the Redundancy summary now uses the same white background and copy colors as the folder table.
 - The README puts Homebrew, AUR and launch commands above the first screenshot.
 

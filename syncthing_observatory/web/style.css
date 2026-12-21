@@ -381,7 +381,10 @@ dialog h3 {margin-top:22px}
 .volume-bar .fa {margin-right:5px; color:var(--muted)}
 .volume-bar [aria-pressed=true] .fa {color:var(--green)}
 .volume-bar progress {height:4px}
-.map-frame {display:grid; grid-template-columns:1.04fr 1fr; overflow:hidden; background:var(--surface); border:1px solid var(--edge); border-radius:16px}
+.map-frame {display:grid; grid-template-columns:1.04fr 1fr; overflow:hidden; background:var(--surface); border:1px solid var(--edge); border-radius:16px;
+  --disk-unattributed:#526c81; --disk-reserved:#355268; --disk-used:#b5cddd;
+  --disk-free:#52ecc8; --disk-track:#1e3d53;
+}
 .chart {background:#102c40; padding:24px 28px; color:#f5fbff; min-width:0}
 .map-title,.capacity,.scan-tools {display:flex; align-items:center; justify-content:space-between; gap:10px}
 .map-title h2 {font-size:23px; letter-spacing:-.7px; line-height:1.2}
@@ -399,6 +402,18 @@ dialog h3 {margin-top:22px}
 .hub b {font-size:clamp(18px,2.2vw,29px); letter-spacing:-.04em}
 .capacity {font-size:13px; color:#bed6e6; flex-wrap:wrap}
 .capacity span:last-child {color:#70edda}
+@media (prefers-color-scheme:light) {
+  .map-frame {
+    --disk-unattributed:#b2c5d2; --disk-reserved:#536e82; --disk-used:#c4d5e0;
+    --disk-free:var(--green); --disk-track:var(--track);
+  }
+  .chart {background:var(--subtle); color:var(--ink)}
+  .map-title p,.hub span,.capacity {color:var(--secondary)}
+  .map-title button,.map-title strong,.capacity span:last-child {color:var(--green)}
+  .hub {color:var(--ink)}
+  .hub:not(:disabled):hover {background:var(--control); color:var(--ink)}
+  .wheel .lit {filter:brightness(.94); stroke:var(--ink)}
+}
 .breakdown {padding:26px; min-width:0}
 .breakdown p {margin:7px 0 18px; max-width:65ch}
 .scan-tools {font-size:13px; color:var(--green)}

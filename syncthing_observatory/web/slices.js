@@ -120,7 +120,7 @@ const diskMap = (() => {
     const included = roots.filter(n => !n.f.nested);
     const total = included.reduce((sum,n) => sum+n.bytes,0);
     const over = total > v.used;
-    const remainder = {name:"Unattributed",bytes:Math.max(0,v.used-total),color:"#526c81"};
+    const remainder = {name:"Unattributed",bytes:Math.max(0,v.used-total),color:"var(--disk-unattributed)"};
     const items = [...included, remainder];
     const focus = trail.at(-1) || scan?.tree;
     const list = focus ? focus.children : chosen ? [chosen] : items;
@@ -134,11 +134,11 @@ const diskMap = (() => {
     const title = '<div class="map-title"><div><p>' + esc(r.label) + (stale(r) ? " · stale" : "") +
       '</p><h2>' + esc(heading) + '</h2></div>' + (chosen ? '<button data-up="root">' + fa("folder-tree") + 'All folders</button>' :
       '<strong>' + percent(v.free,v.total) + ' free</strong>') + '</div>';
-    const ring = arc(0,tau,230,238,"#355268") +
-      arc(0,tau*v.used/v.total,230,238,"#b5cddd") +
-      arc(tau*(1-v.free/v.total),tau,230,238,"#52ecc8");
+    const ring = arc(0,tau,230,238,"var(--disk-reserved)") +
+      arc(0,tau*v.used/v.total,230,238,"var(--disk-used)") +
+      arc(tau*(1-v.free/v.total),tau,230,238,"var(--disk-free)");
     const graph = '<div class="plot"><svg class="wheel" viewBox="0 0 500 500" role="img" aria-label="Disk usage by size">' +
-      '<circle cx="250" cy="250" r="155" stroke="#1e3d53" fill="none" stroke-width="132"/>' +
+      '<circle cx="250" cy="250" r="155" stroke="var(--disk-track)" fill="none" stroke-width="132"/>' +
       ring + marks + '</svg><button class="hub" data-up ' + (chosen ? 'title="Go back"' : 'disabled') +
       '><span>' + (chosen ? fa("arrow-left") : "") + center + '</span><b>' + bytes(amount) + '</b><span>' +
       (focus ? "in this folder" : "of " + bytes(v.total)) + '</span></button></div>';
