@@ -512,7 +512,7 @@ function swarmPreview() {
   }).join("");
   const summary = quantity(positions.size,"device") + " · " + quantity(live,"live connection");
   return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + summary + '">' +
-    '<div class="line"><h2>Swarm</h2><span>' + summary + '</span>' + fa("chevron-right") + '</div>' +
+    '<div class="line"><span>' + summary + '</span>' + fa("chevron-right") + '</div>' +
     '<svg class="mini-map" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-hidden="true">' +
     paths + nodes + '</svg></a>';
 }
