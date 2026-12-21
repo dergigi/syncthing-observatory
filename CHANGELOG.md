@@ -54,7 +54,9 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
-- Estimated copies appear alongside direct reports with a green **100% (est.)** pill and the observing device’s name.
+- Status icons replace pills. Checkmarks keep healthy folders quiet, active transfers show progress, and errors retain their labels and clickable device issue counts. Sync icons respect reduced motion.
+
+- Estimated copies appear alongside direct reports with **100% (est.)** and the observing device’s name.
 
 - Redundancy includes fully synced peer estimates in copy totals and device-loss previews. Solid drives indicate direct reports and outlined drives indicate estimates.
 

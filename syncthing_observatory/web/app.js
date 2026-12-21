@@ -63,15 +63,22 @@ function bytes(n) {
 }
 const statusIcons = new Map([
   ["Paused","circle-pause"], ["Waiting","clock"], ["Stale","clock"],
-  ["Syncing","arrows-rotate"], ["Scanning","magnifying-glass"], ["Preparing","clock"]
+  ["Syncing","arrows-rotate"], ["Scanning","magnifying-glass"], ["Preparing","clock"],
+  ["Unknown","circle-question"], ["Excluded in preview","eye-slash"]
 ]);
-function badge(text, tone = "") {
-  const icon = statusIcons.get(text);
-  return '<span class="status ' + tone + (icon ? ' with-icon' : '') + '">' +
-    (icon ? fa(icon) : "") + esc(text) + '</span>';
+const checkmark = '<svg class="fa" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path d="M2.5 8.5 6 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function statusMark(text, tone = "", percent = "") {
+  const icon = statusIcons.get(text) || (tone === "bad" || tone === "hold" ? "triangle-exclamation" : "");
+  const symbol = tone === "good" ? checkmark : icon ? fa(icon) : "";
+  const compact = ["Up to date","Reporting","Stale","Paused"].includes(text) || percent;
+  const label = compact ? '<span class="sr-only">' + esc(text) + ' </span>' : esc(text);
+  return '<span class="status ' + tone + (text === "Syncing" ? ' syncing' : '') +
+    '" title="' + esc(text) + '">' + symbol + label + percent + '</span>';
 }
-const meter = (fraction, tone, name) => '<progress class="' + tone + '" max="1" value="' +
-  Math.min(1, Math.max(0, fraction)) + '" aria-label="' + name + '"></progress>';
+const meter = (fraction, tone, name, decorative = false) => '<progress class="' + tone + '" max="1" value="' +
+  Math.min(1, Math.max(0, fraction)) + '" aria-label="' + name + '"' +
+  (decorative ? ' aria-hidden="true"' : '') + '></progress>';
 let reports = [], rows = [], view = 0, selected = null, disconnected = false;
 const pinKey = "syncthing-observatory.pins";
 function loadPins() {
@@ -115,7 +122,18 @@ function statusParts(f) {
   const names = {"sync-preparing":"Preparing", syncing:"Syncing", scanning:"Scanning"};
   return [names[f.state] || f.state, "busy"];
 }
-const status = f => badge(...statusParts(f));
+function byteFraction(f) {
+  return f.globalBytes > 0 && f.needBytes != null ? Math.max(0, 1 - f.needBytes/f.globalBytes) : null;
+}
+function status(f, reason = "") {
+  if (reason === "Stale report") return statusMark("Stale");
+  const [text,tone] = statusParts(f);
+  if (reason && reason !== text) {
+    return statusMark(reason, reason === "Transfer errors" ? "bad" : "hold");
+  }
+  const fraction = text === "Syncing" && f.needBytes > 0 ? byteFraction(f) : null;
+  return statusMark(text,tone,fraction == null ? "" : Math.floor(fraction*100) + "%");
+}
 const sortState = new Map();
 const collator = new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
 function sortButton(scope, key, label, first = "asc", hint = "") {
@@ -172,12 +190,12 @@ function disk(v, report, id) {
 function issueLink(r, total) {
   const label = count(total) + (total === 1 ? " issue" : " issues");
   return '<a class="status bad issue-link" href="#issues/' + encodeURIComponent(r.data.id) +
-    '" aria-label="View ' + label + ' on ' + esc(r.label) + '">' + label + '</a>';
+    '" aria-label="View ' + label + ' on ' + esc(r.label) + '">' + fa("triangle-exclamation") + label + '</a>';
 }
 function source(r) {
   const d = r.data, folders = entries(r), bad = health.get(r).count;
-  const state = !d ? badge(r.error || "Connecting", r.error ? "bad" : "") :
-    stale(r) ? badge("Stale", "hold") : bad ? issueLink(r, bad) : badge("Reporting", "good");
+  const state = !d ? statusMark(r.error || "Connecting", r.error ? "bad" : "") :
+    stale(r) ? statusMark("Stale") : bad ? issueLink(r, bad) : statusMark("Reporting", "good");
   const origin = r.local ? "Local" : "Synced report";
   return '<article><div class="source-heading"><div><h2>' + esc(r.label) + '</h2>' +
     (d && r.label !== origin ? '<small>' + origin + '</small>' : '') + '</div>' + state + '</div>' +
@@ -187,11 +205,21 @@ function source(r) {
       Object.entries(d.volumes).map(([id,v]) => disk(v,r,id)).join("") : "") +
     (d && r.error ? '<p class="source-error">' + esc(r.error) + '</p>' : '') + '</article>';
 }
+function transferDetails(f) {
+  const remaining = [];
+  if (f.needBytes > 0) remaining.push(bytes(f.needBytes) + ' left');
+  if (f.needFiles > 0) remaining.push(quantity(f.needFiles,"file"));
+  if (f.needDeletes > 0) remaining.push(quantity(f.needDeletes,"deletion"));
+  if (!remaining.length && f.needTotalItems > 0) remaining.push(quantity(f.needTotalItems,"item") + ' left');
+  return remaining;
+}
 function progress(f) {
   if (!isTransfer(f)) return "";
-  return (f.globalBytes && f.needBytes != null ?
-    meter(1 - f.needBytes/f.globalBytes, "transfer", "Estimated bytes complete") : "") +
-    '<small>' + bytes(f.needBytes) + ' left · ' + count(f.needFiles) + ' files</small>';
+  const fraction = byteFraction(f);
+  const details = transferDetails(f).slice(0,2).map(text => '<span>' + text + '</span>').join("");
+  return (fraction != null && f.needBytes > 0 ?
+    meter(fraction, "transfer", "Estimated bytes complete", f.state === "syncing") : "") +
+    (details ? '<small class="transfer-left">' + details + '</small>' : "");
 }
 function overview(filtered) {
   if (!reports.some(r => r.data)) {
@@ -242,7 +270,7 @@ function overview(filtered) {
         const f = r.data?.folders[row.id];
         return (r.local ? '<td class="local-column">' : '<td>') +
           (!r.data ? "Unknown" : !f ? "—" : '<button data-index="' + row.index + '">' +
-          (stale(r) ? badge("Stale") : status(f) + progress(f)) + '</button>') + '</td>';
+          (stale(r) ? statusMark("Stale") : status(f) + progress(f)) + '</button>') + '</td>';
       }).join("") + peers.map(id => {
         const peer = local.folders[row.id]?.peers[id];
         if (!peer) return '<td>—</td>';
@@ -267,7 +295,7 @@ function storage() {
           folder(byID.get(key)) + '<span>' + bytes(f.localBytes) + '</span></div>').join("") + '</section>');
     }
     if (volumes.length) cards.push('<article><div class="line"><h2>' + esc(r.label) +
-      (stale(r) ? " · stale" : "") + '</h2>' + badge(volumes.length + (volumes.length === 1 ? " volume" : " volumes")) +
+      (stale(r) ? " · stale" : "") + '</h2><small>' + quantity(volumes.length,"volume") + '</small>' +
       '</div>' + volumes.join("") + '</article>');
   }
   return '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
@@ -314,17 +342,12 @@ function transferEstimate(key) {
 }
 function activityItem({r,row,f}) {
   const key = transferKey(r,row.id);
-  const size = f.globalBytes;
-  const fraction = size > 0 && f.needBytes != null ? Math.max(0, 1 - f.needBytes/size) : null;
-  const remaining = [];
-  if (f.needBytes > 0) remaining.push(bytes(f.needBytes) + ' left');
-  if (f.needFiles > 0) remaining.push(quantity(f.needFiles,"file"));
-  if (f.needDeletes > 0) remaining.push(quantity(f.needDeletes,"deletion"));
-  if (!remaining.length && f.needTotalItems > 0) remaining.push(quantity(f.needTotalItems,"item") + ' left');
+  const fraction = byteFraction(f);
+  const remaining = transferDetails(f);
   const percent = fraction == null ? "" : Math.floor(fraction*100) + "%";
   const progressBar = fraction != null && f.needBytes > 0 ?
-    '<span class="activity-progress">' + meter(fraction,"transfer","Estimated bytes complete") +
-      '<b>' + percent + '</b></span>' : "";
+    '<span class="activity-progress">' + meter(fraction,"transfer","Estimated bytes complete",true) +
+      (f.state === "syncing" ? "" : '<b>' + percent + '</b>') + '</span>' : "";
   return '<button class="activity-item" data-index="' + row.index + '" data-activity="' + esc(key) + '">' +
     '<span class="activity-name">' + fa("folder") + '<b>' + esc(f.label || row.name) + '</b></span>' +
     status(f) + '<span class="activity-device">' + esc(r.label) + '</span>' +
@@ -717,7 +740,7 @@ function devicePanel(item) {
     status:x => x.f && !stale(report) ? statusParts(x.f)[0] : null
   }).map(({row,f,notes}) => {
     return '<div class="device-share"><div>' + pinButton(row) + folder(row) + '</div>' +
-      (f ? '<span>' + bytes(f.localBytes) + '</span>' + (stale(report) ? badge("Stale") : status(f)) :
+      (f ? '<span>' + bytes(f.localBytes) + '</span>' + (stale(report) ? statusMark("Stale") : status(f)) :
         '<small>' + (notes.join(" · ") || "No estimate") + '</small>') + '</div>';
   }).join("");
   return '<section class="device-profile"><div class="device-heading">' + identity +
@@ -797,6 +820,7 @@ function copyReason(r, f) {
   if (f.issue) return f.issue;
   if (f.state === "paused") return "Paused";
   if (f.state === "scanning") return "Scanning";
+  if (f.state === "sync-preparing") return "Preparing";
   if (f.state?.startsWith("sync")) return "Syncing";
   if (f.state !== "idle") return "Status unavailable";
   if (f.pullErrors) return "Transfer errors";
@@ -897,12 +921,12 @@ function copyDetails(c) {
     const totals = (c.differs || reason === "Index mismatch") && f.globalFiles != null && f.globalBytes != null ?
       '<small>Global index · ' + quantity(f.globalFiles,"file") + ' · ' + quantity(f.globalBytes,"byte") + '</small>' : "";
     return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
-      (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Up to date","good")) + '</div>';
+      (excluded && !reason ? statusMark("Excluded in preview") : status(f,reason)) + '</div>';
   }).join("");
   const estimates = c.estimated.map(({id,name,observations}) => {
     const via = observations.map(({r}) => esc(r.label)).join(", ");
     return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>Via ' + via + '</small></div>' +
-      (id === lostDevice ? badge("Excluded in preview") : badge("100% (est.)","good")) + '</div>';
+      (id === lostDevice ? statusMark("Excluded in preview") : statusMark("100% (est.)","good")) + '</div>';
   }).join("");
   const peers = c.unconfirmed.map(({id,name,observations}) =>
     '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
@@ -1040,7 +1064,7 @@ function detail() {
     if (!f) continue;
     const reason = view === 5 && copyReason(r,f);
     direct.push('<div class="row"><div class="line"><b>' + esc(r.label) + '</b>' +
-      (reason ? badge(reason,"hold") : stale(r) ? badge("Stale", "hold") : status(f)) + '</div><p>' +
+      (stale(r) ? statusMark("Stale") : status(f,reason)) + '</div><p>' +
       (r.data.volumes[f.volume] ? volumeName(r.data.volumes[f.volume]) + ' · ' : '') + esc(f.mode) +
       (f.state === "paused" ? "" : ' · ' +
        count(f.localFiles) + ' local files · ' + bytes(f.localBytes) + ' indexed · ' +

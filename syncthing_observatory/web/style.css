@@ -5,7 +5,7 @@
   --ink:#172e40; --secondary:#405d70; --muted:#586d7d; --icon:#637e91;
   --edge:#dce4ea; --rule:#e8edf0; --input-edge:#cad6df; --control:#e7eff3;
   --green:#017968; --blue:#1867ba; --red:#b53731; --amber:#915900; --orange:#aa4d15;
-  --good-bg:#e5f7f1; --busy-bg:#e9f3ff; --bad-bg:#fff0ec; --hold-bg:#fff4d8; --quiet-bg:#eef2f6;
+  --good-bg:#e5f7f1; --bad-bg:#fff0ec; --hold-bg:#fff4d8; --quiet-bg:#eef2f6;
   --selected:#dff4ef; --selected-ink:#005d51; --selected-hover:#c9ebe4;
   --local-head:#ddf3ef; --local:#f0faf8; --local-hover:#e2f5f1;
   --track:#eaf0f4; --transfer:#227bda; --low:#da6254; --empty-copy:#d5e1e9;
@@ -17,7 +17,7 @@
     --ink:#e5eff6; --secondary:#bed0dc; --muted:#a6bccb; --icon:#92adbf;
     --edge:#304756; --rule:#263c4b; --input-edge:#526e80; --control:#243c4e;
     --green:#57dfc1; --blue:#8ac6ff; --red:#ff958c; --amber:#ffcb82; --orange:#ffbf69;
-    --good-bg:#103e37; --busy-bg:#1c3b59; --bad-bg:#4c292e; --hold-bg:#473520; --quiet-bg:#263d4d;
+    --good-bg:#103e37; --bad-bg:#4c292e; --hold-bg:#473520; --quiet-bg:#263d4d;
     --selected:#14413f; --selected-ink:#94f4df; --selected-hover:#20564f;
     --local-head:#194941; --local:#133532; --local-hover:#1b4543;
     --track:#314755; --transfer:#6ab8ff; --low:#ff897c; --empty-copy:#405d70;
@@ -61,7 +61,7 @@ svg {margin-right:7px}
   .brand img {width:32px; height:32px}
   .indicators {gap:0; font-size:11px}
 }
-.status:before {content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:currentColor}
+.sr-only {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 button,input {color:inherit; font:inherit}
 button {border:none; background:none; cursor:pointer; padding:0}
 button:hover {color:var(--blue)}
@@ -173,13 +173,21 @@ p,small {color:var(--muted); font-size:13px}
 article p {margin-top:5px}
 small {display:block; font-size:12px; font-weight:400}
 main.wrap {padding-bottom:40px}
-.status {font-size:12px; font-weight:600; display:inline-block; color:var(--muted); white-space:nowrap; padding:4px 9px; background:var(--quiet-bg); border-radius:7px}
-.status.with-icon::before {display:none}
-.status.with-icon .fa {margin:0 6px 0 0; font-size:13px}
-.good {color:var(--green); background:var(--good-bg)}
-.bad {color:var(--red); background:var(--bad-bg)}
-.issue-link {position:relative; text-decoration:none}
-@media(pointer:coarse){.issue-link::after {content:""; position:absolute; inset:-9px 0}}
+.status {position:relative; display:inline-flex; align-items:center; gap:6px; vertical-align:middle; font-size:12px; font-weight:600; color:var(--muted)}
+.status .fa {margin:0; font-size:15px}
+.status.good {color:var(--green)}
+.status.good .fa {font-size:16px}
+.status.bad {color:var(--red)}
+.status.busy {color:var(--blue)}
+.status.hold {color:var(--amber)}
+.status.syncing {font-size:13px}
+@keyframes sync-rotate {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference) {
+  .status.syncing .fa {animation:sync-rotate 2.4s linear infinite}
+}
+.issue-link {text-decoration:none}
+.issue-link:hover {text-decoration:underline; text-underline-offset:3px}
+@media(pointer:coarse){.issue-link::after {content:""; position:absolute; inset:-9px -5px}}
 #all-issues {color:var(--green); font-weight:600; padding-block:10px}
 #title {overflow-wrap:anywhere}
 .issues-view .toolbar {gap:12px; margin:23px 0 18px}
@@ -243,8 +251,6 @@ main.wrap {padding-bottom:40px}
   .issue-folder {padding:11px 0}
   .issue-detail p:last-child {margin-bottom:13px}
 }
-.busy {color:var(--blue); background:var(--busy-bg)}
-.hold {color:var(--amber); background:var(--hold-bg)}
 progress {accent-color:var(--green); width:100%; display:block; height:8px; border:none; margin:7px 0 0; border-radius:6px; overflow:hidden; background:var(--track)}
 progress::-webkit-progress-bar {background:var(--track)}
 progress::-webkit-progress-value {background:var(--fill,var(--green))}
@@ -253,7 +259,7 @@ progress.low {--fill:var(--low)}
 progress.transfer {--fill:var(--transfer)}
 .source-heading {display:flex; justify-content:space-between; align-items:flex-start; gap:9px}
 .source-heading>div,.source-meta {display:flex; align-items:center; flex-wrap:wrap; gap:0 9px; overflow-wrap:anywhere}
-.source-heading .status {flex:none; max-width:55%; white-space:normal; overflow-wrap:anywhere}
+.source-heading .status {flex:none; min-height:27px; max-width:55%; overflow-wrap:anywhere}
 .source-heading .issue-link:focus-visible {outline:2px solid var(--red); outline-offset:3px}
 .source-meta {justify-content:space-between; margin:4px 0 12px; font-size:12px}
 .source-meta time {white-space:nowrap}
@@ -304,7 +310,10 @@ td button,.folder {font-weight:600; text-align:left; overflow-wrap:anywhere}
 .pin:hover,.pin[aria-pressed=true] {background:var(--selected); color:var(--green)}
 .pin[aria-pressed=true]:hover {background:var(--selected-hover)}
 #pin-warning {color:var(--amber); margin-bottom:10px}
+td>button[data-index] {display:block; width:100%; min-height:36px}
+td>button[data-index]:focus-visible {outline:2px solid var(--green); outline-offset:3px}
 td small {margin-top:3px}
+.transfer-left {display:flex; flex-wrap:wrap; column-gap:12px; justify-content:space-between}
 td progress {max-width:170px}
 .empty {padding:26px; text-align:center}
 .grid article .line {margin-bottom:10px; align-items:flex-start}
@@ -506,9 +515,9 @@ dialog h3 {margin-top:22px}
 .copy-evidence {display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:0 32px}
 .copy-evidence section:only-child {grid-column:1/-1}
 .copy-detail h3 {margin:14px 0 7px; font-size:13px; color:var(--muted)}
-.copy-source {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; padding:9px 0; border-top:1px solid var(--edge)}
+.copy-source {display:flex; align-items:center; justify-content:space-between; gap:5px 10px; padding:9px 0; border-top:1px solid var(--edge)}
 .copy-source small {font-size:13px}
-.copy-source .status {white-space:normal}
+.copy-source .status {flex:none; max-width:48%}
 .copy-compare {font-weight:600; color:var(--green); padding:12px 0}
 .copies-view :focus-visible {outline:2px solid var(--green); outline-offset:-2px}
 @media(max-width:950px) {
