@@ -21,6 +21,10 @@ Use the pin beside a folder to keep it at the top of Overview. Pins are stored b
 
 The map draws a solid line for each connection observed by at least one current source. Select a device to highlight its neighbors and inspect shared folders below. Select it again or use **Show all** to reset. **Include inactive peers** adds other known devices. Dashed links show configured relationships to the selected device. Connections between two devices without direct reports are unknown.
 
+### Device types
+
+The optional `~/.config/syncthing-dashboard/device-types.json` file maps full Syncthing IDs to type names. It is read on each dashboard refresh. Supported values are `Server`, `NAS`, `Laptop`, `Desktop`, `Computer`, `Phone`, `Tablet` and `Unknown`. Use Computer if the form factor is unclear. Keep this inventory outside the project.
+
 ## Disk map
 
 The outer capacity ring shows filesystem use and available space. The folder breakdown estimates how much of the used space is accounted for by local Syncthing indexes. Nested roots are excluded from the total. Sparse files, compression, hard links and incomplete indexes can cause differences.

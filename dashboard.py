@@ -13,6 +13,7 @@ from urllib.parse import parse_qs
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = Path.home() / ".config" / "syncthing-dashboard" / "sources.json"
+DEVICE_TYPES = SOURCES.with_name("device-types.json")
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/slices.js": ("slices.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
@@ -107,6 +108,24 @@ def scan_tree(sources, query):
         SCAN_LOCK.release()
 
 
+def snapshot(sources):
+    """Attach private inventory types only to identities seen in each report."""
+    try:
+        inventory = json.loads(DEVICE_TYPES.read_text())
+    except (OSError, ValueError):
+        inventory = {}
+    if not isinstance(inventory, dict):
+        inventory = {}
+    reports = []
+    for source in sources:
+        report = source.report
+        data = report["data"]
+        ids = set(data["names"]) | {data["id"]} if data else set()
+        types = {i: inventory[i] for i in ids if isinstance(inventory.get(i), str)}
+        reports.append(dict(report, deviceTypes=types))
+    return reports
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -119,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(403)
             mime = "application/json"
             if self.path == "/api/snapshot":
-                data = [s.report for s in self.server.sources]
+                data = snapshot(self.server.sources)
             else:
                 data = scan_tree(self.server.sources, self.path.partition("?")[2])
             body = json.dumps(data).encode()

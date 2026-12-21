@@ -18,6 +18,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Identify nested shares and collect bounded directory summaries on demand for disk analysis.
 - Explore volumes in a radial disk map with a ranked list, optional subfolder scans and a capacity ring. Switch to List for the grouped overview.
 - Select a device on the swarm map to focus its observed connections. Show inactive peers on demand and distinguish configured links from live connections.
+- Load optional device types from a private inventory keyed by full Syncthing device ID.
 
 ### Changed
 
