@@ -31,6 +31,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Navigation starts with Overview, Redundancy and Activity. Existing Transfers links open Activity.
+
 - The Issues view groups affected folders by problem and device. Select a group for guidance and open a folder to compare its copies. Transfer errors show the largest pending transfers first.
 - The new dome and orbit logo appears in the header, browser tab and README.
 

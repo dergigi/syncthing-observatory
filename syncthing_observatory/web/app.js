@@ -146,7 +146,7 @@ function storage() {
   return '<p>Only disks with accessible folder paths are listed. Nested folders can overlap. Red bars indicate less than 5% available.</p><br>' +
     '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
 }
-function transfers(filtered) {
+function activity(filtered) {
   const cards = [];
   for (const r of reports) {
     if (!r.data || stale(r)) continue;
@@ -160,7 +160,7 @@ function transfers(filtered) {
     }
   }
   return cards.length ? '<div class="grid">' + cards.join("") + '</div>' :
-    empty("No matching transfers in current reports.");
+    empty("No matching sync activity or paused folders in current reports.");
 }
 
 // A report can describe many folders with the same problem. Keep the device
@@ -698,7 +698,7 @@ function render() {
     rank(a)-rank(b) || b.active-a.active || a.name.localeCompare(b.name));
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
-  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues", "Devices", "Redundancy"][view];
+  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Sync activity & paused folders", "Issues", "Devices", "Redundancy"][view];
   $("#all-issues").hidden = !issueDevice;
   if (issueDevice) {
     const report = reports.find(r => r.data?.id === issueDevice);
@@ -713,7 +713,7 @@ function render() {
   const mapFocus = focused.closest(".network");
   const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
-  else $("#content").innerHTML = [overview, storage, transfers, issues, devices, redundancy][view](filtered);
+  else $("#content").innerHTML = [overview, storage, activity, issues, devices, redundancy][view](filtered);
   if (view === 5 && focused.dataset.copyKey)
     $('[data-copy-key="' + CSS.escape(focused.dataset.copyKey) + '"]')?.focus({preventScroll:true});
   if (view === 3 && focused.dataset.issueFocus) {
@@ -741,10 +741,10 @@ function render() {
     $(scope + ' [data-pin="' + index + '"]')?.focus({preventScroll:true});
   }
 }
-const pages = ["overview","storage","transfers","issues","devices","redundancy"];
+const pages = ["overview","storage","activity","issues","devices","redundancy"];
 function showPage() {
   const [page, device] = location.hash.slice(1).split("/");
-  view = Math.max(0, pages.indexOf(page));
+  view = Math.max(0, pages.indexOf(page === "transfers" ? "activity" : page));
   issueDevice = page === "issues" && device ? device : null;
   chosenIssue = null;
   expandedCopy = null;
@@ -756,7 +756,7 @@ function showPage() {
   const prompt = view === 3 ? "Find a problem, folder or device" : "Find folder or device";
   $("input").placeholder = prompt;
   $("input").setAttribute("aria-label",prompt);
-  nav.forEach((b,i) => b.setAttribute("aria-pressed", String(i === view)));
+  nav.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === pages[view])));
   $("input").value = "";
   render();
   if (issueDevice) {
@@ -764,8 +764,8 @@ function showPage() {
     window.scrollTo(0, 0);
   }
 }
-nav.forEach((button,index) => button.onclick = () => {
-  location.hash = pages[index];
+nav.forEach(button => button.onclick = () => {
+  location.hash = button.dataset.page;
 });
 window.onhashchange = showPage;
 $("#loss-device").onchange = e => {

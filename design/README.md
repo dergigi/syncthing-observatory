@@ -15,7 +15,7 @@ An independent, read-only companion for people running Syncthing. Start with one
 | Folders | Where are the copies? | Compare devices in columns. Pin the folder column. On small screens open a folder as a list of devices. |
 | Map | Who exchanges this folder? | Filter by a single folder. Draw observed sharing relationships, distinguish a disconnected peer and show the reporting device. Avoid inferring links between peers. |
 | Storage | Where is space going? | Compare indexed logical size by folder. Show capacity only from a trusted measurement of the actual volume. Avoid adding peer replicas or nested roots together as unique data. |
-| Transfers | Is sync progressing? | Show remaining bytes, pending items, deletions and observation time. Derive a trend from successive samples. Omit an ETA when throughput is unknown. |
+| Activity | Is sync progressing? | Show remaining bytes, pending items, deletions and observation time. Derive a trend from successive samples. Omit an ETA when throughput is unknown. |
 | Issues | What needs attention? | Group related problems. Show evidence, affected folders, last successful check and a suggested diagnostic step. Leave changes to Syncthing's own interface. |
 
 ## Evidence rules
