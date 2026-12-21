@@ -6,6 +6,8 @@ I kept opening [Syncthing](https://syncthing.net/) on one machine after another 
 
 I built Observatory so I could see the answers side by side. It’s a read-only dashboard that runs on one computer and shows what Syncthing knows about its peers. You can see which folders are still syncing, what’s stuck and where you might be down to your last copy.
 
+![Overview shows a fictional recording studio syncing seven folders across six devices, with two transfers in progress and one error.](docs/screenshots/overview.png)
+
 When I need a disk reading or an error message from another machine, I let Syncthing deliver it. An [optional reporter](#optional-synced-reports) on that machine writes a small JSON file into a shared folder. Each device keeps its own API key.
 
 ## Install
@@ -48,6 +50,8 @@ The header shows average download and upload speeds for the Syncthing instance r
 
 Each folder icon represents one synced folder. Select a folder to see which devices have a current copy, or select a group to filter the list. A single current copy needs attention. Two give you a second copy, and three or more meet the target. **Unconfirmed** means no device qualifies for the count. The files may still be there.
 
+![Redundancy shows three copies of Album masters. Two devices report directly and a third has a 100% peer estimate.](docs/screenshots/redundancy.png)
+
 Choose a device under **Simulate device loss** below the list to see which folders would lose their last known copy. The preview only changes the numbers on screen.
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
@@ -82,6 +86,8 @@ You can keep an optional inventory in `~/.config/syncthing-observatory/device-ty
 ## Disk map
 
 In **Storage**, the outer ring shows how much space the filesystem uses and how much is available. The folder sizes come from Syncthing’s local index. Observatory skips nested folder roots when adding them up. The total can differ from actual disk use because of sparse files, compression, hard links or an incomplete index.
+
+![The Studio SSD disk map shows 216 GB free and Album masters as the largest folder at 289.6 GB.](docs/screenshots/storage.png)
 
 To see where the space goes inside a local folder, select **Scan folder**. On POSIX systems, the scan shows directory names and logical sizes up to four levels deep. File names stay on this computer. Your browser keeps the results in memory until you leave the folder or reload the page.
 

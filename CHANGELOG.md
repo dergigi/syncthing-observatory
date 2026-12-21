@@ -4,6 +4,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- The README shows how a fictional recording studio tracks transfers, checks folder copies and finds what uses disk space.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
