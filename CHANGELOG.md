@@ -58,6 +58,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Device profile icons now show the same red or orange outline as the swarm map when a device needs attention.
+
 - Overview labels remote devices **Reporting** or **Stale** according to report freshness.
 
 - Status icons replace pills. Checkmarks keep healthy folders quiet, active transfers show progress, and errors retain their labels and clickable device issue counts. Sync icons respect reduced motion.

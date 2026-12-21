@@ -760,7 +760,9 @@ async function copyDeviceId(id) {
 function devicePanel(item) {
   const {id,report,folders} = item;
   const direct = !!report;
-  const icon = '<span class="device-icon">' + deviceIcon(item.type) + '</span>';
+  const state = health.get(report);
+  const icon = '<span class="device-icon' + (state ? ' health-' + state.tone : '') + '">' +
+    deviceIcon(item.type) + (state ? '<span class="sr-only">' + esc(state.label) + '</span>' : '') + '</span>';
   const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
     item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report at ") + time(report.updated) :
     item.links.length ? "Connected peer" : "No connection observed") +
