@@ -818,7 +818,7 @@ function peerState(r,f,id,p) {
   if (p.remoteState === "notSharing") return "Not sharing back";
   if (p.remoteState !== "valid") return "Connected · folder status unavailable";
   if (!Number.isFinite(p.completion)) return "Sharing · estimate unavailable";
-  const details = [Math.floor(p.completion*100)/100 + "% (estimated)"];
+  const details = [Math.floor(p.completion*100)/100 + "% (est.)"];
   if (p.needBytes > 0) details.push(bytes(p.needBytes) + " left");
   if (p.needItems > 0) details.push(quantity(p.needItems,"item") + " pending");
   if (p.needDeletes > 0) details.push(quantity(p.needDeletes,"deletion"));
@@ -902,7 +902,7 @@ function copyDetails(c) {
   const estimates = c.estimated.map(({id,name,observations}) => {
     const via = observations.map(({r}) => esc(r.label)).join(", ");
     return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>Via ' + via + '</small></div>' +
-      (id === lostDevice ? badge("Excluded in preview") : badge("100% (estimated)","good")) + '</div>';
+      (id === lostDevice ? badge("Excluded in preview") : badge("100% (est.)","good")) + '</div>';
   }).join("");
   const peers = c.unconfirmed.map(({id,name,observations}) =>
     '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
