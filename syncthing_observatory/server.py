@@ -10,6 +10,8 @@ import time
 import webbrowser
 from urllib.parse import parse_qs
 
+from .reporting import channel_id, receive
+
 ROOT = Path(__file__).resolve().parent
 DEVICE_TYPES = Path.home() / ".config" / "syncthing-observatory" / "device-types.json"
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
@@ -30,22 +32,26 @@ class Source:
     def __init__(self, path=None, label=None):
         self.command = local_command(path)
         self.label = label
+        self.incoming = []
         self.report = dict(label=label or "Local", data=None, error=None, updated=None, local=True)
 
     def refresh(self):
         try:
             result = subprocess.run(self.command, stdin=subprocess.DEVNULL,
-                                    capture_output=True, timeout=30, check=True)
-            data = json.loads(result.stdout)
+                                    capture_output=True, timeout=55, check=True)
+            result = json.loads(result.stdout)
+            data = result["local"]
             if not isinstance(data, dict) or not data.get("id"):
                 raise ValueError()
             label = self.label or data["names"].get(data["id"])
+            self.incoming = result["incoming"]
             self.report = dict(label=label or "Local", local=True, data=data, error=None, updated=int(time.time()))
             return
         except subprocess.TimeoutExpired:
             message = "Timed out"
         except subprocess.CalledProcessError as e:
             message = {41: "Syncthing configuration missing", 42: "Access denied",
+                       45: "Syncthing API timed out",
                        43: "Syncthing is unreachable"}.get(
                            e.returncode, "Check Syncthing and config access")
         except (ValueError, OSError):
@@ -97,8 +103,9 @@ def snapshot(sources):
     if not isinstance(inventory, dict):
         inventory = {}
     reports = []
-    for source in sources:
-        report = source.report
+    local = sources[0]
+    incoming = [receive(*description) for description in local.incoming]
+    for report in [local.report, *incoming]:
         data = report["data"]
         ids = set(data["names"]) | {data["id"]} if data else set()
         types = {i: inventory[i] for i in ids if isinstance(inventory.get(i), str)}
@@ -138,13 +145,51 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def run_reporter(options):
+    """Run separately from the viewer, with no network listener."""
+    command = local_command(options.config) + ["--publish"]
+    if options.label:
+        command.extend(["--label", options.label])
+    while True:
+        try:
+            result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True,
+                                    timeout=60, check=True)
+            print("Published at", json.loads(result.stdout)["checked"], flush=True)
+            success = True
+        except subprocess.CalledProcessError as e:
+            success = False
+            if e.returncode == 44:
+                print("Waiting for a dedicated send-only share. Use the folder ID printed at startup.",
+                      file=sys.stderr, flush=True)
+            else:
+                print("Cannot publish. Check local Syncthing and the report folder.", file=sys.stderr)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            success = False
+            print("Local collection failed.", file=sys.stderr)
+        if options.once:
+            raise SystemExit(0 if success else 1)
+        time.sleep(45)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["view", "report"], nargs="?", default="view")
+    parser.add_argument("--once", action="store_true", help="Publish one report and exit")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="Run without opening a browser")
     parser.add_argument("--config", type=Path, help="Local Syncthing config.xml path")
     parser.add_argument("--label", help="Display name for this device")
     options = parser.parse_args()
+    if options.mode == "report":
+        from .collector import API, discover
+        try:
+            api = API(options.config.expanduser() if options.config else discover())
+            print("Send-only folder ID", channel_id(api.get("system/status")["myID"]), flush=True)
+        except (OSError, ValueError, KeyError):
+            print("Waiting for local Syncthing", file=sys.stderr)
+        return run_reporter(options)
+    if options.once:
+        parser.error("--once requires report mode")
     with ThreadingHTTPServer(("127.0.0.1", options.port), Handler) as server:
         server.sources = [Source(options.config, options.label)]
         for source in server.sources:

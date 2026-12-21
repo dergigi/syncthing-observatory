@@ -49,7 +49,7 @@ window.addEventListener("storage", event => {
     render();
   }
 });
-const stale = r => disconnected || r.error || Date.now()/1000 - r.updated > 65;
+const stale = r => disconnected || r.error || Date.now()/1000 - r.updated > (r.local ? 90 : 180);
 const status = f => {
   if (f.issue) return badge(f.issue, f.issue === "Local changes" ? "hold" : "bad");
   if (f.state === "paused") return badge("Paused", "hold");
@@ -79,8 +79,10 @@ function source(r) {
   const state = !d ? badge(r.error || "Connecting", r.error ? "bad" : "") :
     stale(r) ? badge("Stale", "hold") : bad ? badge(bad + " issues", "bad") : badge("Reporting", "good");
   return '<article><div class="line"><h2>' + esc(r.label) + '</h2>' + state + '</div>' +
-    (d ? '<p>' + entries(r).length + ' folders · ' + Object.values(d.links).filter(Boolean).length +
-      ' connections · ' + time(r.updated) + '</p>' + Object.values(d.volumes).map(disk).join("") : "") +
+    (d ? '<p>' + (r.local ? "Local" : "Synced report") + ' · ' + entries(r).length + ' folders · ' +
+      Object.values(d.links).filter(Boolean).length + ' connections · ' +
+      (stale(r) ? new Date(r.updated*1000).toLocaleString() : time(r.updated)) + '</p>' +
+      Object.values(d.volumes).map(disk).join("") : "") +
     (r.error ? '<p>' + esc(r.error) + '</p>' : '') + '</article>';
 }
 function progress(f) {
@@ -97,8 +99,9 @@ function overview(filtered) {
   }
   if (!rows.length) return empty("Add a folder in Syncthing to see it here.");
   if (!filtered.length) return empty("No matching folders reported.");
-  const local = reports.length === 1 && !stale(reports[0]) ? reports[0].data : null;
-  const peers = local ? Object.keys(local.links).filter(id => local.links[id] && id !== local.id) : [];
+  const local = !stale(reports[0]) ? reports[0].data : null;
+  const peers = local ? Object.keys(local.links).filter(id => local.links[id] &&
+    !reports.some(r => r.data?.id === id && !stale(r))) : [];
   const intro = local ? '<div class="peer-intro"><p>' + peers.length +
     ' connected peers. Estimates come from this device’s index.</p><a href="#devices">View swarm</a></div>' : '';
   return intro + '<div class="panel"><table><thead><tr><th>Folder</th>' +
@@ -396,7 +399,7 @@ function detail() {
        (stale(r) ? "Last report " + time(r.updated) : progress(f)) + '</div>');
     if (stale(r)) continue;
     for (const [id,p] of Object.entries(f.peers)) {
-      if (reports.some(other => other.data?.id === id)) continue;
+      if (reports.some(other => other.data?.id === id && !stale(other))) continue;
       const item = peers.get(id) || {name:r.data.names[id] || id.slice(0,7), observations:[]};
       const valid = p.remoteState === "valid" && p.completion != null;
       const value = !r.data.links[id] ? "Disconnected" : valid ?

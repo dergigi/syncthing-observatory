@@ -6,6 +6,9 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Run `syncthing-observatory report` to publish a summary through a dedicated Syncthing share. Viewers recognize incoming reports automatically and flag stale readings.
+- Keep connected peers’ completion estimates visible alongside synced reports.
+
 - Initial design scope covering device and folder health, storage, transfers and troubleshooting.
 - A companion design that starts from one Syncthing instance and distinguishes local observations from peer estimates.
 - Proposed automatic local discovery and optional pairing for direct device reports.

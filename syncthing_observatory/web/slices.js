@@ -84,7 +84,7 @@ const diskMap = (() => {
     render();
   }
   async function runScan() {
-    if (scan?.pending || !choice || stale(current.r)) return;
+    if (scan?.pending || !choice || stale(current.r) || !current.r.local) return;
     const params = new URLSearchParams({source:current.source,folder:choice});
     const request = scan = {pending:true};
     render();
@@ -142,7 +142,7 @@ const diskMap = (() => {
         '"/></svg><span>' + esc(n.name) + '</span><b>' + bytes(n.f ? n.f.localBytes : n.bytes) +
         '</b><small>' + (basis && n.bytes ? percent(n.bytes,basis) : "—") + '</small><i>' + (actionable ? '›' : '') + '</i></button>';
     }).join("");
-    const controls = !chosen ? '' : '<div class="scan-tools">' +
+    const controls = !chosen || !r.local ? '' : '<div class="scan-tools">' +
       (trail.length ? '<button data-up>↶ Back</button>' : '') +
       '<button class="scan" data-scan ' + (stale(r) || chosen.f.state === "paused" || scan?.pending ? "disabled" : "") +
       '>' + (scan?.pending ? "Scanning…" : focus ? "Scan again" : "Scan folder") + '</button></div>';
@@ -150,6 +150,7 @@ const diskMap = (() => {
       (over ? "Indexed sizes exceed disk usage. Slices show their relative sizes." :
        "Slices estimate used space from local indexes. Unattributed space includes other data and filesystem overhead.") +
        (roots.some(n => n.f.nested) ? " Nested shares are excluded." : "") :
+      !r.local ? "Synced summary. Open Observatory on that device for directory scans." :
       scan?.error || (scan?.partial ? "Partial scan. Some entries were skipped or the scan reached its limit." :
         focus ? "Logical sizes at scan time. Select a directory to zoom in." :
         chosen.f.state === "paused" ? "Resume this folder in Syncthing to scan it." :

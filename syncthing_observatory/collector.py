@@ -13,6 +13,11 @@ import time
 from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 
+if __package__:
+    from . import reporting
+else:
+    import reporting
+
 
 def discover():
     if shutil.which("syncthing"):
@@ -58,19 +63,22 @@ class API:
                 context.check_hostname = False
                 context.verify_mode = ssl.CERT_NONE
                 client = http.client.HTTPSConnection("127.0.0.1", self.port,
-                                                     context=context, timeout=5)
+                                                     context=context, timeout=15)
                 client.connect()
                 if client.sock.getpeercert(binary_form=True) != self.pin:
                     client.close()
                     raise ssl.SSLError("GUI certificate changed")
             else:
-                client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+                client = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
             self.client = client
         url = "/rest/" + endpoint + ("?" + urlencode(params) if params else "")
         try:
             self.client.request("GET", url, headers={"X-API-Key": self.key})
             response = self.client.getresponse()
             data = response.read()
+        except TimeoutError:
+            self.client.close()
+            raise
         except (OSError, http.client.HTTPException) as exc:
             self.client.close()
             raise OSError("API request failed") from exc
@@ -132,7 +140,7 @@ def volume(path, volumes):
         return None
 
 
-def collect(api):
+def collect(api, publishing=False, label=None):
     me = api.get("system/status")["myID"]
     devices = api.get("config/devices")
     names = {d["deviceID"]: d.get("name") or d["deviceID"][:7] for d in devices}
@@ -141,7 +149,12 @@ def collect(api):
     volumes = {}
     folders = {}
     roots = {}
+    channels = []
     for config in api.get("config/folders"):
+        channel = reporting.channel(config, me)
+        if channel:
+            channels.append((config, *channel))
+            continue
         fid = config["id"]
         peers = {}
         for peer in config["devices"]:
@@ -182,14 +195,26 @@ def collect(api):
             and folders[other]["volume"] == folders[fid]["volume"]
             and folders[other]["localBytes"] is not None
             for other, parent in roots.items() if other != fid)
-    return dict(id=me, names=names, links=connected, volumes=volumes,
+    data = dict(id=me, names=names, links=connected, volumes=volumes,
                 folders=folders, checked=int(time.time()))
+    if publishing:
+        outgoing = [config for config, role, _ in channels if role == "publish"]
+        if len(outgoing) != 1:
+            raise SystemExit(44)
+        reporting.publish(outgoing[0], data, label or names.get(me) or me[:7])
+        return dict(checked=data["checked"])
+    # These descriptors stay inside the local viewer process.
+    incoming = [({"path":config["path"]}, peer, names.get(peer) or peer[:7])
+                for config, role, peer in channels if role == "receive"]
+    return dict(local=data, incoming=incoming)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path)
     parser.add_argument("--scan", action="store_true")
+    parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--label")
     options = parser.parse_args()
     try:
         api = API(options.config.expanduser() if options.config else discover())
@@ -197,10 +222,12 @@ if __name__ == "__main__":
             from scanner import scan
             print(json.dumps(scan(api, *json.load(sys.stdin))))
         else:
-            print(json.dumps(collect(api)))
+            print(json.dumps(collect(api, options.publish, options.label)))
     except FileNotFoundError:
         sys.exit(41)
     except PermissionError:
         sys.exit(42)
     except ConnectionRefusedError:
         sys.exit(43)
+    except TimeoutError:
+        sys.exit(45)
