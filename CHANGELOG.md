@@ -6,7 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
-- The footer pairs the Observatory logo and version with a GitHub link. It sits at the bottom of short pages and follows the content on longer ones.
+- The compact footer links the running version to its GitHub tag and keeps the repository link beside it. It sits at the bottom of short pages and follows the content on longer ones.
 
 ## [0.1.0] - 2026-12-21
 
