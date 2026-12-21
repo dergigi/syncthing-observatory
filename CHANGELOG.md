@@ -7,3 +7,4 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 ### Added
 
 - Initial design scope covering device and folder health, storage, transfers and troubleshooting.
+- A companion design that starts from one Syncthing instance and distinguishes local observations from peer estimates.

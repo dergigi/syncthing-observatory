@@ -1,6 +1,8 @@
 # Syncthing Dashboard
 
-A visual, read-only overview of Syncthing across computers, storage servers and mobile devices.
+An independent, read-only companion for [Syncthing](https://syncthing.net/). Connect one instance to explore its folders and devices. Add more sources when you need their local view.
+
+Read the [product proposal](design/README.md) to review the intended experience and open questions.
 
 **Design phase.** The first version should answer four questions from one place.
 
