@@ -13,7 +13,9 @@ The [product goals](design/README.md) and [connection proposal](design/reporting
 
 Start Syncthing, then run `python3 -B dashboard.py` with Python 3.8 or newer and open [the local dashboard](http://127.0.0.1:8765/). Stop with Ctrl-C. No packages are required. Use `--port` to change the listening port. Only use this on a trusted machine. Other local processes can read the dashboard without signing in.
 
-The collector looks for the local Syncthing config using `syncthing paths` and common user directories. It needs a TCP GUI reachable on IPv4 loopback and read access to config.xml and, for HTTPS, https-cert.pem. It reads the API key locally, issues GET requests, and returns a summary without credentials, paths or file lists. Folder labels and device names are visible.
+The collector looks for the local Syncthing config using `syncthing paths` and common user directories. It needs a TCP GUI reachable on IPv4 loopback and read access to config.xml and, for HTTPS, https-cert.pem. It reads the API key locally, issues GET requests, and returns a summary without credentials, full paths or file lists. Folder labels, device names and volume names are visible. Where a volume name is unavailable the collector uses the mount point’s last component.
+
+Use the pin beside a folder to keep it at the top of Overview. Pins are stored by folder ID in this browser’s local storage.
 
 ## Optional direct reports
 

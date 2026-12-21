@@ -2,6 +2,7 @@
 import http.client
 import json
 from pathlib import Path
+import plistlib
 import shutil
 import ssl
 import subprocess
@@ -83,13 +84,34 @@ def issue(status):
     return None
 
 
+def volume_info(path):
+    if sys.platform == "darwin":
+        try:
+            # Use the backing device so APFS data volumes get their own names.
+            listing = subprocess.check_output(["/bin/df", "-P", str(path)], timeout=2)
+            device = listing.splitlines()[1].split()[0].decode()
+            if device.startswith("/dev/disk"):
+                raw = subprocess.check_output(["/usr/sbin/diskutil", "info", "-plist", device],
+                                              timeout=3)
+                info = plistlib.loads(raw)
+                return dict(name=info.get("VolumeName") or device.split("/")[-1],
+                            internal=info.get("Internal"))
+        except (OSError, subprocess.SubprocessError, ValueError, IndexError, plistlib.InvalidFileException):
+            pass
+    for parent in (path, *path.parents):
+        if parent.is_mount():
+            return dict(name=parent.name or "System volume", internal=None)
+    return dict(name="Volume", internal=None)
+
+
 def volume(path, volumes):
     try:
         path = Path(path).expanduser().resolve(strict=True)
         device = str(path.stat().st_dev)
         if device not in volumes:
             usage = shutil.disk_usage(path)
-            volumes[device] = dict(total=usage.total, free=usage.free, used=usage.used)
+            volumes[device] = dict(total=usage.total, free=usage.free, used=usage.used,
+                                   **volume_info(path))
         return device
     except (OSError, RuntimeError):
         return None

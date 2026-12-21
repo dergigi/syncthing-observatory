@@ -65,8 +65,12 @@ const matches = (...words) => words.join(" ").toLowerCase().includes($("input").
 const entries = r => Object.entries(r.data?.folders || {});
 const folder = row => '<button class="folder" data-index="' + row.index + '">' + esc(row.name) + '</button>';
 const empty = text => '<p class="empty">' + text + '</p>';
+function volumeName(v) {
+  const kind = v.internal == null ? "" : v.internal ? "Internal" : "External";
+  return esc([kind, v.name].filter(Boolean).join(" · ") || "Volume");
+}
 function disk(v) {
-  return '<div class="disk"><div class="line"><b>' + bytes(v.free) + ' free</b><span>of ' +
+  return '<div class="disk"><h3>' + volumeName(v) + '</h3><div class="line"><b>' + bytes(v.free) + ' free</b><span>of ' +
     bytes(v.total) + '</span></div>' + meter(1 - v.free / v.total,
     v.free / v.total < .05 ? "low" : "", "Space used or reserved") + '</div>';
 }
@@ -100,13 +104,17 @@ function overview(filtered) {
 function storage() {
   const cards = [];
   for (const r of reports) {
+    const volumes = [];
     for (const [id,v] of Object.entries(r.data?.volumes || {})) {
       const folders = entries(r).filter(([,f]) => f.volume === id).sort((a,b) => b[1].localBytes-a[1].localBytes);
-      if (!matches(r.label, ...folders.map(([,f]) => f.label))) continue;
-      cards.push('<article><h2>' + esc(r.label) + (stale(r) ? " · stale" : "") + '</h2>' + disk(v) +
+      if (!matches(r.label, v.name, ...folders.map(([,f]) => f.label))) continue;
+      volumes.push('<section class="volume">' + disk(v) +
         '<p>Indexed locally</p>' + folders.map(([key,f]) => '<div class="row line">' +
-          folder(rows.find(row => row.id === key)) + '<span>' + bytes(f.localBytes) + '</span></div>').join("") + '</article>');
+          folder(rows.find(row => row.id === key)) + '<span>' + bytes(f.localBytes) + '</span></div>').join("") + '</section>');
     }
+    if (volumes.length) cards.push('<article><div class="line"><h2>' + esc(r.label) +
+      (stale(r) ? " · stale" : "") + '</h2>' + badge(volumes.length + (volumes.length === 1 ? " volume" : " volumes")) +
+      '</div>' + volumes.join("") + '</article>');
   }
   return '<p>Only disks with accessible folder paths are listed. Nested folders can overlap. Red bars indicate less than 5% available.</p><br>' +
     '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
@@ -148,7 +156,8 @@ function detail() {
     const f = r.data?.folders[row.id];
     if (!f) continue;
     direct.push('<div class="row"><div class="line"><b>' + esc(r.label) + '</b>' +
-      (stale(r) ? badge("Stale", "hold") : status(f)) + '</div><p>' + esc(f.mode) + ' · ' +
+      (stale(r) ? badge("Stale", "hold") : status(f)) + '</div><p>' +
+      (r.data.volumes[f.volume] ? volumeName(r.data.volumes[f.volume]) + ' · ' : '') + esc(f.mode) + ' · ' +
       (f.state === "paused" ? "Syncthing paused. External copies are not tracked." :
        count(f.localFiles) + ' local files · ' + bytes(f.localBytes) + ' indexed · ' +
        bytes(f.needBytes) + ' needed · ' + count(f.needDeletes) + ' pending deletions') + '</p>' +

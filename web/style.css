@@ -42,6 +42,10 @@ progress::-moz-progress-bar {background:var(--fill,var(--green))}
 progress.low {--fill:#e0644e}
 progress.transfer {--fill:#227bda}
 .disk {margin-top:16px; font-size:13px}
+.disk h3 {font-size:13px; overflow-wrap:anywhere; margin-bottom:3px}
+.volume {border-top:1px solid var(--edge); margin-top:14px}
+.volume .row:last-child {border-bottom:0}
+.volume .row span {white-space:nowrap}
 .disk span {color:var(--muted)}
 .toolbar {margin:28px 0 13px; flex-wrap:wrap}
 input {background:white; border:1px solid #cad6df; border-radius:9px; padding:8px 13px; width:min(255px,100%)}
