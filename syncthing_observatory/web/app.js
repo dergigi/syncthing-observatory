@@ -492,6 +492,154 @@ function devices() {
     empty("No devices match this filter.")) +
     '<p class="device-note">Direct reports include local storage. A peer without a connection here may be online elsewhere.</p>';
 }
+// Count distinct Syncthing identities that report a complete local index.
+// A peer estimate is useful evidence to investigate, never a counted copy.
+const copyTarget = 3;
+let copyFilter = "all", lostDevice = "", expandedCopy = null;
+function copyReason(r, f) {
+  if (!Number.isFinite(r.updated) || stale(r)) return "Stale report";
+  if (f.issue) return f.issue;
+  if (f.state === "paused") return "Paused";
+  if (f.state === "scanning") return "Scanning";
+  if (f.state?.startsWith("sync")) return "Syncing";
+  if (f.state !== "idle") return "Status unavailable";
+  if (f.pullErrors) return "Transfer errors";
+  if (f.needDeletes) return "Pending deletions";
+  if (f.needBytes || f.needFiles || f.needTotalItems) return "Incomplete";
+  if (![f.localFiles, f.globalFiles, f.localBytes, f.globalBytes, f.needBytes, f.needFiles,
+    f.needTotalItems, f.needDeletes, f.pullErrors].every(n => Number.isSafeInteger(n) && n >= 0))
+    return "Incomplete report";
+  if (!f.volume || !r.data.volumes[f.volume]) return "Disk unavailable";
+  if (f.mode === "receiveencrypted") return "Encrypted replica";
+  if (f.globalFiles !== f.localFiles || f.globalBytes !== f.localBytes) return "Index mismatch";
+  if (!f.localFiles) return "No files indexed";
+  return "";
+}
+function coverage(row) {
+  const sources = new Map(), peers = new Map(), totals = new Set();
+  for (const r of reports) {
+    const id = r.data?.id, f = r.data?.folders[row.id];
+    if (!id || !f) continue;
+    const previous = sources.get(id);
+    if (previous && previous.r.updated >= r.updated) continue;
+    sources.set(id, {id,r,f,reason:copyReason(r,f)});
+  }
+  for (const {r,f} of sources.values()) {
+    if (stale(r)) continue;
+    if (f.globalFiles != null && f.globalBytes != null) totals.add(f.globalFiles + "/" + f.globalBytes);
+    for (const [id,p] of Object.entries(f.peers)) {
+      if (sources.has(id)) continue;
+      const name = r.data.names[id] || id.slice(0,7);
+      const estimate = r.data.links[id] && p.remoteState === "valid" && Number.isFinite(p.completion) ?
+        Math.floor(p.completion) + "% estimate" : "";
+      if (!peers.has(id) || estimate) peers.set(id,{id,name,estimate});
+    }
+  }
+  const direct = [...sources.values()];
+  const counted = direct.filter(d => !d.reason && d.id !== lostDevice);
+  const lost = sources.get(lostDevice)?.reason === "";
+  const n = counted.length;
+  const differs = totals.size > 1;
+  const problems = [...new Set(direct.map(d => d.reason).filter(Boolean))];
+  const check = differs || problems.length > 0;
+  return {row,direct,peers,counted,n,lost,differs,problems,check};
+}
+function copyHint(c) {
+  if (c.lost && !c.n) return "Only the excluded device reports a current copy. Check another device and make an independent backup.";
+  if (!c.n) {
+    if (c.problems.includes("Missing path")) return "Check the missing drive or folder path. Locate a readable copy before making changes.";
+    if (c.problems.includes("Local changes")) return "Preserve the local changes separately before resolving the differences.";
+    if (c.problems.includes("Transfer errors")) return "Check failed items on the affected device and preserve the original files.";
+    return "Find a readable copy and check the reports below. Zero counted copies does not mean the files are gone.";
+  }
+  if (c.differs) return "Devices report different folder totals. Compare their files and ignore rules before relying on these copies.";
+  if (c.n === 1) return "Only one device reports a current copy. Check other devices and make an independent backup.";
+  if (c.n < copyTarget) return "Check for a third copy on separate storage. Keep an offsite backup you can restore.";
+  return "Check that the copies use independent storage and test restoring an offsite backup.";
+}
+function copyDetails(c) {
+  const sources = c.direct.map(({id,r,f,reason}) => {
+    const excluded = id === lostDevice;
+    const disk = r.data.volumes[f.volume];
+    const info = [disk ? volumeName(disk) : "", f.localFiles != null ? count(f.localFiles) + " files" : "",
+      f.localBytes != null ? bytes(f.localBytes) : "", f.needBytes ? bytes(f.needBytes) + " pending" : "",
+      r.updated ? new Date(r.updated*1000).toLocaleString() : ""].filter(Boolean).join(" · ");
+    const totals = (c.differs || reason === "Index mismatch") && f.globalFiles != null && f.globalBytes != null ?
+      '<small>Global index · ' + quantity(f.globalFiles,"file") + ' · ' + quantity(f.globalBytes,"byte") + '</small>' : "";
+    return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
+      (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Counted","good")) + '</div>';
+  }).join("");
+  const estimates = [...c.peers.values()].map(({name,estimate}) =>
+    '<div class="copy-source"><span>' + esc(name) + '</span><small>' + (estimate || "No direct report") + '</small></div>').join("");
+  return '<div class="copy-detail"><p>' + copyHint(c) + '</p>' + sources +
+    (estimates ? '<h3>Other peers · excluded from the count</h3>' + estimates : "") +
+    '<button class="copy-compare" data-index="' + c.row.index + '" data-copy-key="compare-' + esc(c.row.id) +
+    '">Compare folder details</button></div>';
+}
+function copyRow(c) {
+  const {row,n,lost,problems,differs,counted,peers} = c;
+  const open = expandedCopy === row.id;
+  const note = [];
+  if (lost) note.push(n ? "One fewer copy" : "Would lose last reported copy");
+  if (differs) note.push("Totals differ");
+  note.push(...problems);
+  if (peers.size) note.push(quantity(peers.size,"peer") + " unconfirmed");
+  const names = counted.map(d => esc(d.r.label)).join(", ");
+  const tone = n === 0 ? "none" : n === 1 ? "single" : n < copyTarget || c.check ? "partial" : "met";
+  const bars = Array.from({length:copyTarget},(_,i) => '<i' + (i<n ? ' class="filled"' : '') + '></i>').join("");
+  return '<div class="copy-entry ' + tone + '"><button class="copy-row" aria-expanded="' + open +
+    '" data-copy-key="row-' + esc(row.id) + '" data-copy-row="' + esc(row.id) + '">' +
+    '<span class="copy-folder"><b>' + esc(row.name) + '</b><small>' +
+    (row.size == null ? "Size unknown" : bytes(row.size) + " indexed") + '</small></span>' +
+    '<span class="copy-score"><b>' + count(n) + ' reported</b><span aria-hidden="true">' + bars + '</span></span>' +
+    '<span class="copy-names">' + (names || "No current copy reported") + '</span>' +
+    '<span class="copy-note">' + (esc(note.join(" · ")) || (n < copyTarget ? "Below target" : "Target reached")) + '</span>' +
+    issueGlyph("m9 6 6 6-6 6") + '</button>' + (open ? copyDetails(c) : "") + '</div>';
+}
+function redundancy(filtered) {
+  const select = $("#loss-device");
+  const deviceOptions = reports.filter(r => r.data).map(r =>
+    '<option value="' + esc(r.data.id) + '">' + esc(r.label) + '</option>').join("");
+  const options = '<option value="">Current reports</option>' + deviceOptions;
+  if (select.innerHTML !== options) {
+    select.innerHTML = options;
+    if (![...select.options].some(o => o.value === lostDevice)) {
+      lostDevice = "";
+      copyFilter = "all";
+    }
+    select.value = lostDevice;
+  }
+  if (!rows.length) return empty(disconnected ? "Observatory disconnected." : "Waiting for folder reports…");
+  const all = filtered.map(coverage).sort((a,b) => a.n-b.n || Number(b.lost)-Number(a.lost) ||
+    Number(b.check)-Number(a.check) || (b.row.size || 0)-(a.row.size || 0));
+  const counts = [
+    ["all","All folders",() => true],
+    ["zero","None reported",c => !c.n],
+    ["one","One copy",c => c.n === 1],
+    ["two","Two copies",c => c.n === 2],
+    ["three","Three or more",c => c.n >= copyTarget],
+    ["check","Report issues",c => c.check]
+  ];
+  if (lostDevice) counts.push(["lost","Newly at zero",c => c.lost && !c.n]);
+  const filters = counts.map(([key,label,include]) =>
+    '<button data-copy-filter="' + key + '" data-copy-key="filter-' + key + '" aria-pressed="' +
+    (copyFilter === key) + '">' + label + ' <b>' + count(all.filter(include).length) + '</b></button>').join("");
+  const current = counts.find(([key]) => key === copyFilter) || counts[0];
+  const visible = all.filter(current[2]);
+  const lost = all.filter(c => c.lost && !c.n).length;
+  const preview = lostDevice ? '<div class="loss-result"><b>Without ' + esc(select.selectedOptions[0].textContent) +
+    '</b>, ' + quantity(lost,"folder") + ($("input").value.trim() ? " in this search" : "") +
+    ' would lose ' + (lost === 1 ? "its" : "their") +
+    ' last reported copy. <button data-copy-reset data-copy-key="reset">End preview</button></div>' : "";
+  const missing = reports.filter(r => !r.data || stale(r));
+  const warning = missing.length ? '<p class="copy-warning">Reports unavailable or stale for ' +
+    missing.map(r => esc(r.label)).join(", ") + '. Counts may be low and some folders may be missing.</p>' : "";
+  return preview + warning + '<div class="copy-filters" role="group" aria-label="Filter by reported copies">' + filters +
+    '</div>' + (visible.length ? '<div class="copy-list"><div class="copy-head"><span>Folder</span>' +
+    '<span>Copies</span><span>Current on</span><span>What to check</span></div>' +
+    visible.map(copyRow).join("") + '</div>' :
+    '<div class="issue-empty">No folders match these filters. <button data-copy-clear>Clear filters</button></div>');
+}
 function detail() {
   const row = rows.find(x => x.id === selected);
   if (!row) return;
@@ -499,8 +647,9 @@ function detail() {
   for (const r of reports) {
     const f = r.data?.folders[row.id];
     if (!f) continue;
+    const reason = view === 5 && copyReason(r,f);
     direct.push('<div class="row"><div class="line"><b>' + esc(r.label) + '</b>' +
-      (stale(r) ? badge("Stale", "hold") : status(f)) + '</div><p>' +
+      (reason ? badge(reason,"hold") : stale(r) ? badge("Stale", "hold") : status(f)) + '</div><p>' +
       (r.data.volumes[f.volume] ? volumeName(r.data.volumes[f.volume]) + ' · ' : '') + esc(f.mode) + ' · ' +
       (f.state === "paused" ? "Syncthing paused. External copies are not tracked." :
        count(f.localFiles) + ' local files · ' + bytes(f.localBytes) + ' indexed · ' +
@@ -530,7 +679,8 @@ function render() {
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
   $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";
-  $("#sources").hidden = view === 1 || view === 4 || view === 3;
+  $("#sources").hidden = view !== 0 && view !== 2;
+  $("#copy-guide").hidden = view !== 5;
   $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
   if (focused.matches(".issue-link"))
     [...document.querySelectorAll(".issue-link")].find(a => a.href === focused.href)?.focus({preventScroll:true});
@@ -548,7 +698,7 @@ function render() {
     rank(a)-rank(b) || b.active-a.active || a.name.localeCompare(b.name));
   rows.forEach((row,index) => row.index = index);
   const filtered = rows.filter(row => matches(...row.words));
-  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues", "Devices"][view];
+  $("#title").textContent = ["Folders · " + filtered.length, "Storage", "Transfers & paused folders", "Issues", "Devices", "Redundancy"][view];
   $("#all-issues").hidden = !issueDevice;
   if (issueDevice) {
     const report = reports.find(r => r.data?.id === issueDevice);
@@ -563,7 +713,9 @@ function render() {
   const mapFocus = focused.closest(".network");
   const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
-  else $("#content").innerHTML = [overview, storage, transfers, issues, devices][view](filtered);
+  else $("#content").innerHTML = [overview, storage, transfers, issues, devices, redundancy][view](filtered);
+  if (view === 5 && focused.dataset.copyKey)
+    $('[data-copy-key="' + CSS.escape(focused.dataset.copyKey) + '"]')?.focus({preventScroll:true});
   if (view === 3 && focused.dataset.issueFocus) {
     const key = CSS.escape(focused.dataset.issueFocus);
     $('[data-issue-focus="' + key + '"]')?.focus({preventScroll:true});
@@ -589,12 +741,17 @@ function render() {
     $(scope + ' [data-pin="' + index + '"]')?.focus({preventScroll:true});
   }
 }
-const pages = ["overview","storage","transfers","issues","devices"];
+const pages = ["overview","storage","transfers","issues","devices","redundancy"];
 function showPage() {
   const [page, device] = location.hash.slice(1).split("/");
   view = Math.max(0, pages.indexOf(page));
   issueDevice = page === "issues" && device ? device : null;
   chosenIssue = null;
+  expandedCopy = null;
+  copyFilter = "all";
+  lostDevice = "";
+  $("#loss-device").value = "";
+  $("main").classList.toggle("copies-view", view === 5);
   $("main").classList.toggle("issues-view", view === 3);
   const prompt = view === 3 ? "Find a problem, folder or device" : "Find folder or device";
   $("input").placeholder = prompt;
@@ -611,6 +768,13 @@ nav.forEach((button,index) => button.onclick = () => {
   location.hash = pages[index];
 });
 window.onhashchange = showPage;
+$("#loss-device").onchange = e => {
+  lostDevice = e.target.value;
+  copyFilter = "all";
+  expandedCopy = null;
+  $("input").value = "";
+  render();
+};
 $("input").oninput = () => {
   if (view === 3) chosenIssue = null;
   if (view === 4) chosenDevice = null;
@@ -644,6 +808,32 @@ window.addEventListener("storage", event => {
 });
 $("#content").onclick = e => {
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
+  if (view === 5) {
+    const filter = e.target.closest("[data-copy-filter]");
+    const row = e.target.closest("[data-copy-row]");
+    if (filter || row) {
+      if (filter) copyFilter = filter.dataset.copyFilter;
+      expandedCopy = row && expandedCopy !== row.dataset.copyRow ? row.dataset.copyRow : null;
+      render();
+      const current = $('[data-copy-key="' + CSS.escape((row || filter).dataset.copyKey) + '"]');
+      current?.focus({preventScroll:true});
+      current?.scrollIntoView({block:expandedCopy && current.getBoundingClientRect().bottom > innerHeight - 180 ? "start" : "nearest"});
+      return;
+    }
+    if (e.target.closest("[data-copy-reset]")) {
+      $("#loss-device").value = "";
+      $("#loss-device").dispatchEvent(new Event("change"));
+      $("#loss-device").focus();
+      return;
+    }
+    if (e.target.closest("[data-copy-clear]")) {
+      copyFilter = "all";
+      $("input").value = "";
+      $("input").focus();
+      render();
+      return;
+    }
+  }
   if (e.target.closest("[data-clear-issues]")) {
     chosenIssue = null;
     $("input").value = "";

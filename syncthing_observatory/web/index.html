@@ -18,7 +18,7 @@
     <nav aria-label="View">
       <button aria-pressed="true">Overview</button><button>Storage</button>
       <button>Transfers</button><button>Issues</button>
-      <button>Devices</button>
+      <button>Devices</button><button>Redundancy</button>
     </nav>
     <section id="sources" aria-label="Reporting devices"></section>
     <div class="toolbar">
@@ -30,6 +30,22 @@
       <input type="search" aria-label="Find a folder or device" placeholder="Find folder or device">
     </div>
     <p id="pin-warning" role="status" hidden>Browser storage unavailable. Pins will reset when you reload.</p>
+    <section id="copy-guide" hidden aria-label="Redundancy target">
+      <div class="copy-rule">
+        <div>
+          <a href="https://www.backblaze.com/learning-center/3-2-1-backup-strategy" target="_blank" rel="noopener noreferrer">3-2-1 backup rule ↗</a>
+          <p>This rule guides our target of <b>3 copies</b>, including the original, on <b>2 types of media</b> with <b>1 copy offsite</b>.</p>
+        </div>
+        <label>Preview losing a device<select id="loss-device"></select></label>
+      </div>
+      <details>
+        <summary>How we count copies</summary>
+        <p>Each Syncthing device ID counts once per folder. A recent direct report must show an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no pending work or errors. A peer estimate never counts, even at 100%.</p>
+        <p>Zero means no device reported a qualifying copy. A paused or offline device may still hold the files. If reports disagree about folder totals, compare the copies before relying on them.</p>
+        <p>Observatory cannot verify separate physical devices, media types, locations or successful restores. Deletions can sync too. Keep an independent backup and test restoring it.</p>
+      </details>
+      <p class="copy-caution">Device reports can’t verify backups. Deletions can sync too.</p>
+    </section>
     <div id="content">Waiting for the first report…</div>
     <footer>Read only · Direct reports refresh about every 25 seconds. Open a folder to compare peer estimates.</footer>
   </main>

@@ -292,3 +292,81 @@ dialog h3 {margin-top:22px}
   dialog {padding:15px}
   .line {flex-wrap:wrap; gap:5px}
 }
+.copies-view .toolbar {margin:20px 0 15px}
+.copies-view h1 {font-size:26px}
+#copy-guide {border-radius:15px; background:#123246; color:white; padding:20px 24px; display:grid; grid-template-columns:1fr auto; gap:12px 22px}
+#copy-guide[hidden] {display:none}
+.copy-rule {grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:22px}
+.copy-rule a {font-size:18px; font-weight:650; letter-spacing:-.3px; color:#7eead6; text-underline-offset:4px; text-decoration-thickness:1px}
+#copy-guide p {color:#dcEaf1; max-width:76ch; font-size:14px; margin-top:7px; line-height:1.55}
+.copy-rule label {font-weight:550; font-size:13px; flex:none}
+.copy-rule select {display:block; font:inherit; font-size:14px; margin-top:6px; background:#20455a; color:white; border:1px solid #6792a5; border-radius:8px; width:235px; padding:9px 10px}
+#copy-guide details {grid-column:2; grid-row:2; text-align:right}
+#copy-guide details[open] {grid-column:1/-1; grid-row:3; text-align:left}
+#copy-guide summary {cursor:pointer; color:#8cebd9; font-weight:550; font-size:13px}
+#copy-guide .copy-caution {font-size:13px; color:#c6dce7; margin:0; grid-row:2}
+.copy-filters {display:flex; gap:6px; flex-wrap:wrap; margin:17px 0}
+.copy-filters button {border-radius:8px; padding:9px 12px; font-size:13px; font-weight:550; color:#425e70}
+.copy-filters b {margin-left:5px; font-weight:700; color:var(--green)}
+.copy-filters button:hover {background:#e2ebef}
+.copy-filters button[aria-pressed=true] {background:#18384c; color:white}
+.copy-filters button[aria-pressed=true] b {color:#81e7d4}
+.loss-result,.copy-warning {font-size:14px; color:#7e4600; background:#fff1d2; padding:12px 16px; border-radius:9px; margin-top:14px; overflow-wrap:anywhere}
+.loss-result button {text-decoration:underline; font-weight:650; margin-left:6px}
+.copy-list {border:1px solid var(--edge); border-radius:14px; overflow:hidden; background:white}
+.copy-head,.copy-row {display:grid; grid-template-columns:minmax(0,1.3fr) 128px minmax(0,1fr) minmax(0,1.2fr) 18px; gap:18px; align-items:center; width:100%; text-align:left; padding:15px 20px; overflow-wrap:anywhere}
+.copy-head {background:#f9fbfc; font-weight:600; color:var(--muted); font-size:13px}
+.copy-entry {border-top:1px solid var(--edge); --copy:var(--green)}
+.copy-entry.none {--copy:var(--red)}
+.copy-entry.single {--copy:#ad511b}
+.copy-entry.partial {--copy:#826000}
+.copy-row:hover,.copy-row[aria-expanded=true] {background:#f4faf9; color:var(--ink)}
+.copy-row[aria-expanded=true] {box-shadow:inset 4px 0 var(--green)}
+.copy-row svg {width:17px; color:var(--muted); margin:0}
+.copy-row[aria-expanded=true] svg {transform:rotate(90deg)}
+.copy-folder b {font-weight:650; font-size:15px; letter-spacing:-.2px}
+.copy-score {display:flex; flex-direction:column; gap:5px; color:var(--copy); width:94px; font-size:13px}
+.copy-score>span {display:flex; gap:4px}
+.copy-score i {width:28px; height:7px; background:#e2eaf0; border-radius:2px}
+.copy-score .filled {background:var(--copy)}
+.none .copy-score i {background:#ffe5df; border:1px dashed #c67568}
+.copy-names {font-weight:550; font-size:13px}
+.copy-note,.none .copy-names {color:var(--muted); font-size:13px}
+.copy-detail {padding:16px 24px 12px; background:#f9fbfc; border-top:1px solid var(--edge); overflow-wrap:anywhere}
+.copy-detail p {font-size:14px; color:var(--ink); margin-bottom:13px; max-width:78ch}
+.copy-detail h3 {margin:18px 0 7px; font-size:13px}
+.copy-source {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; padding:9px 0; border-top:1px solid var(--edge)}
+.copy-source small {font-size:13px}
+.copy-source .status {white-space:normal}
+.copy-compare {font-weight:600; color:var(--green); padding:12px 0}
+.copies-view :focus-visible {outline:2px solid var(--green); outline-offset:-3px}
+#copy-guide :focus-visible {outline-color:#80efda; outline-offset:3px}
+@media(max-width:850px) {
+  .copy-head {display:none}
+  .copy-head + .copy-entry {border:0}
+  .copy-row {grid-template-columns:minmax(0,1fr) 86px 15px; padding:14px; gap:4px 10px}
+  .copy-row svg {grid-column:3; grid-row:1}
+  .copy-score {width:100%; align-self:start; justify-self:end}
+  .copy-names,.copy-note {grid-column:1/-1}
+  .copy-names {margin-top:4px}
+  .copy-names:before {content:"Current on "; color:var(--muted); font-weight:400}
+  .none .copy-names:before {content:none}
+  .copy-detail {padding:14px}
+}
+@media(max-width:680px) {
+  .copies-view .toolbar {margin:15px 0}
+  .copies-view input {font-size:16px}
+  #copy-guide {padding:16px; display:flex; flex-direction:column; gap:10px}
+  .copy-rule {display:contents}
+  .copy-rule label {order:4; display:flex; align-items:center; justify-content:space-between; gap:9px; border-top:1px solid #416074; padding-top:12px}
+  .copy-rule select {width:53%; margin:0; min-height:44px; padding:8px 4px}
+  #copy-guide details {text-align:left; order:3}
+  .copy-filters {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:12px 0}
+  .copy-filters button {font-size:12px; line-height:1.25; padding:6px 2px; min-height:44px}
+  .copy-filters b {display:block; font-size:16px; margin:0}
+  .loss-result button {min-height:36px}
+}
+@media(max-width:440px) {
+  nav {display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; margin:4px 0 14px; font-size:13px}
+  nav button {padding:11px 0 9px}
+}

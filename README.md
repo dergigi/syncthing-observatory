@@ -33,6 +33,16 @@ For connected peers, Syncthing estimates completion from its index. Even 100% ca
 
 If a folder falls behind, check **Transfers** for remaining work and paused folders. **Issues** groups problems by device and cause. Select a group to see what to check, then open a folder to compare copies. For transfer errors, each bar shows the folder’s share of the pending bytes in the group. Make any changes in Syncthing itself.
 
+## Redundancy
+
+Which folders would lose their last reported copy if a device failed? Open **Redundancy** and choose a device under **Preview losing a device**. The preview only changes the counts on screen. Open a folder to see which devices count and why others don’t.
+
+The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
+
+Observatory counts each Syncthing device ID once per folder ID. A recent direct report must show an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no errors or pending work. Peer estimates and encrypted replicas don’t count. Zero means no report met those conditions. The files may still be there.
+
+Each device compares against its own index. Check differences in folder totals and ignore rules before relying on the copies. Matching totals can’t prove identical contents, separate physical storage or an offsite location. [Syncthing can propagate deletions](https://docs.syncthing.net/pdf/FAQ.pdf#page=17), so keep an independent backup and test restoring it.
+
 ## Devices
 
 Select **View swarm** to open the map. Select a device to highlight its neighbors and see which folders they share. Select it again or choose **Show all** to reset the map.
