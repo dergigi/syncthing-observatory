@@ -1,0 +1,41 @@
+name: AUR package
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - packaging/aur/PKGBUILD
+      - .github/workflows/aur.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 12
+    steps:
+      - name: Install build dependencies
+        run: pacman -Syu --noconfirm --needed git python-build python-installer python-setuptools python-wheel
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and install on Arch
+        run: |
+          useradd -m builder
+          install -Dm644 -o builder -g builder packaging/aur/PKGBUILD /home/builder/PKGBUILD
+          cd /home/builder
+          runuser -u builder -- makepkg --noconfirm
+          runuser -u builder -- makepkg --printsrcinfo > .SRCINFO
+          pacman -U --noconfirm syncthing-observatory-*.pkg.tar.zst
+          syncthing-observatory --version
+          syncthing-observatory install --help
+          python -c "from syncthing_observatory.server import ROOT, ASSETS; assert all((ROOT / 'web' / f).is_file() for f, _ in ASSETS.values())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aur-package
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            /home/builder/.SRCINFO
+            /home/builder/PKGBUILD
