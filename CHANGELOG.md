@@ -6,7 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
-- The README shows how a fictional recording studio tracks transfers, checks folder copies and finds what uses disk space.
+- Dark mode screenshots in the README show how a fictional recording studio tracks transfers, checks folder copies and finds what uses disk space.
 
 ### Changed
 
