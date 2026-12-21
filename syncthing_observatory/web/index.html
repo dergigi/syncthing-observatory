@@ -36,10 +36,11 @@
     <section id="copy-guide" hidden aria-label="Redundancy target">
       <p>Aim for <b>3 copies</b> per the <a href="https://www.backblaze.com/learning-center/3-2-1-backup-strategy" target="_blank" rel="noopener noreferrer">3-2-1 backup rule ↗</a></p>
       <details>
-        <summary>How we count</summary>
-        <p>Keep three copies, including the original, on two types of media with one copy offsite. These counts describe sync status. They can’t verify a backup.</p>
-        <p>Each Syncthing device ID counts once per folder. A recent direct report must show an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no pending work or errors. A peer estimate never counts, even at 100%.</p>
-        <p>Zero means no device reported a qualifying copy. A paused or offline device may still hold the files. If reports disagree about folder totals, compare the copies before relying on them.</p>
+        <summary>What does “Up to date” mean?</summary>
+        <p><b>Up to date</b> means the device reports the same number of files and total size in its local and global Syncthing indexes. A recent report must also show an accessible disk, an idle folder with files, and no pending work or errors.</p>
+        <p>Each Syncthing device ID can contribute one copy per folder. Encrypted replicas and peer estimates are excluded, even if a peer shows 100%.</p>
+        <p>Zero means no device reported an up-to-date copy. A paused or offline device may still hold the files. If reports disagree about folder totals, compare the copies before relying on them.</p>
+        <p>The 3-2-1 rule recommends three copies, including the original, on two types of media with one copy offsite.</p>
         <p>Observatory cannot verify separate physical devices, media types, locations or successful restores. Deletions can sync too. Keep an independent backup and test restoring it.</p>
       </details>
       <label>Preview losing a device<select id="loss-device"></select></label>

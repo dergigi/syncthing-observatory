@@ -33,6 +33,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Redundancy labels each current device copy “Up to date” and explains what that device reported.
+
 - Redundancy now shows the distribution of reported copies. Select a count to filter the list and expand a folder to compare device reports with peer estimates.
 
 - Navigation starts with Overview, Redundancy and Activity. Existing Transfers links open Activity.

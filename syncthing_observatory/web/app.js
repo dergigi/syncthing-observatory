@@ -644,7 +644,7 @@ function copyHint(c) {
     if (c.problems.includes("Missing path")) return "Check the missing drive or folder path. Locate a readable copy before making changes.";
     if (c.problems.includes("Local changes")) return "Preserve the local changes separately before resolving the differences.";
     if (c.problems.includes("Transfer errors")) return "Check failed items on the affected device and preserve the original files.";
-    return "Find a readable copy and check the reports below. Zero counted copies does not mean the files are gone.";
+    return "No device reports an up-to-date copy. The files may still be there. Check the devices below for a readable copy.";
   }
   if (c.differs) return "Devices report different folder totals. Compare their files and ignore rules before relying on these copies.";
   if (c.n === 1) return "Only one device reports a current copy. Check other devices and make an independent backup.";
@@ -661,7 +661,7 @@ function copyDetails(c) {
     const totals = (c.differs || reason === "Index mismatch") && f.globalFiles != null && f.globalBytes != null ?
       '<small>Global index · ' + quantity(f.globalFiles,"file") + ' · ' + quantity(f.globalBytes,"byte") + '</small>' : "";
     return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
-      (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Counted","good")) + '</div>';
+      (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Up to date","good")) + '</div>';
   }).join("");
   const estimates = [...c.peers.values()].map(({name,estimate}) =>
     '<div class="copy-source"><span>' + esc(name) + '</span><small>' + (estimate || "No direct report") + '</small></div>').join("");
