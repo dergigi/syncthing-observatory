@@ -2,11 +2,13 @@
 
 Notable changes are recorded here following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [Unreleased]
+
+## [0.1.0] - 2026-12-21
 
 ### Added
 
-- The footer shows the Observatory version and links to the GitHub repository.
+- The footer shows the Observatory version (0.1.0) and links to the GitHub repository.
 
 - Select a device name on an Overview card to open its profile and highlight its connections in Devices. Back returns to the card.
 
@@ -91,7 +93,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Device cards and the Storage list show each drive’s icon, available space and capacity together. A low-space label appears below 5% free.
 - Overview highlights the device running Observatory with a teal column and a Local label.
 - Removed inline guides and repeated tips across the dashboard. Live warnings, status labels and the 3-2-1 reference remain.
-- Redundancy labels each current device copy “Up to date”.
+- Redundancy marks each current direct copy with a checkmark.
 
 - Redundancy now shows the distribution of reported copies. Select a count to filter the list and expand a folder to compare device reports with peer estimates.
 
@@ -116,3 +118,6 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Removed SSH polling, remote execution and remote directory scans. Observatory ignores the former source list.
 
 - Retired the offline mockups ahead of the live app.
+
+[Unreleased]: https://github.com/dergigi/syncthing-observatory/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dergigi/syncthing-observatory/tree/v0.1.0

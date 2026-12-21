@@ -110,8 +110,10 @@ The local report refreshes about every 25 seconds. If a check fails, Observatory
 
 ## Project notes
 
+Observatory follows [Semantic Versioning](https://semver.org/). Its public interface consists of the documented command-line options and the [shared report format](design/reporting.md). Both may change during 0.x development.
+
 The interface includes locally bundled [Font Awesome Free](https://fontawesome.com/) solid and regular icons by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The SVGs are reduced to path data and dimensions.
 
-The [product goals](design/README.md) and [reporting design](design/reporting.md) explain how Observatory works. See the [changelog](CHANGELOG.md) for notable changes and [project conventions](AGENTS.md) for the development workflow. No releases yet.
+The [product goals](design/README.md) and [reporting design](design/reporting.md) explain how Observatory works. See the [changelog](CHANGELOG.md) for notable changes and [project conventions](AGENTS.md) for the development workflow.
 
 All examples are fictional. Keep deployment data and configuration outside this repository.
