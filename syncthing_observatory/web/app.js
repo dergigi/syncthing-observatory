@@ -953,7 +953,7 @@ function copySummary(all) {
   const lost = all.filter(c => c.lost && !c.n);
   const tools = '<div class="copy-filters">' +
     filter("all",fa("folder") + 'All folders <b>' + count(all.length) + '</b>') +
-    filter("check",fa("triangle-exclamation") + 'Report issues <b>' + count(checks.length) + '</b>') +
+    filter("check",fa("triangle-exclamation") + 'Needs review <b>' + count(checks.length) + '</b>') +
     (lostDevice ? filter("lost",fa("eye-slash") + 'Newly at zero <b>' + count(lost.length) + '</b>') : "") + '</div>';
   const visible = groups.get(copyFilter) || (copyFilter === "check" ? checks : copyFilter === "lost" ? lost : all);
   return {summary,tools,visible,lost:lost.length};

@@ -54,6 +54,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Renamed the Redundancy filter from **Report issues** to **Needs review**. It includes ordinary sync activity as well as errors.
+
 - Missing and stale reports appear in Issues without repeating a banner on Activity and Redundancy.
 
 - Overview shows the folder total and the number of devices on the swarm map. Filtering shows how many folders match.
