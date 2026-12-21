@@ -112,7 +112,7 @@ The local report refreshes about every 25 seconds. If a check fails, Observatory
 
 Observatory follows [Semantic Versioning](https://semver.org/). Its public interface consists of the documented command-line options and the [shared report format](design/reporting.md). Both may change during 0.x development.
 
-The interface includes locally bundled [Font Awesome Free](https://fontawesome.com/) solid, regular and brand icons by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The SVGs are reduced to path data and dimensions.
+Observatory uses the [MIT License](LICENSE). The interface includes locally bundled [Font Awesome Free](https://fontawesome.com/) solid, regular and brand icons by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The SVGs are reduced to path data and dimensions.
 
 The [product goals](design/README.md) and [reporting design](design/reporting.md) explain how Observatory works. See the [changelog](CHANGELOG.md) for notable changes and [project conventions](AGENTS.md) for the development workflow.
 

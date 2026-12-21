@@ -4,6 +4,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- Observatory is available under the MIT License. Bundled Font Awesome icons retain their CC BY 4.0 license.
+
 ### Changed
 
 - The compact footer links the running version to its GitHub tag and keeps the repository link beside it. It sits at the bottom of short pages and follows the content on longer ones.
