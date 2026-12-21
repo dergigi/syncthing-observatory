@@ -1057,6 +1057,8 @@ $("#loss-device").onchange = e => {
   expandedCopy = null;
   $("input").value = "";
   render();
+  ($("[data-copy-reset]") || $("#title")).focus({preventScroll:true});
+  window.scrollTo(0, 0);
 };
 $("input").oninput = () => {
   if (view === 3) chosenIssue = null;
@@ -1115,7 +1117,6 @@ $("#content").onclick = e => {
     if (e.target.closest("[data-copy-reset]")) {
       $("#loss-device").value = "";
       $("#loss-device").dispatchEvent(new Event("change"));
-      $("#loss-device").focus();
       return;
     }
     if (e.target.closest("[data-copy-clear]")) {
