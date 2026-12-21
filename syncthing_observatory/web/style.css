@@ -301,6 +301,8 @@ dialog h3 {margin-top:22px}
 .volume-bar button {min-width:175px; flex:1; text-align:left; background:#fff; border:1px solid var(--edge); border-radius:10px; padding:11px 15px}
 .volume-bar button[aria-pressed=true] {background:#e5f7f1; border-color:var(--green); box-shadow:0 0 0 1px var(--green)}
 .volume-bar span {display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:2px 0}
+.volume-bar .fa {margin-right:5px; color:var(--muted)}
+.volume-bar [aria-pressed=true] .fa {color:var(--green)}
 .volume-bar progress {height:4px}
 .map-frame {display:grid; grid-template-columns:1.04fr 1fr; overflow:hidden; background:white; border:1px solid var(--edge); border-radius:16px}
 .chart {background:#102c40; padding:24px 28px; color:#f5fbff; min-width:0}
@@ -331,7 +333,7 @@ dialog h3 {margin-top:22px}
 .slice-line svg {margin:0}
 .slice-line span {overflow-wrap:anywhere; font-weight:500; min-width:0}
 .slice-line b {font-size:13px; white-space:nowrap}
-.slice-line i {color:#7192a6; font:18px/1 sans-serif}
+.slice-line i {color:#7192a6; font-size:11px; line-height:1}
 .slice-line small {text-align:right}
 .slice-line.lit,.slice-line:hover {background:#edf5f8; color:var(--ink)}
 .slice-line:disabled {cursor:default}
@@ -342,6 +344,8 @@ dialog h3 {margin-top:22px}
   .capacity,.hub span {font-size:11px}
   .hub b {font-size:clamp(15px,5vw,25px)}
   .breakdown .line {flex-wrap:wrap}
+  .map-title>div {min-width:0; overflow-wrap:anywhere}
+  .scan-tools {flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.wheel path[data-node] {transition:none}}
 @media(max-width:680px){

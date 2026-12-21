@@ -132,7 +132,7 @@ const diskMap = (() => {
     const heading = focus?.name || chosen?.name || v.name || "Volume";
     const unit = focus ? "Directory sizes" : chosen ? "Local index" : "Local folders";
     const title = '<div class="map-title"><div><p>' + esc(r.label) + (stale(r) ? " · stale" : "") +
-      '</p><h2>' + esc(heading) + '</h2></div>' + (chosen ? '<button data-up="root">All folders</button>' :
+      '</p><h2>' + esc(heading) + '</h2></div>' + (chosen ? '<button data-up="root">' + fa("folder-tree") + 'All folders</button>' :
       '<strong>' + percent(v.free,v.total) + ' free</strong>') + '</div>';
     const ring = arc(0,tau,230,238,"#355268") +
       arc(0,tau*v.used/v.total,230,238,"#b5cddd") +
@@ -140,7 +140,7 @@ const diskMap = (() => {
     const graph = '<div class="plot"><svg class="wheel" viewBox="0 0 500 500" role="img" aria-label="Disk usage by size">' +
       '<circle cx="250" cy="250" r="155" stroke="#1e3d53" fill="none" stroke-width="132"/>' +
       ring + marks + '</svg><button class="hub" data-up ' + (chosen ? 'title="Go back"' : 'disabled') +
-      '><span>' + (chosen ? "↶ " : "") + center + '</span><b>' + bytes(amount) + '</b><span>' +
+      '><span>' + (chosen ? fa("arrow-left") : "") + center + '</span><b>' + bytes(amount) + '</b><span>' +
       (focus ? "in this folder" : "of " + bytes(v.total)) + '</span></button></div>';
     const legendHeader = '<div class="slice-head">' + sortButton("slices","name","Name") +
       sortButton("slices","size","Size") + sortButton("slices","share","Share") + '</div>';
@@ -153,12 +153,12 @@ const diskMap = (() => {
       return '<button class="slice-line" data-node="' + i + '"' + (actionable ? '' : ' disabled') +
         '><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="' + color +
         '"/></svg><span>' + esc(n.name) + '</span><b>' + bytes(n.f ? n.f.localBytes : n.bytes) +
-        '</b><small>' + (basis && n.bytes ? percent(n.bytes,basis) : "—") + '</small><i>' + (actionable ? '›' : '') + '</i></button>';
+        '</b><small>' + (basis && n.bytes ? percent(n.bytes,basis) : "—") + '</small><i>' + (actionable ? fa("chevron-right") : '') + '</i></button>';
     }).join("");
     const controls = !chosen || !r.local ? '' : '<div class="scan-tools">' +
-      (trail.length ? '<button data-up>↶ Back</button>' : '') +
+      (trail.length ? '<button data-up>' + fa("arrow-left") + 'Back</button>' : '') +
       '<button class="scan" data-scan ' + (stale(r) || chosen.f.state === "paused" || scan?.pending ? "disabled" : "") +
-      '>' + (scan?.pending ? "Scanning…" : focus ? "Scan again" : "Scan folder") + '</button></div>';
+      '>' + fa(focus ? "arrows-rotate" : "magnifying-glass") + (scan?.pending ? "Scanning…" : focus ? "Scan again" : "Scan folder") + '</button></div>';
     const warning = !chosen ? [
       over && "Indexed sizes exceed disk usage",
       roots.some(n => n.f.nested) && "Nested shares excluded"
@@ -178,7 +178,7 @@ const diskMap = (() => {
     const holder = $("#content");
     const bar = '<div class="volume-bar">' + volumes.map(({v,r,key:k}) =>
       '<button data-volume="' + esc(k) + '" aria-pressed="' + (k === key) + '"><strong>' + esc(r.label) +
-      '</strong><span>' + volumeName(v) + '</span><small>' + bytes(v.free) + ' free of ' + bytes(v.total) +
+      '</strong><span>' + fa("hard-drive") + volumeName(v) + '</span><small>' + bytes(v.free) + ' free of ' + bytes(v.total) +
       '</small>' + meter(1-v.free/v.total,v.free/v.total<.05?"low":"","Space used or reserved") + '</button>').join("") + '</div>';
     const html = bar + (current ? mapMarkup() : empty(key ? "Selected drive unavailable." : "Waiting for volume reports."));
     const previous = $(".volume-bar");

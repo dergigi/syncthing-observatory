@@ -48,6 +48,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Storage uses icons for disk and list views, volume selection, folder scans and navigation.
+
 - Folder pins, sync states, issue types and device controls now use Font Awesome icons.
 
 - All six tabs pair labels with Font Awesome icons. Search fields have a magnifying glass and a shorter prompt on narrow Redundancy screens.
