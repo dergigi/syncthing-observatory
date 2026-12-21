@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Activity estimates each syncing folder’s speed and time remaining from recent progress on that device.
+
 - Redundancy groups folder icons by current copy count. Select a group to filter the list or a folder to inspect its devices.
 
 - The header shows local download and upload speeds and a bell with the current issue count. Select them to open Activity or Issues.

@@ -33,7 +33,9 @@ For connected peers, Syncthing estimates completion from its index. Even 100% ca
 
 The header shows average download and upload speeds for the Syncthing instance running alongside Observatory. It takes two readings to show speeds. Select them to open **Activity**. The bell opens **Issues** and counts each affected folder per device, plus one for each unavailable report.
 
-If a folder falls behind, check **Activity** for remaining work and paused folders. **Issues** groups problems by device and cause. Select a group to see affected folders, then open a folder to compare copies. For transfer errors, each bar shows the folder’s share of the pending bytes in the group. Make any changes in Syncthing itself.
+**Activity** groups transfers, waiting folders and paused folders. When the bytes remaining for a folder drop between two fresh reports, the tab estimates progress per second and time left using up to three minutes of readings. These estimates reset on reload, a pause, a stall or a change in folder size. The header measures network traffic separately.
+
+**Issues** groups problems by device and cause. Select a group to see affected folders, then open a folder to compare copies. For transfer errors, each bar shows the folder’s share of the pending bytes in the group. Make any changes in Syncthing itself.
 
 ## Redundancy
 

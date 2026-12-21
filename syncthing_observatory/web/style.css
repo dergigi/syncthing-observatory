@@ -396,7 +396,7 @@ dialog h3 {margin-top:22px}
 }
 .activity-view .toolbar {margin:16px 0}
 .activity-view .search {flex:1; min-width:0; max-width:265px}
-.activity-warning {color:#885019; margin-bottom:12px}
+.activity-warning {color:#885019; margin-bottom:12px; overflow-wrap:anywhere}
 .activity-group {margin-bottom:20px}
 .activity-group h2 {font-size:15px; margin-bottom:7px}
 .activity-group h2 span {font-weight:500; color:var(--muted); margin-left:4px}
@@ -414,7 +414,10 @@ dialog h3 {margin-top:22px}
 .activity-progress {display:flex; gap:12px; align-items:center; margin-top:7px; color:var(--blue)}
 .activity-progress progress {margin:0; flex:1; min-width:0}
 .activity-progress b {white-space:nowrap}
-.activity-remaining {color:var(--muted)}
+.activity-remaining {display:flex; align-items:center; justify-content:space-between; gap:7px 14px; flex-wrap:wrap; color:var(--muted)}
+.activity-estimate {display:flex; align-items:center; color:var(--blue); font-weight:600}
+.activity-estimate span {margin-left:15px; color:var(--ink); font-weight:500}
+.activity-estimate .fa {margin-right:5px; font-size:12px}
 @media(max-width:680px) {
   .activity-item {padding:13px; column-gap:7px}
   .activity-view .toolbar {margin:10px 0 16px}

@@ -272,8 +272,48 @@ function storage() {
   }
   return '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
 }
+// Keep a short history in this tab. The same snapshot may arrive on several polls.
+let transferHistory = new Map();
+const transferKey = (report,id) => JSON.stringify([report.data.id,id]);
+function observeTransfers() {
+  const next = new Map();
+  for (const r of reports) {
+    if (!r.data || stale(r) || !Number.isFinite(r.updated)) continue;
+    for (const [id,f] of entries(r)) {
+      if (f.state !== "syncing" || f.issue || !(f.needBytes > 0 && f.globalBytes >= f.needBytes)) continue;
+      const key = transferKey(r,id);
+      const points = transferHistory.get(key) || [];
+      const last = points[points.length-1];
+      if (last && last.at === r.updated && last.left === f.needBytes && last.size === f.globalBytes) {
+        next.set(key,points);
+        continue;
+      }
+      const point = {at:r.updated, left:f.needBytes, size:f.globalBytes};
+      const advancing = last && point.at > last.at && point.left < last.left && point.size === last.size;
+      const recent = advancing ? points.filter(p => point.at - p.at <= 180) : [];
+      next.set(key,[...recent,point]);
+    }
+  }
+  transferHistory = next;
+}
+function timeLeft(seconds) {
+  const minutes = Math.ceil(seconds/60);
+  if (minutes < 60) return minutes + " min";
+  const hours = Math.floor(minutes/60);
+  if (hours >= 24) return Math.floor(hours/24) + " d " + hours%24 + " h";
+  return hours + " h " + minutes%60 + " min";
+}
+function transferEstimate(key) {
+  const points = transferHistory.get(key);
+  if (!points || points.length < 2) return "";
+  const first = points[0], last = points[points.length-1];
+  const speed = (first.left-last.left)/(last.at-first.at);
+  if (speed < 1) return "";
+  return '<span class="activity-estimate">' + fa("arrow-down") + bytes(speed) + '/s ' +
+    '<span>' + fa("clock") + 'About ' + timeLeft(last.left/speed) + ' left</span></span>';
+}
 function activityItem({r,row,f}) {
-  const key = esc(JSON.stringify([r.data.id,row.id]));
+  const key = transferKey(r,row.id);
   const size = f.globalBytes;
   const fraction = size > 0 && f.needBytes != null ? Math.max(0, 1 - f.needBytes/size) : null;
   const remaining = [];
@@ -285,10 +325,11 @@ function activityItem({r,row,f}) {
   const progressBar = fraction != null && f.needBytes > 0 ?
     '<span class="activity-progress">' + meter(fraction,"transfer","Estimated bytes complete") +
       '<b>' + percent + '</b></span>' : "";
-  return '<button class="activity-item" data-index="' + row.index + '" data-activity="' + key + '">' +
+  return '<button class="activity-item" data-index="' + row.index + '" data-activity="' + esc(key) + '">' +
     '<span class="activity-name">' + fa("folder") + '<b>' + esc(f.label || row.name) + '</b></span>' +
     status(f) + '<span class="activity-device">' + esc(r.label) + '</span>' +
-    progressBar + (remaining.length ? '<span class="activity-remaining">' + remaining.join(" · ") + '</span>' : "") +
+    progressBar + (remaining.length ? '<span class="activity-remaining"><span>' + remaining.join(" · ") +
+      '</span>' + transferEstimate(key) + '</span>' : "") +
     fa("chevron-right") + '</button>';
 }
 function activity(filtered) {
@@ -309,8 +350,9 @@ function activity(filtered) {
       '<div class="activity-list">' + items.map(activityItem).join("") + '</div></section>';
   }
   const groups = section("In progress",active) + section("Waiting",waiting) + section("Paused",paused);
-  const missing = reports.length - current.length;
-  const warning = missing ? '<p class="activity-warning">' + fa("clock") + quantity(missing,"report") + ' unavailable</p>' : "";
+  const missing = reports.filter(r => !current.includes(r));
+  const warning = missing.length ? '<p class="activity-warning">' + fa("clock") +
+    'No current report from ' + missing.map(r => esc(r.label)).join(", ") + '</p>' : "";
   return warning + (groups || empty($("input").value.trim() ? "No matching activity." :
     "No transfers, waiting folders or pauses in current reports."));
 }
@@ -1281,8 +1323,10 @@ async function poll() {
     reports = await result.json();
     rememberVersions();
     disconnected = false;
+    observeTransfers();
   } catch {
     disconnected = true;
+    transferHistory.clear();
   }
   if (!document.activeElement?.matches("[data-type-id]")) render();
   setTimeout(poll, 5000);
