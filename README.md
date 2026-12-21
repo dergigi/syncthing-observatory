@@ -2,7 +2,9 @@
 
 An independent, read-only companion for [Syncthing](https://syncthing.net/). Connect one instance to explore its folders and devices. Add more sources when you need their local view.
 
-Read the [product proposal](design/README.md) to review the intended experience and open questions.
+Open [the prototype](design/index.html) locally in a browser. Select **Map** or the **Storyboards** row, then **Folders** to return. These two views use static illustrations. The remaining navigation is for visual review only.
+
+[Folder overview](design/folders.svg) · [Device map](design/map.svg) · [Product proposal](design/README.md)
 
 **Design phase.** The first version should answer four questions from one place.
 
