@@ -37,7 +37,9 @@ If a folder falls behind, check **Activity** for remaining work and paused folde
 
 ## Redundancy
 
-Which folders would lose their last reported copy if a device failed? Open **Redundancy** and choose a device under **Simulate device loss**. The preview only changes the numbers on screen. Select a number to filter the list and open a folder to see which devices report an up-to-date copy and what needs attention elsewhere.
+**3-2-1 backup health** shows how many folders have at least three current copies on reporting devices. The reports can’t tell which storage media you use or where a device lives, so those checks stay **Unknown**. Select a copy count to filter the list, then open a folder to compare devices.
+
+Choose a device under **Simulate device loss** below the list to see which folders would lose their last reported copy. The preview only changes the numbers on screen.
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
 

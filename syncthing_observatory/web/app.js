@@ -3,6 +3,9 @@
 // https://fontawesome.com/license/free · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 // Solid and regular SVGs reduced to viewBox width and path data for local, offline use.
 const iconPaths = {
+  "clone": [512,"M288 448l-224 0 0-224 48 0 0-64-48 0c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l224 0c35.3 0 64-28.7 64-64l0-48-64 0 0 48zm-64-96l224 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L224 0c-35.3 0-64 28.7-64 64l0 224c0 35.3 28.7 64 64 64z"],
+  "database": [448,"M448 205.8c-14.8 9.8-31.8 17.7-49.5 24-47 16.8-108.7 26.2-174.5 26.2S96.4 246.5 49.5 229.8c-17.6-6.3-34.7-14.2-49.5-24L0 288c0 44.2 100.3 80 224 80s224-35.8 224-80l0-82.2zm0-77.8l0-48C448 35.8 347.7 0 224 0S0 35.8 0 80l0 48c0 44.2 100.3 80 224 80s224-35.8 224-80zM398.5 389.8C351.6 406.5 289.9 416 224 416S96.4 406.5 49.5 389.8c-17.6-6.3-34.7-14.2-49.5-24L0 432c0 44.2 100.3 80 224 80s224-35.8 224-80l0-66.2c-14.8 9.8-31.8 17.7-49.5 24z"],
+  "location-dot": [384,"M0 188.6C0 84.4 86 0 192 0S384 84.4 384 188.6c0 119.3-120.2 262.3-170.4 316.8-11.8 12.8-31.5 12.8-43.3 0-50.2-54.5-170.4-197.5-170.4-316.8zM192 256a64 64 0 1 0 0-128 64 64 0 1 0 0 128z"],
   "arrow-down": [384,"M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7 224 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 370.7-105.4-105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"],
   "arrow-left": [512,"M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 105.4-105.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"],
   "arrow-right-arrow-left": [512,"M502.6 150.6l-96 96c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L402.7 160 32 160c-17.7 0-32-14.3-32-32S14.3 96 32 96l370.7 0-41.4-41.4c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l96 96c12.5 12.5 12.5 32.8 0 45.3zm-397.3 352l-96-96c-12.5-12.5-12.5-32.8 0-45.3l96-96c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3L109.3 352 480 352c17.7 0 32 14.3 32 32s-14.3 32-32 32l-370.7 0 41.4 41.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0z"],
@@ -818,9 +821,13 @@ function copySummary(all) {
   }
   const tally = filters.map(([key,label,include]) => ({key,label,total:all.filter(include).length}));
   const atTarget = tally.find(item => item.key === "three").total;
-  const summary = !all.length ? "" : '<section class="copy-summary" aria-label="Folders by current copy count">' +
-    '<h2>' + count(atTarget) + ' of ' + quantity(all.length,"folder") + (atTarget === 1 ? ' meets' : ' meet') +
-    ' the ' + copyTarget + '-copy target</h2>' +
+  // Syncthing identities cannot establish physical media or offsite locations.
+  const summary = !all.length ? "" : '<section class="copy-summary" aria-labelledby="backup-title">' +
+    '<h2 id="backup-title">' + (lostDevice ? "Preview · " : "") + '3-2-1 backup health</h2>' +
+    '<dl class="backup-checks"><div><dt>' + fa("clone") + copyTarget + ' copies</dt>' +
+    '<dd>' + count(atTarget) + ' of ' + quantity(all.length,"folder") + '</dd></div>' +
+    '<div><dt>' + fa("database") + '2 media types</dt><dd>Unknown</dd></div>' +
+    '<div><dt>' + fa("location-dot") + '1 offsite copy</dt><dd>Unknown</dd></div></dl>' +
     tally.map(({key,label,total}) => button(key,label,total,true)).join("") + '</section>';
   const tools = '<div class="copy-filters">' + button("all","All folders",all.length) +
     button("check","Report issues",all.filter(c => c.check).length) +

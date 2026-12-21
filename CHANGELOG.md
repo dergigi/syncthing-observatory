@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- The 3-2-1 backup health view shows how many folders have three current copies and marks media diversity and offsite storage as unknown.
+
 - The header shows local download and upload speeds and a bell with the current issue count. Select them to open Activity or Issues.
 
 - Both swarm maps mark devices with errors or warnings. Devices also shows overall swarm health.

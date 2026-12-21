@@ -397,7 +397,14 @@ dialog h3 {margin-top:22px}
 .copies-view .two {--tone:#27659a; --signal:#5698d6}
 .copies-view .three {--tone:var(--green); --signal:#159980}
 .copy-summary {background:white; border:1px solid var(--edge); border-radius:14px; overflow:hidden}
-.copy-summary h2 {padding:12px 20px; background:#f9fbfc; font-size:16px; letter-spacing:-.25px}
+.copy-summary h2 {padding:14px 20px 10px; font-size:17px}
+.backup-checks {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 16px}
+.backup-checks div {padding:0 20px}
+.backup-checks div+div {border-left:1px solid var(--edge)}
+.backup-checks dt {display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600}
+.backup-checks .fa {color:#537289}
+.backup-checks dd {margin:3px 0 0 21px; color:var(--muted); font-size:13px}
+.backup-checks div:first-child dd {color:var(--ink); font-weight:600}
 .copy-summary button {display:grid; grid-template-columns:255px 1fr auto; align-items:center; gap:16px; width:100%; min-height:44px; padding:8px 20px; border-top:1px solid #e8edf0; text-align:left}
 .copy-summary b {color:var(--tone)}
 .copy-summary progress {--fill:var(--signal); margin:0; pointer-events:none}
@@ -458,7 +465,12 @@ dialog h3 {margin-top:22px}
   #copy-guide {justify-content:space-between; font-size:12px; gap:6px; margin-top:10px}
   #copy-guide label {gap:6px; font-size:12px}
   #loss-device {max-width:34vw; min-height:38px}
-  .copy-summary h2 {font-size:15px; padding:10px 13px}
+  .copy-summary h2 {font-size:16px; padding:12px 13px}
+  .backup-checks {margin-bottom:12px}
+  .backup-checks div {padding:0 3px; text-align:center}
+  .backup-checks dt {flex-direction:column; gap:4px; font-size:12px}
+  .backup-checks .fa {font-size:16px}
+  .backup-checks dd {margin:2px 0 0; font-size:12px}
   .copy-summary button {grid-template-columns:min(205px,68%) 1fr auto; gap:10px; padding:7px 13px; font-size:13px}
   .copy-filters {margin:6px 0 9px; gap:4px; font-size:12px}
   .copy-filters button {min-height:40px; padding:6px 8px}
@@ -481,7 +493,8 @@ dialog h3 {margin-top:22px}
   .copies-view h1 {font-size:20px}
   .copy-head {padding:0 7px}
   .copy-head .sort-button {font-size:11px; gap:1px}
-  .copy-summary button {font-size:12px; gap:6px; padding-inline:10px}
+  .copy-summary button {grid-template-columns:1fr 15% auto; font-size:12px; gap:6px; padding-inline:10px}
+  .backup-checks dt,.backup-checks dd {font-size:11px}
 }
 @media(max-width:790px) {
   nav {gap:12px; font-size:13px; justify-content:space-between}
