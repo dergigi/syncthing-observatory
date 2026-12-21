@@ -9,10 +9,32 @@ header {background:#122b3d; color:white}
 .brand {font-size:21px; gap:6px; letter-spacing:-.6px}
 .brand span {font-size:15px; letter-spacing:0; font-weight:400; color:#c2d1df}
 svg {margin-right:7px}
-#live {font-size:13px; color:#c9e6ef}
-#live:before,.status:before {content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:currentColor}
-#live.ok:before {background:#56e4bd}
-#live.warn:before {background:#ffbf69}
+.indicators,.indicators a,#rates>span {display:flex; align-items:center}
+.indicators {gap:12px; font-size:13px; font-weight:500; color:#e7f4fc}
+.indicators a {color:inherit; text-decoration:none; min-height:44px}
+.indicators a[hidden] {display:none}
+.indicators a:hover {color:#62dfc6}
+.indicators a:focus-visible {outline:2px solid #62dfc6; outline-offset:2px; border-radius:6px}
+.indicators svg {fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; margin:0}
+#rates {gap:14px}
+#rates>span {gap:4px; white-space:nowrap}
+#rates svg {width:15px; height:15px; color:#62dfc6}
+#rates>span+span svg {color:#8ac6ff}
+#offline {color:#ffca76}
+#bell {position:relative; justify-content:center; width:44px}
+#bell svg {width:23px; height:23px}
+#bell b {position:absolute; top:0; left:23px; min-width:18px; padding:0 4px; border-radius:12px; background:#c5333c; color:white; box-shadow:0 0 0 2px #122b3d; text-align:center; font-size:11px; line-height:18px}
+@media(max-width:680px) {
+  .brand span {display:none}
+  .indicators {gap:5px; font-size:12px}
+  #rates {flex-direction:column; align-items:flex-start; justify-content:center; gap:0}
+  #rates svg {width:13px; height:13px}
+}
+@media(max-width:370px) {
+  .brand img {width:32px; height:32px}
+  .indicators {gap:0; font-size:11px}
+}
+.status:before {content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:currentColor}
 button,input {color:inherit; font:inherit}
 button {border:none; background:none; cursor:pointer; padding:0}
 button:hover {color:var(--blue)}

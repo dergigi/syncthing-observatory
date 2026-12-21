@@ -29,11 +29,28 @@ def local_command(path):
     return args
 
 
+def transfer_rates(previous, current):
+    """Average local Syncthing traffic between consecutive collector samples."""
+    if not previous or not current or previous["started"] != current["started"]:
+        return None
+    elapsed = current["sampled"] - previous["sampled"]
+    if not 0 < elapsed <= 90:
+        return None
+    rates = {}
+    for key in ("received", "sent"):
+        before, after = previous[key], current[key]
+        if not isinstance(before, int) or not isinstance(after, int) or after < before:
+            return None
+        rates[key] = round((after - before) / elapsed)
+    return rates
+
+
 class Source:
     def __init__(self, path=None, label=None):
         self.command = local_command(path)
         self.label = label
         self.incoming = []
+        self.traffic = None
         self.report = dict(label=label or "Local", data=None, error=None, updated=None, local=True)
 
     def refresh(self):
@@ -45,6 +62,10 @@ class Source:
             if not isinstance(data, dict) or not data.get("id"):
                 raise ValueError()
             label = self.label or data["names"].get(data["id"])
+            current = result.get("traffic")
+            if data["id"] == (self.report["data"] or {}).get("id"):
+                data["rates"] = transfer_rates(self.traffic, current)
+            self.traffic = current
             self.incoming = result["incoming"]
             self.report = dict(label=label or "Local", local=True, data=data, error=None, updated=int(time.time()))
             return
@@ -57,6 +78,7 @@ class Source:
                            e.returncode, "Check Syncthing and config access")
         except (ValueError, OSError):
             message = "Collector unavailable"
+        self.traffic = None
         self.report = dict(self.report, error=message)
 
     def watch(self):

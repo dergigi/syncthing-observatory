@@ -12,7 +12,17 @@
 <body>
   <header><div class="wrap bar">
     <strong class="brand"><img src="/observatory.svg" width="46" height="46" alt="">Observatory <span>for Syncthing</span></strong>
-    <div id="live" role="status">Connecting…</div>
+    <div class="indicators">
+      <a id="rates" href="#activity" aria-label="Local sync activity">
+        <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg><span id="down">—</span></span>
+        <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5"/></svg><span id="up">—</span></span>
+      </a>
+      <span id="offline" role="status" hidden>Disconnected</span>
+      <a id="bell" href="#issues" aria-label="Issues">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 10c0-4-2.6-7-6.5-7s-6.5 3-6.5 7c0 3-1 5-2 6.5a1 1 0 0 0 .9 1.5h15.2a1 1 0 0 0 .9-1.5c-1-1.5-2-3.5-2-6.5ZM10 21q2 2 4 0M12 1.5V3"/></svg>
+        <b hidden></b>
+      </a>
+    </div>
   </div></header>
   <main class="wrap">
     <nav aria-label="View">

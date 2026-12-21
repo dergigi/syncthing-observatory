@@ -141,10 +141,13 @@ def volume(path, volumes):
 
 
 def collect(api, publishing=False, label=None):
-    me = api.get("system/status")["myID"]
+    system = api.get("system/status")
+    me = system["myID"]
     devices = api.get("config/devices")
     names = {d["deviceID"]: d.get("name") or d["deviceID"][:7] for d in devices}
-    links = api.get("system/connections")["connections"]
+    connections = api.get("system/connections")
+    sampled = time.monotonic()
+    links = connections["connections"]
     connected = {i: bool(link.get("connected")) for i, link in links.items()}
     versions = {i: link["clientVersion"] for i, link in links.items()
                 if connected[i] and link.get("clientVersion")}
@@ -216,7 +219,10 @@ def collect(api, publishing=False, label=None):
     # These descriptors stay inside the local viewer process.
     incoming = [({"path":config["path"]}, peer, (names.get(peer) or peer[:7]) if peer else None)
                 for config, role, peer in channels if role in ("receive", "shared")]
-    return dict(local=data, incoming=incoming)
+    total = connections.get("total") or {}
+    traffic = dict(sampled=sampled, started=system.get("startTime"),
+                   received=total.get("inBytesTotal"), sent=total.get("outBytesTotal"))
+    return dict(local=data, incoming=incoming, traffic=traffic)
 
 
 if __name__ == "__main__":

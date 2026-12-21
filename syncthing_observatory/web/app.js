@@ -895,13 +895,33 @@ function detail() {
 function focusDrive(key) {
   $('#sources [data-drive="' + CSS.escape(key) + '"]')?.focus({preventScroll:true});
 }
+function renderIndicators() {
+  const local = reports.find(r => r.local);
+  const rates = local && !stale(local) ? local.data?.rates : null;
+  const speed = n => n == null ? "—" : bytes(n) + "/s";
+  const down = speed(rates?.received), up = speed(rates?.sent);
+  $("#offline").hidden = !disconnected;
+  $("#rates").hidden = disconnected;
+  $("#down").textContent = down;
+  $("#up").textContent = up;
+  const label = "Local sync activity" + (local ? " on " + local.label : "");
+  const detail = rates ? "Download " + down + ", upload " + up : "Waiting for current readings";
+  $("#rates").title = label + " · " + detail;
+  $("#rates").setAttribute("aria-label", $("#rates").title);
+
+  const total = [...health.values()].reduce((sum,state) => sum + state.count, 0);
+  const waiting = !reports.length || disconnected;
+  const bell = $("#bell"), counter = $("#bell b");
+  counter.hidden = waiting || !total;
+  counter.textContent = total > 99 ? "99+" : count(total);
+  bell.title = waiting ? "Issues" : "View " + quantity(total,"issue");
+  bell.setAttribute("aria-label", bell.title);
+}
 function render() {
   const focused = document.activeElement;
   const focusedId = rows[focused.dataset.pin]?.id;
   health = new Map(reports.map(r => [r,reportHealth(r)]));
-  const live = reports.filter(r => r.data && !stale(r)).length;
-  $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
-  $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";
+  renderIndicators();
   $("#sources").hidden = view !== 0 && view !== 2;
   $("#copy-guide").hidden = view !== 5;
   const preview = view === 0 ? swarmPreview() : "";
@@ -996,7 +1016,8 @@ function showPage() {
   }
   if (view === 1 && drive) diskMap.open(drive);
   render();
-  if (issueDevice || (view === 1 && drive) || (view === 4 && openSwarm)) {
+  if (issueDevice || (view === 1 && drive) || (view === 4 && openSwarm) ||
+      document.activeElement.matches(".indicators a")) {
     ($('.volume-bar [aria-pressed=true]') || $("#title")).focus({preventScroll:true});
     window.scrollTo(0, 0);
   } else if (view === 0 && returnSwarm) {
@@ -1025,6 +1046,13 @@ $("#sources").onclick = e => {
 nav.forEach(button => button.onclick = () => {
   location.hash = button.dataset.page;
 });
+$(".indicators").onclick = e => {
+  const link = e.target.closest("a");
+  if (link && link.hash === location.hash && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    showPage();
+  }
+};
 window.onhashchange = showPage;
 $("#loss-device").onchange = e => {
   lostDevice = e.target.value;
