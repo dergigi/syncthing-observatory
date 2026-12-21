@@ -814,6 +814,38 @@ function copyReason(r, f) {
   if (!f.localFiles) return "No files indexed";
   return "";
 }
+function peerState(r,f,id,p) {
+  if (!r.data.links[id]) return "Not connected";
+  if (f.state === "paused") return "Source folder paused";
+  if (p.remoteState === "paused") return "Folder paused";
+  if (p.remoteState === "notSharing") return "Not sharing back";
+  if (p.remoteState !== "valid") return "Connected · folder status unavailable";
+  if (!Number.isFinite(p.completion)) return "Sharing · estimate unavailable";
+  const details = [Math.floor(p.completion*100)/100 + "% estimated"];
+  if (p.needBytes > 0) details.push(bytes(p.needBytes) + " left");
+  if (p.needItems > 0) details.push(quantity(p.needItems,"item") + " pending");
+  if (p.needDeletes > 0) details.push(quantity(p.needDeletes,"deletion"));
+  return details.join(" · ");
+}
+function peerObservations(id,observations) {
+  const groups = new Map();
+  for (const {r,f,p} of observations) {
+    const state = peerState(r,f,id,p);
+    if (!groups.has(state)) groups.set(state,[]);
+    groups.get(state).push(r.label);
+  }
+  const lines = [...groups].map(([state,labels]) => {
+    const via = state === "Not connected" ? " to " : state === "Not sharing back" ? " with " : " · via ";
+    return esc(state) + via + labels.map(esc).join(", ");
+  });
+  const local = reports.find(r => r.local && r.data && !stale(r));
+  const seen = Date.parse(local?.data.lastSeen?.[id]);
+  if (groups.has("Not connected") && seen > 0 && seen <= Date.now()) {
+    const when = new Date(seen).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+    lines.push("Last seen by " + esc(local.label) + " · " + esc(when));
+  }
+  return lines;
+}
 function coverage(row) {
   const sources = new Map(), peers = new Map(), totals = new Set();
   for (const r of reports) {
@@ -829,9 +861,8 @@ function coverage(row) {
     for (const [id,p] of Object.entries(f.peers)) {
       if (sources.has(id)) continue;
       const name = r.data.names[id] || id.slice(0,7);
-      const estimate = r.data.links[id] && p.remoteState === "valid" && Number.isFinite(p.completion) ?
-        Math.floor(p.completion) + "% estimate" : "";
-      if (!peers.has(id) || estimate) peers.set(id,{id,name,estimate});
+      if (!peers.has(id)) peers.set(id,{id,name,observations:[]});
+      peers.get(id).observations.push({r,f,p});
     }
   }
   const direct = [...sources.values()];
@@ -855,8 +886,12 @@ function copyDetails(c) {
     return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
       (reason ? badge(reason,"hold") : excluded ? badge("Excluded in preview") : badge("Up to date","good")) + '</div>';
   }).join("");
-  const estimates = [...c.peers.values()].map(({name,estimate}) =>
-    '<div class="copy-source"><span>' + esc(name) + '</span><small>' + (estimate || "No direct report") + '</small></div>').join("");
+  const estimates = [...c.peers.values()].map(({id,name,observations}) => {
+    const connected = observations.filter(({r}) => r.data.links[id]);
+    const lines = peerObservations(id,connected.length ? connected : observations);
+    return '<div class="copy-source"><div><b>' + esc(name) + '</b><small>' +
+      lines.join("<br>") + '</small></div></div>';
+  }).join("");
   return '<div class="copy-detail">' +
     '<div class="copy-evidence"><section><h3>Device reports</h3>' + sources + '</section>' +
     (estimates ? '<section><h3>Unconfirmed peers</h3>' + estimates + '</section>' : "") + '</div>' +
@@ -978,12 +1013,9 @@ function detail() {
        (stale(r) ? "Last report " + time(r.updated) : progress(f)) + '</div>');
     if (stale(r)) continue;
     for (const [id,p] of Object.entries(f.peers)) {
-      if (reports.some(other => other.data?.id === id && !stale(other))) continue;
+      if (reports.some(other => other.data?.id === id && other.data.folders[row.id] && !stale(other))) continue;
       const item = peers.get(id) || {name:r.data.names[id] || id.slice(0,7), observations:[]};
-      const valid = p.remoteState === "valid" && p.completion != null;
-      const value = !r.data.links[id] ? "Disconnected" : valid ?
-        (Math.floor(p.completion*100)/100) + "% · " + bytes(p.needBytes) + " left" : p.remoteState || "Unknown";
-      item.observations.push(esc(r.label) + " → " + esc(value));
+      item.observations.push({r,f,p});
       peers.set(id,item);
     }
   }
@@ -992,7 +1024,7 @@ function detail() {
     '</p><h3>' + fa("server") + 'Direct reports</h3>' + direct.join("") +
     '<h3>' + fa("circle-nodes") + 'Peer estimates</h3>' +
     ([...peers.entries()].map(([id,p]) => '<div class="row"><b>' + esc(p.name) + '</b> · ' +
-      esc(id.slice(0,7)) + '<p>' + p.observations.join("<br>") + '</p></div>').join("") || empty("No additional peers."));
+      esc(id.slice(0,7)) + '<p>' + peerObservations(id,p.observations).join("<br>") + '</p></div>').join("") || empty("No additional peers."));
 }
 function focusDrive(key) {
   $('#sources [data-drive="' + CSS.escape(key) + '"]')?.focus({preventScroll:true});

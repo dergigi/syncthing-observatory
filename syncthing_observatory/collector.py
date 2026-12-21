@@ -216,6 +216,13 @@ def collect(api, publishing=False, label=None):
             raise SystemExit(44)
         reporting.publish(outgoing[0], data, label or names.get(me) or me[:7])
         return dict(checked=data["checked"])
+    # Last contact is device-wide and stays out of published reports.
+    try:
+        stats = api.get("stats/device")
+        data["lastSeen"] = {i: stats[i]["lastSeen"] for i in names
+                            if not connected.get(i) and isinstance(stats.get(i, {}).get("lastSeen"), str)}
+    except OSError:
+        pass
     # These descriptors stay inside the local viewer process.
     incoming = [({"path":config["path"]}, peer, (names.get(peer) or peer[:7]) if peer else None)
                 for config, role, peer in channels if role in ("receive", "shared")]

@@ -45,6 +45,8 @@ Choose a device under **Simulate device loss** below the list to see which folde
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
 
+Under **Unconfirmed peers**, the device after each estimate is the one that observed it. **Not sharing back** means the peer is connected but doesn’t share that folder with the observer. **Last seen** records contact with the local Syncthing instance, independent of any folder. These timestamps stay out of shared reports.
+
 Each Syncthing device ID can contribute one copy per folder ID. For **Up to date**, a recent direct report must show an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no errors or pending work. Observatory excludes peer estimates and encrypted replicas. Zero means no device reported an up-to-date copy. The files may still be there.
 
 Each device compares against its own index. Check differences in folder totals and ignore rules before relying on the copies. Matching totals can’t prove identical contents, separate physical storage or an offsite location. [Syncthing can propagate deletions](https://docs.syncthing.net/pdf/FAQ.pdf#page=17), so keep an independent backup and test restoring it.

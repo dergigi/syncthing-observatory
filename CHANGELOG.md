@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Unconfirmed peers show sharing and connection status, estimated progress and pending work when available. Disconnected peers can show their last contact with local Syncthing.
+
 - Activity estimates each syncing folder’s speed and time remaining from recent progress on that device.
 
 - Redundancy groups folder icons by current copy count. Select a group to filter the list or a folder to inspect its devices.
