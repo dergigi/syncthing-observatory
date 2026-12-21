@@ -113,12 +113,14 @@ const matches = (...words) => words.join(" ").toLowerCase().includes($("input").
 const entries = r => Object.entries(r.data?.folders || {});
 const hasIssue = f => f.issue || f.state === "unknown";
 let issueDevice = null;
+let health = new Map();
 const folder = row => '<button class="folder" data-index="' + row.index + '">' + esc(row.name) + '</button>';
 const empty = text => '<p class="empty">' + text + '</p>';
 const volumeKind = v => v.internal == null ? "" : v.internal ? "Internal" : "External";
 const volumeName = v => esc([volumeKind(v), v.name].filter(Boolean).join(" · ") || "Volume");
+const lowSpace = v => v.total > 0 && v.free / v.total < .05;
 function disk(v, report, id) {
-  const low = v.total > 0 && v.free / v.total < .05;
+  const low = lowSpace(v);
   const kind = volumeKind(v);
   const detail = [kind, low && '<strong>Low space</strong>'].filter(Boolean).join(" · ");
   return '<div class="disk' + (low ? ' low' : '') + '">' + fa("hard-drive") +
@@ -136,7 +138,7 @@ function issueLink(r, total) {
     '" aria-label="View ' + label + ' on ' + esc(r.label) + '">' + label + '</a>';
 }
 function source(r) {
-  const d = r.data, folders = entries(r), bad = folders.filter(([,f]) => hasIssue(f)).length;
+  const d = r.data, folders = entries(r), bad = health.get(r).count;
   const state = !d ? badge(r.error || "Connecting", r.error ? "bad" : "") :
     stale(r) ? badge("Stale", "hold") : bad ? issueLink(r, bad) : badge("Reporting", "good");
   const origin = r.local ? "Local" : "Synced report";
@@ -268,6 +270,28 @@ const quantity = (n, noun) => count(n) + " " + noun + (n === 1 ? "" : "s");
 const issueGlyph = path => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" ' +
   'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 const pluralIssue = kind => kind === "Missing path" ? "Missing paths" : kind;
+const issueTone = kind => kind === "Unknown" || kind === "Report unavailable" ? "quiet" :
+  kind === "Local changes" ? "review" : "error";
+function reportHealth(report) {
+  if (!report.data || stale(report)) return {tone:"quiet", label:"Report unavailable", count:1};
+  const issues = entries(report).filter(([,f]) => hasIssue(f));
+  const errors = issues.some(([,f]) => issueTone(f.issue || "Unknown") === "error");
+  const count = issues.length;
+  if (count) return {tone:errors ? "error" : "review", label:quantity(count,"issue"), count};
+  if (Object.values(report.data.volumes).some(lowSpace))
+    return {tone:"review", label:"Low space", count};
+  return {tone:"ok", label:"Healthy", count};
+}
+function swarmHealth() {
+  const states = reports.map(r => health.get(r).tone);
+  if (!states.some(t => t !== "quiet")) return {tone:"quiet", label:"No live reports"};
+  if (states.includes("error")) return {tone:"error", label:"Critical"};
+  if (states.some(t => t !== "ok")) return {tone:"review", label:"Attention"};
+  return {tone:"ok", label:"Healthy"};
+}
+function healthLabel({tone,label}) {
+  return '<b class="swarm-health health-' + tone + '">' + label + '</b>';
+}
 function issueGroups() {
   const groups = [];
   for (const r of reports) {
@@ -288,7 +312,7 @@ function issueGroups() {
     for (const [kind,items] of byKind) {
       const key = JSON.stringify([r.data?.id || r.label,kind]);
       if (kind === "Transfer errors") items.sort((a,b) => (b.f.needBytes || 0)-(a.f.needBytes || 0));
-      const tone = !items.length || kind === "Unknown" ? "quiet" : kind === "Local changes" ? "review" : "error";
+      const tone = issueTone(kind);
       groups.push({r,key,kind,items,tone,heading:items.length > 1 ? pluralIssue(kind) : kind});
     }
   }
@@ -507,12 +531,13 @@ function swarmPreview() {
     const icon = !dense && item.type !== "Unknown" ?
       '<g transform="scale(2) translate(-10.5 -10.5)">' + deviceIcon(item.type) + '</g>' : '';
     return '<g transform="translate(' + x + ' ' + y + ')" class="vertex' +
-      (direct ? ' direct' : '') + (direct && stale(item.report) ? ' quiet' : '') +
+      (direct ? ' direct health-' + health.get(item.report).tone : '') + (direct && stale(item.report) ? ' quiet' : '') +
       '"><circle class="halo" r="' + (r+8) + '"/><circle class="core" r="' + r + '"/>' + icon + '</g>';
   }).join("");
+  const state = swarmHealth();
   const summary = quantity(positions.size,"device") + " · " + quantity(live,"live connection");
-  return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + summary + '">' +
-    '<div class="line"><span>' + summary + '</span>' + fa("chevron-right") + '</div>' +
+  return '<a class="swarm-preview" href="#devices" aria-label="Open swarm in Devices, ' + state.label + ', ' + summary + '">' +
+    '<div class="line">' + healthLabel(state) + '<span>' + summary + '</span>' + fa("chevron-right") + '</div>' +
     '<svg class="mini-map" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-hidden="true">' +
     paths + nodes + '</svg></a>';
 }
@@ -530,16 +555,18 @@ function swarm(known, visible) {
     const [x,y] = positions.get(item.id);
     const direct = !!item.report;
     const r = direct ? 21 : 15;
+    const state = health.get(item.report);
+    const description = esc(versionText(item)) + (state ? ' · ' + state.label : '');
     const inactive = direct ? stale(item.report) : !item.links.length;
     const label = item.name.length > 21 ? item.name.slice(0,19) + '…' : item.name;
     const span = Math.min(163, Math.max(56, label.length*7.7+16));
     const name = esc(item.name);
     return '<g transform="translate(' + x + ' ' + y + ')" class="vertex' +
-      (direct ? ' direct' : '') + (inactive ? ' quiet' : '') + (!priority(item) ? ' faint' : '') +
+      (direct ? ' direct health-' + state.tone : '') + (inactive ? ' quiet' : '') + (!priority(item) ? ' faint' : '') +
       '" role="button" tabindex="0" data-device="' + esc(item.id) + '" aria-pressed="' +
       (selected === item) + '" aria-label="' + name + ', ' + item.type + ', ' + item.origin + ', ' +
-      esc(versionText(item)) + '"><title>' + name + ' · ' + item.type + ' · ' + item.origin +
-      ' · ' + esc(versionText(item)) + ' · ' + esc(item.id.slice(0,7)) +
+      description + '"><title>' + name + ' · ' + item.type + ' · ' + item.origin +
+      ' · ' + description + ' · ' + esc(item.id.slice(0,7)) +
       '</title><circle class="halo" r="' + (r+5) + '"/><circle class="core" r="' + r + '"/>' +
       '<svg x="-10.5" y="-10.5" width="21" height="21">' + deviceIcon(item.type) + '</svg>' +
       '<rect x="' + (-span/2) + '" y="' + (r+4) + '" width="' + span + '" height="21" rx="6"/>' +
@@ -547,7 +574,7 @@ function swarm(known, visible) {
   }).join("");
   return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div><h2>' +
     (selected ? esc(selected.name) : "Swarm") + '</h2>' +
-    (selected ? '<span>' + esc(versionText(selected)) + '</span>' : '') + '<span>' + live +
+    (selected ? '<span>' + esc(versionText(selected)) + '</span>' : healthLabel(swarmHealth())) + '<span>' + live +
     (live === 1 ? ' live connection' : ' live connections') + '</span></div><div>' +
     (selected ? typeEditor(selected) + '<button data-reset>Show all</button>' : '') +
     '<button data-known aria-pressed="' + includeKnown + '">Include inactive peers</button></div></div>' +
@@ -871,6 +898,7 @@ function focusDrive(key) {
 function render() {
   const focused = document.activeElement;
   const focusedId = rows[focused.dataset.pin]?.id;
+  health = new Map(reports.map(r => [r,reportHealth(r)]));
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
   $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";

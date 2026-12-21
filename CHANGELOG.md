@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- The swarm maps in Overview and Devices show overall health and mark devices with errors or warnings.
+
 - Overview shows a compact swarm map with device and live connection counts. Select it to open the interactive graph in Devices.
 
 - See and search Syncthing versions in Devices. Offline devices show the last version this browser saw.

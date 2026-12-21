@@ -53,6 +53,14 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .vertex.direct .core {fill:#8ac6ff}
 .vertex.quiet .core {fill:#91a7b6}
 .vertex.quiet .halo {fill:#223e52}
+.health-ok {--health:#62dfc6}
+.health-error {--health:#ff9288}
+.health-review {--health:#ffca76}
+.health-quiet {--health:#bed4e0}
+.swarm-health {display:flex; align-items:center; gap:6px; color:var(--health); font-size:13px; white-space:nowrap}
+.swarm-health::before {content:""; width:8px; height:8px; border-radius:50%; background:currentColor}
+.vertex:is(.health-error,.health-review) .halo {stroke:var(--health); stroke-width:2px}
+.mini-map .vertex:is(.health-error,.health-review) .halo {stroke-width:5px}
 .vertex>rect {fill:#102c40}
 .vertex text {font-size:13px; font-weight:600; fill:white}
 .vertex.faint {opacity:.3}
