@@ -199,6 +199,7 @@ def run_reporter(options):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Observatory {__version__}")
     parser.add_argument("mode", choices=["view", "report", "install"], nargs="?", default="view")
     parser.add_argument("--once", action="store_true", help="Publish one report and exit")
     parser.add_argument("--port", type=int, default=8765)

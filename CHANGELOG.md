@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Run `syncthing-observatory --version` to check the installed version without starting the dashboard.
+
 - Observatory is available under the MIT License. Bundled Font Awesome icons retain their CC BY 4.0 license.
 
 ### Changed
