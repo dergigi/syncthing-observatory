@@ -206,7 +206,7 @@ def collect(api, publishing=False, label=None):
         reporting.publish(outgoing[0], data, label or names.get(me) or me[:7])
         return dict(checked=data["checked"])
     # These descriptors stay inside the local viewer process.
-    incoming = [({"path":config["path"]}, peer, names.get(peer) or peer[:7])
+    incoming = [({"path":config["path"]}, peer, (names.get(peer) or peer[:7]) if peer else None)
                 for config, role, peer in channels if role in ("receive", "shared")]
     return dict(local=data, incoming=incoming)
 
