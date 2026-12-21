@@ -2,11 +2,20 @@
 const diskMap = (() => {
   const palette = ["#28c5ac","#61affd","#af97ff","#ffaf68","#f37898","#f7d362","#8fd88e","#5acddd","#ba87c4"];
   const modes = [...document.querySelectorAll("#storage-mode button")];
+  const volumeKey = (device,id) => JSON.stringify([device,id]);
   const tau = 2 * Math.PI;
   let key, volumes, current, roots, choice, scan, trail = [], nodes, active = true;
-  modes.forEach((button,i) => button.onclick = () => {
+  function setMode(i) {
     active = i === 0;
-    modes.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    modes.forEach((b,j) => b.setAttribute("aria-pressed", String(j === i)));
+  }
+  function open(target) {
+    key = target;
+    reset();
+    setMode(0);
+  }
+  modes.forEach((button,i) => button.onclick = () => {
+    setMode(i);
     render();
   });
   const point = (r,a) => [250 + r*Math.sin(a), 250 - r*Math.cos(a)].join(",");
@@ -40,9 +49,8 @@ const diskMap = (() => {
   const percent = (n,total) => total ? (100*n/total).toFixed(1) + "%" : "—";
   function pickVolume() {
     volumes = reports.flatMap((r,source) => Object.entries(r.data?.volumes || {}).map(([id,v]) =>
-      ({id,v,r,source,key:JSON.stringify([r.data.id,id])})));
-    const found = volumes.find(v => v.key === key);
-    if (found) return found;
+      ({id,v,r,source,key:volumeKey(r.data.id,id)})));
+    if (key) return volumes.find(v => v.key === key);
     if (!volumes.length) return null;
     const fullest = [...volumes].sort((a,b) => a.v.free/a.v.total-b.v.free/b.v.total)[0];
     key = fullest.key;
@@ -62,7 +70,8 @@ const diskMap = (() => {
     if (!button) return;
     const d = button.dataset;
     if (d.volume != null) {
-      key = volumes[d.volume].key;
+      key = d.volume;
+      if (history.state?.drive) history.replaceState({drive:key}, "");
       reset();
     } else if (d.up != null) {
       if (d.up === "root" || !trail.length) reset();
@@ -167,18 +176,22 @@ const diskMap = (() => {
   function draw() {
     current = pickVolume();
     const holder = $("#content");
-    if (!current) { holder.innerHTML = empty("Waiting for volume reports."); return; }
-    const bar = '<div class="volume-bar">' + volumes.map(({v,r,key:k},i) =>
-      '<button data-volume="' + i + '" aria-pressed="' + (k === key) + '"><strong>' + esc(r.label) +
+    const bar = '<div class="volume-bar">' + volumes.map(({v,r,key:k}) =>
+      '<button data-volume="' + esc(k) + '" aria-pressed="' + (k === key) + '"><strong>' + esc(r.label) +
       '</strong><span>' + volumeName(v) + '</span><small>' + bytes(v.free) + ' free of ' + bytes(v.total) +
       '</small>' + meter(1-v.free/v.total,v.free/v.total<.05?"low":"","Space used or reserved") + '</button>').join("") + '</div>';
-    const html = bar + mapMarkup();
-    if (holder.querySelector(".map-frame") && holder.lastMap === html) return;
+    const html = bar + (current ? mapMarkup() : empty(key ? "Selected drive unavailable." : "Waiting for volume reports."));
+    const previous = $(".volume-bar");
+    if (previous && holder.lastMap === html) return;
     holder.lastMap = html;
-    const top = $(".slice-list")?.scrollTop || 0, left = $(".volume-bar")?.scrollLeft || 0;
+    const top = $(".slice-list")?.scrollTop || 0, left = previous?.scrollLeft || 0;
+    const focused = document.activeElement.dataset.volume;
+    const reveal = !previous?.querySelector("[aria-pressed=true]");
     holder.innerHTML = html;
-    $(".slice-list").scrollTop = top;
+    if (current) $(".slice-list").scrollTop = top;
     $(".volume-bar").scrollLeft = left;
+    if (reveal) $('.volume-bar [aria-pressed=true]')?.scrollIntoView({block:"nearest",inline:"center"});
+    if (focused) $('[data-volume="' + CSS.escape(focused) + '"]')?.focus({preventScroll:true});
   }
   function highlight(e) {
     if (!active || !current || view !== 1 || !$(".hub")) return;
@@ -197,5 +210,5 @@ const diskMap = (() => {
   }
   document.addEventListener("pointerover",highlight);
   document.addEventListener("focusin",highlight);
-  return {render:draw,click,get enabled(){return active;}};
+  return {render:draw,click,open,volumeKey,get enabled(){return active;}};
 })();

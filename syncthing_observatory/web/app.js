@@ -117,13 +117,16 @@ const folder = row => '<button class="folder" data-index="' + row.index + '">' +
 const empty = text => '<p class="empty">' + text + '</p>';
 const volumeKind = v => v.internal == null ? "" : v.internal ? "Internal" : "External";
 const volumeName = v => esc([volumeKind(v), v.name].filter(Boolean).join(" · ") || "Volume");
-function disk(v) {
+function disk(v, report, id) {
   const low = v.total > 0 && v.free / v.total < .05;
   const kind = volumeKind(v);
   const detail = [kind, low && '<strong>Low space</strong>'].filter(Boolean).join(" · ");
   return '<div class="disk' + (low ? ' low' : '') + '">' + fa("hard-drive") +
     '<div><h3>' + esc(v.name || "Volume") + '</h3>' + (detail ? '<small>' + detail + '</small>' : '') + '</div>' +
     '<div class="disk-size"><b>' + bytes(v.free) + ' free</b><small>of ' + bytes(v.total) + '</small></div>' +
+    (report ? '<button class="open-drive" data-drive="' + esc(diskMap.volumeKey(report.data.id,id)) +
+      '" aria-label="Open ' + volumeName(v) + ' on ' + esc(report.label) + ' in Storage">' +
+      fa("chevron-right") + '</button>' : '') +
     (v.total > 0 ? meter(1 - v.free / v.total, low ? "low" : "", volumeName(v) + " space used or reserved") : "") +
     '</div>';
 }
@@ -142,7 +145,7 @@ function source(r) {
     (d ? '<p class="source-meta"><span>' + quantity(folders.length,"folder") + ' · ' +
       quantity(Object.values(d.links).filter(Boolean).length,"connection") + '</span><time>' +
       (stale(r) ? new Date(r.updated*1000).toLocaleString() : time(r.updated)) + '</time></p>' +
-      Object.values(d.volumes).map(disk).join("") : "") +
+      Object.entries(d.volumes).map(([id,v]) => disk(v,r,id)).join("") : "") +
     (d && r.error ? '<p class="source-error">' + esc(r.error) + '</p>' : '') + '</article>';
 }
 function progress(f) {
@@ -783,6 +786,9 @@ function detail() {
     ([...peers.entries()].map(([id,p]) => '<div class="row"><b>' + esc(p.name) + '</b> · ' +
       esc(id.slice(0,7)) + '<p>' + p.observations.join("<br>") + '</p></div>').join("") || empty("No additional peers."));
 }
+function focusDrive(key) {
+  $('#sources [data-drive="' + CSS.escape(key) + '"]')?.focus({preventScroll:true});
+}
 function render() {
   const focused = document.activeElement;
   const focusedId = rows[focused.dataset.pin]?.id;
@@ -792,6 +798,7 @@ function render() {
   $("#sources").hidden = view !== 0 && view !== 2;
   $("#copy-guide").hidden = view !== 5;
   $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
+  if (focused.dataset.drive) focusDrive(focused.dataset.drive);
   if (focused.matches(".issue-link"))
     [...document.querySelectorAll(".issue-link")].find(a => a.href === focused.href)?.focus({preventScroll:true});
   const unique = new Map();
@@ -872,12 +879,24 @@ function showPage() {
   $("input").setAttribute("aria-label",prompt);
   nav.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === pages[view])));
   $("input").value = "";
+  const {drive, returnDrive, returnY} = history.state || {};
+  if (view === 1 && drive) diskMap.open(drive);
   render();
-  if (issueDevice) {
-    $("#title").focus({preventScroll:true});
+  if (issueDevice || (view === 1 && drive)) {
+    ($('.volume-bar [aria-pressed=true]') || $("#title")).focus({preventScroll:true});
     window.scrollTo(0, 0);
+  } else if (returnDrive && !$("#sources").hidden) {
+    focusDrive(returnDrive);
+    window.scrollTo(0, returnY);
   }
 }
+$("#sources").onclick = e => {
+  const drive = e.target.closest("[data-drive]")?.dataset.drive;
+  if (!drive) return;
+  history.replaceState({returnDrive:drive, returnY:window.scrollY}, "");
+  history.pushState({drive}, "", "#storage");
+  showPage();
+};
 nav.forEach(button => button.onclick = () => {
   location.hash = button.dataset.page;
 });
