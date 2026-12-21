@@ -31,7 +31,7 @@ Open a folder in **Overview** to compare its status across devices. Pin it to ke
 
 For connected peers, Syncthing estimates completion from its index. Even 100% can’t tell you whether you could restore a backup from that device. To see the peer’s own folder errors and disk readings, set up [synced reports](#optional-synced-reports).
 
-If a folder falls behind, check **Transfers** for remaining work and paused folders. Open **Issues** for details on errors and suggestions for what to check next. Make any changes in Syncthing itself.
+If a folder falls behind, check **Transfers** for remaining work and paused folders. **Issues** groups problems by device and cause. Select a group to see what to check, then open a folder to compare copies. For transfer errors, each bar shows the folder’s share of the pending bytes in the group. Make any changes in Syncthing itself.
 
 ## Devices
 

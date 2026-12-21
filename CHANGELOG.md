@@ -30,6 +30,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- The Issues view groups affected folders by problem and device. Select a group for guidance and open a folder to compare its copies. Transfer errors show the largest pending transfers first.
 - The new dome and orbit logo appears in the header, browser tab and README.
 
 - Renamed the app to Observatory for Syncthing. The command, package and configuration directory now use `syncthing-observatory`. Browser preferences start fresh.

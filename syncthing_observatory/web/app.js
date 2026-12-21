@@ -146,38 +146,137 @@ function storage() {
   return '<p>Only disks with accessible folder paths are listed. Nested folders can overlap. Red bars indicate less than 5% available.</p><br>' +
     '<div class="grid">' + cards.join("") + '</div>' + (cards.length ? '' : empty("No matching disks reported."));
 }
-const advice = {
-  "Low disk space":"Check free space on the folder and database volumes against Syncthing’s minimums.",
-  "Access denied":"Check the service account’s access to this volume.",
-  "Missing path":"Check the mount and configured path before creating a folder.",
-  "Missing marker":"Verify the correct disk is mounted and the folder marker is intact.",
-  "Local changes":"Compare local changes with a trusted copy before reverting anything.",
-  "Transfer errors":"Inspect failed items in the source’s Syncthing interface."
-};
-function activity(filtered) {
+function transfers(filtered) {
   const cards = [];
-  if (issueDevice && !reports.some(r => r.data?.id === issueDevice))
-    return empty("No report available for this device.");
   for (const r of reports) {
-    if (issueDevice && r.data?.id !== issueDevice) continue;
-    if (!r.data || stale(r)) {
-      if (view === 3 && matches(r.label)) cards.push('<article><h2>' + esc(r.label) + '</h2><p>' +
-        esc(r.error || "No recent report") + '</p></article>');
-      continue;
-    }
+    if (!r.data || stale(r)) continue;
     for (const row of filtered) {
       const f = r.data.folders[row.id];
-      if (!f || !(view === 2 ? isTransfer(f) || f.state === "paused" : hasIssue(f))) continue;
+      if (!f || !(isTransfer(f) || f.state === "paused")) continue;
       cards.push('<article><div class="line">' + folder(row) + status(f) + '</div><b>' +
-        esc(r.label) + '</b>' + progress(f) + '<p>' + (view === 3 ?
-          advice[f.issue] || "Check folder status in Syncthing." : f.state === "paused" ?
+        esc(r.label) + '</b>' + progress(f) + '<p>' + (f.state === "paused" ?
           "Syncthing is paused. External copies are not tracked." :
           count(f.localFiles) + ' files indexed here · ' + bytes(f.localBytes)) + '</p></article>');
     }
   }
   return cards.length ? '<div class="grid">' + cards.join("") + '</div>' :
-    empty(view === 2 ? "No matching transfers in current reports." : "No matching issues reported.");
+    empty("No matching transfers in current reports.");
 }
+
+// A report can describe many folders with the same problem. Keep the device
+// identity in the group key even when two devices have the same display name.
+const issueKinds = new Map([
+  ["Low disk space", ["M5 4h14l3 10v5H2v-5L5 4ZM2 14h20M6 17h1m3 0h1",
+    "Check free space on the folder’s disk and the disk that holds Syncthing’s database."]],
+  ["Transfer errors", ["M3 8h15l-4-4m4 4-4 4M3 16h10m-6-4-4 4 4 4M19 13v4m0 3h.01",
+    "Check the failed items in this device’s Syncthing interface for the cause of each error."]],
+  ["Access denied", ["M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2",
+    "Check that the account running Syncthing can access the folder and its disk."]],
+  ["Missing path", ["M9 19H3V5h7l2 3h9v4M15 15l6 6m0-6-6 6",
+    "Check that the drive is connected and mounted where Syncthing expects it. Verify the folder path before creating a new folder."]],
+  ["Missing marker", ["M11 19H3V5h7l2 3h9v4m-4 1v4m0 4h.01",
+    "Check that the correct disk is mounted, then look for the folder marker in the original folder."]],
+  ["Folder error", ["M12 3 2 21h20ZM12 10v4m0 3h.01",
+    "Open the affected folder in Syncthing on this device and check the error message."]],
+  ["Local changes", ["m14 6 4 4M4 20l5-1L21 7l-4-4L5 15zM13 20h8",
+    "Compare the local files with a trusted copy. Save any changes you want to keep before reverting them in Syncthing."]],
+  ["Unknown", ["M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01",
+    "Observatory couldn’t read the folder status. Check it in Syncthing if the next report still shows it as unknown."]],
+  ["Report unavailable", ["M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z",
+    "Check that the reporter is running and that Syncthing has delivered the latest report."]]
+]);
+const issueCompact = matchMedia("(max-width: 760px)");
+let chosenIssue = null;
+const quantity = (n, noun) => count(n) + " " + noun + (n === 1 ? "" : "s");
+const issueGlyph = path => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+function issueGroups() {
+  const groups = [];
+  for (const r of reports) {
+    if (issueDevice && r.data?.id !== issueDevice) continue;
+    const byKind = new Map();
+    if (!r.data || stale(r)) {
+      if (matches(r.label, r.error, "Report unavailable")) byKind.set("Report unavailable", []);
+    } else {
+      for (const row of rows) {
+        const f = r.data.folders[row.id];
+        if (!f || !hasIssue(f)) continue;
+        const kind = f.issue || "Unknown";
+        if (!matches(r.label, f.label, row.name, row.id, kind)) continue;
+        if (!byKind.has(kind)) byKind.set(kind, []);
+        byKind.get(kind).push({row,f});
+      }
+    }
+    for (const [kind,items] of byKind) {
+      const key = JSON.stringify([r.data?.id || r.label,kind]);
+      if (kind === "Transfer errors") items.sort((a,b) => (b.f.needBytes || 0)-(a.f.needBytes || 0));
+      const tone = !items.length || kind === "Unknown" ? "quiet" : kind === "Local changes" ? "review" : "error";
+      groups.push({r,key,kind,items,tone});
+    }
+  }
+  const order = [...issueKinds.keys()];
+  return groups.sort((a,b) => order.indexOf(a.kind)-order.indexOf(b.kind) ||
+    b.items.length-a.items.length || a.r.label.localeCompare(b.r.label));
+}
+function issueDetails({r,kind,items}) {
+  const advice = (issueKinds.get(kind) || issueKinds.get("Folder error"))[1];
+  if (!items.length) {
+    const why = r.error || (r.updated ? "Last report " + new Date(r.updated*1000).toLocaleString() : "Waiting for a report");
+    return '<p class="issue-hint">' + esc(why) + '</p><p>' + (disconnected ?
+      "Check the connection to Observatory." : r.local ? "Check that Syncthing is running on this computer." : advice) + '</p>';
+  }
+  const pending = kind === "Transfer errors" && items.every(({f}) => f.needBytes != null) ?
+    items.reduce((sum,{f}) => sum + f.needBytes, 0) : 0;
+  const list = items.map(({row,f}) => {
+    const detail = [];
+    if (f.pullErrors) detail.push(quantity(f.pullErrors, "error"));
+    if (f.needBytes) detail.push(bytes(f.needBytes) + (pending ? "" : " pending"));
+    const volume = r.data.volumes[f.volume];
+    if (kind === "Low disk space" && volume) detail.push(bytes(volume.free) + " free");
+    const share = pending && items.length > 1 ? '<span class="issue-share" aria-hidden="true">' +
+      meter(f.needBytes / pending,"","Share of pending bytes") + '</span>' : "";
+    return '<button class="issue-folder" data-index="' + row.index + '" data-issue-focus="folder-' + esc(row.id) + '">' +
+      issueGlyph("M3 6a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10H3z") +
+      '<span class="issue-label">' + esc(f.label || row.name) + '</span>' +
+      (detail.length ? '<small>' + detail.join(" · ") + share + '</small>' : '') +
+      issueGlyph("m9 6 6 6-6 6") + '</button>';
+  }).join("");
+  const total = pending ? '<span>' + bytes(pending) + ' pending</span>' : '';
+  return '<p class="issue-hint">' + advice + '</p><h3>' + quantity(items.length,"affected folder") + total + '</h3>' + list;
+}
+function issues() {
+  if (!reports.length) return empty(disconnected ? "Observatory disconnected." : "Waiting for reports…");
+  if (issueDevice && !reports.some(r => r.data?.id === issueDevice))
+    return empty("No report available for this device.");
+  const groups = issueGroups();
+  if (!groups.length) return $("input").value.trim() ?
+    '<div class="issue-empty">No matching issues. <button data-clear-issues>Clear search</button></div>' :
+    '<div class="issue-empty">' + issueGlyph("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6") +
+    'No issues in the current reports.</div>';
+  const compact = issueCompact.matches;
+  const overviewOnly = !issueDevice && groups.length > 1 && !$("input").value.trim();
+  const collapsed = compact && (chosenIssue === "" || overviewOnly);
+  const active = groups.find(g => g.key === chosenIssue) || (collapsed ? null : groups[0]);
+  const list = groups.map(g => {
+    const open = g === active;
+    const {r,key,kind,items,tone} = g;
+    const icon = issueGlyph((issueKinds.get(kind) || issueKinds.get("Folder error"))[0]);
+    const state = compact ? 'aria-expanded' : 'aria-pressed';
+    return '<div class="issue-group"><button class="issue-pick ' + tone + '" data-issue-focus="' + esc(key) +
+      '" data-issue="' + esc(key) + '" ' + state + '="' + open + '">' +
+      '<span class="issue-icon">' + icon + '</span><span class="issue-name"><b>' + esc(kind) +
+      '</b><small>' + esc(r.label) + '</small></span>' +
+      (items.length ? '<span class="issue-count" aria-label="' + quantity(items.length,"folder") + '">' + count(items.length) + '</span>' : '') +
+      issueGlyph("m9 6 6 6-6 6") + '</button>' +
+      (compact && open ? '<section class="issue-detail">' + issueDetails(g) + '</section>' : '') + '</div>';
+  }).join("");
+  const heading = '<div class="issue-list-title"><h2>Problem</h2><span>Folders</span></div>';
+  const panel = compact ? "" : '<section class="issue-detail"><div class="issue-heading"><h2>' +
+    esc(active.kind) + '</h2><span>' + esc(active.r.label) + '</span></div>' + issueDetails(active) + '</section>';
+  return '<div class="issue-board"><section class="issue-list" aria-label="Issues by device">' +
+    heading + list + '</section>' + panel + '</div>';
+}
+issueCompact.addEventListener("change", () => { if (view === 3) render(); });
 let chosenDevice = null, deviceGroup = -1;
 let includeKnown = false;
 const typeIcons = {
@@ -431,7 +530,7 @@ function render() {
   const live = reports.filter(r => r.data && !stale(r)).length;
   $("#live").className = reports.length && live === reports.length ? "ok" : "warn";
   $("#live").textContent = disconnected ? "Observatory disconnected" : live + " of " + reports.length + " sources live";
-  $("#sources").hidden = view === 1 || view === 4 || !!issueDevice;
+  $("#sources").hidden = view === 1 || view === 4 || view === 3;
   $("#sources").innerHTML = $("#sources").hidden ? "" : reports.map(source).join("");
   if (focused.matches(".issue-link"))
     [...document.querySelectorAll(".issue-link")].find(a => a.href === focused.href)?.focus({preventScroll:true});
@@ -464,7 +563,11 @@ function render() {
   const mapFocus = focused.closest(".network");
   const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
-  else $("#content").innerHTML = [overview, storage, activity, activity, devices][view](filtered);
+  else $("#content").innerHTML = [overview, storage, transfers, issues, devices][view](filtered);
+  if (view === 3 && focused.dataset.issueFocus) {
+    const key = CSS.escape(focused.dataset.issueFocus);
+    $('[data-issue-focus="' + key + '"]')?.focus({preventScroll:true});
+  }
   if ($(".network")) {
     const network = $(".network");
     network.scrollLeft = mapLeft ?? (network.scrollWidth-network.clientWidth)/2;
@@ -491,6 +594,11 @@ function showPage() {
   const [page, device] = location.hash.slice(1).split("/");
   view = Math.max(0, pages.indexOf(page));
   issueDevice = page === "issues" && device ? device : null;
+  chosenIssue = null;
+  $("main").classList.toggle("issues-view", view === 3);
+  const prompt = view === 3 ? "Find a problem, folder or device" : "Find folder or device";
+  $("input").placeholder = prompt;
+  $("input").setAttribute("aria-label",prompt);
   nav.forEach((b,i) => b.setAttribute("aria-pressed", String(i === view)));
   $("input").value = "";
   render();
@@ -504,6 +612,7 @@ nav.forEach((button,index) => button.onclick = () => {
 });
 window.onhashchange = showPage;
 $("input").oninput = () => {
+  if (view === 3) chosenIssue = null;
   if (view === 4) chosenDevice = null;
   render();
 };
@@ -535,6 +644,25 @@ window.addEventListener("storage", event => {
 });
 $("#content").onclick = e => {
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
+  if (e.target.closest("[data-clear-issues]")) {
+    chosenIssue = null;
+    $("input").value = "";
+    $("input").focus();
+    render();
+    return;
+  }
+  const pick = e.target.closest("[data-issue]");
+  if (pick) {
+    chosenIssue = pick.getAttribute("aria-expanded") === "true" ? "" : pick.dataset.issue;
+    render();
+    const current = $('[data-issue="' + CSS.escape(pick.dataset.issue) + '"]');
+    current?.focus({preventScroll:true});
+    if (current?.getAttribute("aria-expanded") === "true" &&
+        current.getBoundingClientRect().bottom > window.innerHeight - 170)
+      current.scrollIntoView({block:"start"});
+    else current?.scrollIntoView({block:"nearest"});
+    return;
+  }
   if (e.target.closest("[data-known]")) { includeKnown = !includeKnown; render(); return; }
   if (e.target.closest("[data-reset]")) {
     chosenDevice = null;
