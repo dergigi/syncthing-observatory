@@ -4,6 +4,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Changed
+
+- The footer pairs the Observatory logo and version with a GitHub link. It sits at the bottom of short pages and follows the content on longer ones.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

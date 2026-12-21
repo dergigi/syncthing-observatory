@@ -24,8 +24,8 @@
     --on-green:#082d2a; --green-hover:#8beed6; --drive-hover:#57dfc114; --backdrop:#020b14b8;
   }
 }
-body {margin:0; background:var(--page); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums}
-.wrap {width:min(1200px,93%); margin:auto}
+body {display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; margin:0; background:var(--page); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums}
+.wrap {width:min(1200px,93%); margin-inline:auto}
 header {background:#122b3d; color:white}
 .bar,.brand,nav,.line,.toolbar {display:flex; align-items:center; gap:12px}
 .bar,.line,.toolbar {justify-content:space-between}
@@ -178,11 +178,21 @@ h3 {font-size:15px}
 p,small {color:var(--muted); font-size:13px}
 article p {margin-top:5px}
 small {display:block; font-size:12px; font-weight:400}
-main.wrap {padding-bottom:32px}
-footer.wrap {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; border-top:1px solid var(--edge); padding:12px 0 20px; font-size:12px; color:var(--muted)}
-footer a {display:inline-flex; align-items:center; min-height:36px; gap:5px; color:inherit; text-decoration:none}
-footer a .fa {margin:0; font-size:10px}
-footer a:is(:hover,:focus-visible) {color:var(--green); text-decoration:underline; text-underline-offset:3px}
+main.wrap {flex:1; padding-bottom:24px}
+footer.wrap {display:flex; align-items:center; gap:18px; padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)); color:var(--muted); font-size:13px}
+footer::before {content:""; order:1; flex:1; height:1px; background:var(--edge)}
+.signature,footer a {display:inline-flex; align-items:center; gap:8px}
+.signature strong {color:var(--secondary); font-size:14px; letter-spacing:-.3px}
+.signature span {font-size:12px; font-variant-numeric:tabular-nums}
+footer a {order:2; min-height:44px; color:inherit; font-weight:550; text-decoration:none}
+footer a[data-icon]>.fa {margin:0; font-size:17px}
+footer a:is(:hover,:focus-visible) {color:var(--green)}
+footer a:focus-visible {outline:2px solid currentColor; outline-offset:3px; border-radius:4px}
+@media(max-width:480px) {
+  footer.wrap {gap:12px; padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .signature {gap:6px}
+  .signature img {width:23px; height:23px}
+}
 .status {position:relative; display:inline-flex; align-items:center; gap:6px; vertical-align:middle; font-size:12px; font-weight:600; color:var(--muted)}
 .status .fa {margin:0; font-size:15px}
 .status.good {color:var(--green)}
