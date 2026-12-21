@@ -49,7 +49,7 @@ Each device compares against its own index. Check differences in folder totals a
 
 Select the map in **Overview** to open **Devices**. Select a device to highlight its neighbors and see which folders they share. Select it again or choose **Show all** to reset the map.
 
-Red rings flag reported folder errors. Amber rings flag local changes, unknown folder status or disks with less than 5% free. Gray devices have no current report. **Healthy** means the available reports are current and show none of these problems. Peers without reporters can’t confirm their own health.
+**Needs attention** means a device reported an error or warning, or a report is unavailable. Red rings flag reported folder errors. Amber rings flag local changes, unknown folder status or disks with less than 5% free. Gray devices have no current report. **Healthy** means the available reports are current and show none of these problems. Peers without reporters can’t confirm their own health.
 
 A solid line means at least one device with a current report saw the connection. Dashed lines show which peers the selected device is configured to connect to. Turn on **Include inactive peers** to see other known devices. If neither end reports to Observatory, the map can’t tell whether they’re connected.
 

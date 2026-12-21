@@ -285,8 +285,7 @@ function reportHealth(report) {
 function swarmHealth() {
   const states = reports.map(r => health.get(r).tone);
   if (!states.some(t => t !== "quiet")) return {tone:"quiet", label:"No live reports"};
-  if (states.includes("error")) return {tone:"error", label:"Critical"};
-  if (states.some(t => t !== "ok")) return {tone:"review", label:"Attention"};
+  if (states.some(t => t !== "ok")) return {tone:"review", label:"Needs attention"};
   return {tone:"ok", label:"Healthy"};
 }
 function healthLabel({tone,label}) {
