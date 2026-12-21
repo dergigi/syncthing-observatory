@@ -122,6 +122,36 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .map-key span:nth-child(2):before {background:var(--link)}
 .map-key span:nth-child(n+3):before {width:23px; height:0; border-top:2px solid var(--link); border-radius:0; background:none}
 .map-key span:nth-child(4):before {border-top:2px dashed #d9af76}
+@media (prefers-color-scheme:light) {
+  .swarm,.swarm-preview {--link:var(--green); background-color:var(--surface); color:var(--ink); box-shadow:inset 0 0 0 1px var(--edge)}
+  .network,.swarm-preview {background-image:radial-gradient(circle,#dce7ed .8px,transparent 1px)}
+  .swarm-preview:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px var(--green)}
+  .swarm-top,.map-key {border-color:var(--edge)}
+  .swarm-top span,.map-key {color:var(--secondary)}
+  .swarm-top small {color:var(--green)}
+  .swarm-top button,.type-picker select {color-scheme:light; color:var(--ink); background:var(--surface); border-color:var(--input-edge)}
+  .swarm-top button:hover,.swarm-top button[aria-pressed=true] {background:var(--selected)}
+  .wire {stroke:#208f83}
+  .wire.configured {stroke:var(--amber)}
+  .vertex .halo {fill:#d0f1e9}
+  .vertex .core {fill:#5bd7bd}
+  .vertex.direct .halo {fill:#d9ebfc}
+  .vertex.direct .core {fill:#83c1fc}
+  .vertex.quiet .halo {fill:var(--quiet-bg)}
+  .vertex.quiet .core {fill:#bdcdd8}
+  .swarm .health-ok {--health:var(--green)}
+  :is(.swarm,.swarm-preview) .health-error {--health:var(--red)}
+  :is(.swarm,.swarm-preview) .health-review {--health:var(--amber)}
+  .swarm .health-quiet {--health:var(--muted)}
+  .vertex>rect {fill:var(--surface)}
+  .vertex text {fill:var(--ink)}
+  .vertex[aria-pressed=true] .halo,.vertex:hover .halo,.vertex:focus-visible .halo {stroke:var(--ink)}
+  .vertex:is(.health-error,.health-review)[aria-pressed=true] .halo {stroke:var(--health)}
+  .vertex[aria-pressed=true]>rect {fill:var(--ink)}
+  .vertex[aria-pressed=true] text {fill:var(--surface)}
+  .map-key span:before {background:var(--blue)}
+  .map-key span:nth-child(4):before {border-color:var(--amber)}
+}
 .device-filter {display:flex; flex-wrap:wrap; gap:5px; margin-bottom:15px}
 .device-filter button {padding:7px 12px; color:var(--muted); font-weight:500; font-size:13px; border-radius:8px}
 .device-filter b {margin-left:5px; color:var(--green)}
