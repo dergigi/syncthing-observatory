@@ -4,7 +4,7 @@
 - Maintain [CHANGELOG.md](CHANGELOG.md) using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Describe the user impact of notable changes in the same commit, under Unreleased. Group by Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty categories.
 - Use [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Keep initial development in 0.y.z. Document the public interface before 1.0.0. After 1.0.0, bump the major version for incompatible changes, minor for compatible additions or deprecations, patch for compatible fixes.
 - On release, move the pending entries to a newest-first section headed `## [X.Y.Z] - YYYY-MM-DD`, update comparison links, and start a fresh Unreleased section. Use Git tags of the form `vX.Y.Z`. Do not create a release for each commit.
-- Review the design with the owner before implementing the dashboard. The first version is read-only.
+- Keep the dashboard read-only. Verify changes in a browser with no writes to the connected services.
 
 ## Data boundary
 
