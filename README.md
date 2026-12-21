@@ -49,6 +49,8 @@ Select **View swarm** to open the map. Select a device to highlight its neighbor
 
 A solid line means at least one device with a current report saw the connection. Dashed lines show which peers the selected device is configured to connect to. Turn on **Include inactive peers** to see other known devices. If neither end reports to Observatory, the map can’t tell whether they’re connected.
 
+Search by Syncthing version in **Devices**. Your browser remembers the last version seen for each device.
+
 ### Device types
 
 Select a device on the map or in the list and use **Device type** to change its icon. Your browser remembers the choice by device ID, so you can rename the device without losing it.

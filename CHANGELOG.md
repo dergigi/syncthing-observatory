@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- See and search Syncthing versions in Devices. Offline devices show the last version this browser saw.
+
 - Reports include the local Syncthing version and versions advertised by connected peers. Older reports still work.
 
 - Run `syncthing-observatory install` to create or join the reports folder and start reporting at login on macOS and Linux with systemd. The README covers setup and the `--dry-run` preview.

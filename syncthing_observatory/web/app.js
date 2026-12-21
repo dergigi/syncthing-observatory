@@ -405,6 +405,42 @@ function typeEditor(item) {
     '</select></label><small>' + (typeWarning ? "Temporary · storage unavailable" :
       overrides.has(item.id) ? "Saved in this browser" : item.type + " · " + item.origin) + '</small>';
 }
+const versionKey = "syncthing-observatory.versions";
+const versionHistory = new Map();
+try {
+  for (const [id,entry] of Object.entries(JSON.parse(localStorage.getItem(versionKey) || "{}"))) {
+    if (typeof entry?.value === "string" && Number.isFinite(entry.at)) versionHistory.set(id,entry);
+  }
+} catch { /* Continue with observations from this page. */ }
+function rememberVersions() {
+  let changed = false;
+  for (const r of reports) {
+    if (!r.data || r.error) continue;
+    for (const [id,value] of Object.entries(r.data.versions || {})) {
+      if (!value || (id !== r.data.id && !r.data.links[id])) continue;
+      const previous = versionHistory.get(id);
+      if (previous && previous.at >= r.updated) continue;
+      versionHistory.set(id, {value, at:r.updated});
+      changed = true;
+    }
+  }
+  if (changed) {
+    try { localStorage.setItem(versionKey,JSON.stringify(Object.fromEntries(versionHistory))); }
+    catch { /* History remains available until reload. */ }
+  }
+}
+function versionFor(id) {
+  const sources = reports.filter(r => r.data?.versions?.[id] && !stale(r) &&
+    (r.data.id === id || r.data.links[id]));
+  const source = sources.find(r => r.data.id === id) || sources.sort((a,b) => b.updated-a.updated)[0];
+  if (source) return {value:source.data.versions[id], last:false};
+  const previous = versionHistory.get(id);
+  return {value:previous?.value || "", last:!!previous};
+}
+function versionText(item) {
+  const {value,last} = item.version;
+  return !value ? "Version unknown" : (last ? "Last seen · " : "") + value;
+}
 function swarm(known, visible) {
   const selected = known.get(chosenDevice);
   const links = new Map(), adjacent = new Set();
@@ -471,15 +507,17 @@ function swarm(known, visible) {
     return '<g transform="translate(' + x + ' ' + y + ')" class="vertex' +
       (direct ? ' direct' : '') + (inactive ? ' quiet' : '') + (!priority(item) ? ' faint' : '') +
       '" role="button" tabindex="0" data-device="' + esc(item.id) + '" aria-pressed="' +
-      (selected === item) + '" aria-label="' + name + ', ' + item.type + ', ' + item.origin + '"><title>' +
-      name + ' · ' + item.type + ' · ' + item.origin + ' · ' + esc(item.id.slice(0,7)) +
+      (selected === item) + '" aria-label="' + name + ', ' + item.type + ', ' + item.origin + ', ' +
+      esc(versionText(item)) + '"><title>' + name + ' · ' + item.type + ' · ' + item.origin +
+      ' · ' + esc(versionText(item)) + ' · ' + esc(item.id.slice(0,7)) +
       '</title><circle class="halo" r="' + (r+5) + '"/><circle class="core" r="' + r + '"/>' +
       '<svg x="-10.5" y="-10.5" width="21" height="21">' + deviceIcon(item.type) + '</svg>' +
       '<rect x="' + (-span/2) + '" y="' + (r+4) + '" width="' + span + '" height="21" rx="6"/>' +
       '<text y="' + (r+19) + '" text-anchor="middle">' + esc(label) + '</text></g>';
   }).join("");
   return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div><h2>' +
-    (selected ? esc(selected.name) : "Swarm") + '</h2><span>' + live +
+    (selected ? esc(selected.name) : "Swarm") + '</h2>' +
+    (selected ? '<span>' + esc(versionText(selected)) + '</span>' : '') + '<span>' + live +
     (live === 1 ? ' live connection' : ' live connections') + '</span></div><div>' +
     (selected ? typeEditor(selected) + '<button data-reset>Show all</button>' : '') +
     '<button data-known aria-pressed="' + includeKnown + '">Include inactive peers</button></div></div>' +
@@ -496,7 +534,8 @@ function devicePanel(item) {
   const icon = '<span class="device-icon">' + deviceIcon(item.type) + '</span>';
   const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
     item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report at ") + time(report.updated) :
-    item.links.length ? "Connected peer" : "No connection observed") + '</p></div></div>';
+    item.links.length ? "Connected peer" : "No connection observed") +
+    '</p><p class="device-version">Syncthing · ' + esc(versionText(item)) + '</p></div></div>';
   const links = direct ? Object.entries(report.data.links).filter(([,on]) => on).map(([peer]) =>
     reports.find(r => r.data?.id === peer)?.label || report.data.names[peer] || peer.slice(0,7)) : item.links;
   const summary = direct ? (stale(report) ? "Last observed connections" : "Connected peers") :
@@ -560,7 +599,8 @@ function devices() {
     const labels = [...item.folders].map(id => rows.find(row => row.id === id)?.name);
     item.name = item.report?.label || [...item.names][0] || item.id.slice(0,7);
     Object.assign(item, classify(item));
-    if (!matches(...item.names, item.id, item.type, ...labels)) continue;
+    item.version = versionFor(item.id);
+    if (!matches(...item.names, item.id, item.type, versionText(item), ...labels)) continue;
     groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
   }
   const headings = ["Direct reports", "Connected peers", "Other known peers"];
@@ -576,8 +616,11 @@ function devices() {
       const state = item.report && stale(item.report) ? "old" : i === 2 ? "away" : "on";
       return '<button data-device="' + esc(item.id) + '" aria-pressed="' + (current === item) + '">' +
         '<span class="roster-icon">' + deviceIcon(item.type) + '<i class="presence ' + state + '"></i></span><span>' + esc(item.name) +
-        '<small>' + item.type + (item.origin === "Estimated" ? "?" : "") + ' · ' + esc(item.id.slice(0,7)) + '</small></span><b title="Shared folders">' +
-        item.folders.size + '</b></button>';
+        '<small>' + item.type + (item.origin === "Estimated" ? "?" : "") + ' · ' + esc(item.id.slice(0,7)) +
+        '</small></span><span class="roster-details"><span class="device-version' +
+        (item.version.last || !item.version.value ? ' muted' : '') + '">' + esc(versionText(item)) +
+        '</span><b title="Shared folders">' +
+        item.folders.size + '</b></span></button>';
     }).join("");
   }).join("");
   return (known.size ? swarm(known,visible) : '') + '<div class="device-filter">' + filters + '</div>' + (current ?
@@ -874,7 +917,7 @@ function showPage() {
   $("#loss-device").value = "";
   $("main").classList.toggle("copies-view", view === 5);
   $("main").classList.toggle("issues-view", view === 3);
-  const prompt = view === 3 ? "Find a problem, folder or device" : "Find folder or device";
+  const prompt = view === 4 ? "Find device, version or folder" : view === 3 ? "Find a problem, folder or device" : "Find folder or device";
   $("input").placeholder = prompt;
   $("input").setAttribute("aria-label",prompt);
   nav.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === pages[view])));
@@ -1045,6 +1088,7 @@ async function poll() {
     const result = await fetch("/api/snapshot", {headers:{"X-Observatory":"1"}, signal:AbortSignal.timeout(5000)});
     if (!result.ok) throw Error();
     reports = await result.json();
+    rememberVersions();
     disconnected = false;
   } catch {
     disconnected = true;
