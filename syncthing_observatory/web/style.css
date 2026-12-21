@@ -477,20 +477,34 @@ dialog h3 {margin-top:22px}
 #copy-guide a {color:var(--green); font-weight:600; text-underline-offset:3px; cursor:pointer}
 #copy-guide label {display:flex; align-items:center; gap:10px; margin-left:auto; font-weight:550}
 #loss-device {font:inherit; max-width:210px; padding:7px; color:var(--ink); background:var(--surface); border:1px solid var(--input-edge); border-radius:8px}
-.copies-view .zero {--tone:var(--red); --signal:#ff9288}
-.copies-view .one {--tone:var(--orange); --signal:#ffbf69}
-.copies-view .two {--tone:var(--blue); --signal:#8ac6ff}
-.copies-view .three {--tone:var(--green); --signal:#62dfc6}
-.copy-summary {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#102c40; color:white; border-radius:14px; padding:6px; gap:4px}
-.copy-band {min-width:0; padding-bottom:6px}
-.copy-band+.copy-band {border-left:1px solid #2a485c}
-.copy-band:has([aria-pressed=true]) {border-radius:8px; background:#214458; box-shadow:inset 0 0 0 1px var(--signal)}
+.copies-view .zero {--tone:var(--red)}
+.copies-view .one {--tone:var(--orange)}
+.copies-view .two {--tone:var(--blue)}
+.copies-view .three {--tone:var(--green)}
+.copy-summary {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--surface); box-shadow:inset 0 0 0 1px var(--edge); border-radius:14px; padding:6px; gap:4px}
+.copy-band {--signal:var(--tone); min-width:0; padding-bottom:6px}
+.copy-band+.copy-band {border:solid var(--edge); border-width:0 0 0 1px}
+.copy-band:has([aria-pressed=true]) {border-radius:8px; background:var(--subtle); box-shadow:inset 0 0 0 1px var(--signal)}
 .copy-band [data-copy-filter] {display:flex; align-items:baseline; gap:4px 8px; justify-content:space-between; flex-wrap:wrap; width:100%; min-height:44px; padding:12px; color:var(--signal); text-align:left; border-radius:8px}
-.copy-band [data-copy-filter] span {color:#c3d6e1; font-size:12px}
+.copy-band [data-copy-filter] span {color:var(--muted); font-size:12px}
 .folder-map {display:flex; flex-wrap:wrap; padding:0 6px; max-height:120px; overflow:auto; scrollbar-color:#678298 transparent}
 .folder-map button {width:30px; height:30px; display:grid; place-items:center; font-size:19px; color:var(--signal); border-radius:5px}
-.copy-band button:hover {background:#27485e; color:white}
-.copy-summary button:focus-visible {outline-color:white}
+.copy-band button:hover {background:var(--hover); color:var(--ink)}
+@media (prefers-color-scheme:dark) {
+  .copy-summary {background:#102c40; box-shadow:none}
+  .copy-band.zero {--signal:#ff9288}
+  .copy-band.one {--signal:#ffbf69}
+  .copy-band.two {--signal:#8ac6ff}
+  .copy-band.three {--signal:#62dfc6}
+  .copy-band+.copy-band {border-color:#2a485c}
+  @media(max-width:760px) {
+    .copy-band+.copy-band {border-color:#264456}
+  }
+  .copy-band:has([aria-pressed=true]) {background:#214458}
+  .copy-band [data-copy-filter] span {color:#c3d6e1}
+  .copy-band button:hover {background:#27485e; color:white}
+  .copy-summary button:focus-visible {outline-color:white}
+}
 .copy-filters {display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:11px 0; font-size:13px}
 .copy-filters button {display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:7px; font-weight:550; color:var(--secondary)}
 .copy-filters button .fa {opacity:.85}
@@ -548,7 +562,7 @@ dialog h3 {margin-top:22px}
   #loss-device {max-width:34vw; min-height:38px}
   .copy-summary {display:block}
   .copy-band {display:grid; grid-template-columns:102px 1fr; align-items:center; padding:0}
-  .copy-band+.copy-band {border-left:none; border-top:1px solid #264456}
+  .copy-band+.copy-band {border-width:1px 0 0}
   .copy-band [data-copy-filter] {display:grid; gap:1px; line-height:1.3; font-size:13px; padding:8px}
   .folder-map {padding:4px; max-height:108px}
   .folder-map button {width:28px; height:28px; font-size:16px}
