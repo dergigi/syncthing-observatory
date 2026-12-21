@@ -149,6 +149,89 @@ function activity(filtered) {
     empty(view === 2 ? "No matching transfers in current reports." : "No matching issues reported.");
 }
 let chosenDevice = null, deviceGroup = -1;
+let includeKnown = false;
+function swarm(known, visible) {
+  const selected = known.get(chosenDevice);
+  const links = new Map(), adjacent = new Set();
+  for (const r of reports) {
+    if (!r.data || stale(r)) continue;
+    const from = r.data.id;
+    for (const to of Object.keys(r.data.names)) {
+      if (from === to || !known.has(to)) continue;
+      const live = r.data.links[to];
+      const incident = from === chosenDevice || to === chosenDevice;
+      if (!live && !(incident && (includeKnown || (!selected?.report && !selected?.links.length)))) continue;
+      const key = JSON.stringify([from,to].sort());
+      if (!links.has(key) || live) links.set(key,{from,to,live,incident});
+      if (incident) adjacent.add(from === chosenDevice ? to : from);
+    }
+  }
+  const all = [...known.values()].sort((a,b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const sources = all.filter(x => x.report);
+  const peers = all.filter(x => !x.report && x.links.length);
+  const quiet = all.filter(x => !x.report && !x.links.length &&
+    (includeKnown || x === selected || ((deviceGroup === 2 || $("input").value.trim()) && visible.includes(x))));
+  const positions = new Map();
+  const width = Math.max(1000,Math.ceil(peers.length/2)*148,sources.length*110);
+  const height = Math.max(444,Math.ceil(peers.length/2)*77,sources.length*70);
+  function orbit(group,rx,ry,angle) {
+    group.forEach((item,i) => {
+      const theta = angle + 2*Math.PI*i/group.length;
+      positions.set(item.id,[width/2+rx*Math.cos(theta),height/2-9+ry*Math.sin(theta)]);
+    });
+  }
+  orbit(sources,sources.length === 1 ? 0 : width*.155,height*.195,
+    sources.length === 2 ? Math.PI : -Math.PI/2);
+  if (sources.length === 1) positions.set(sources[0].id,[width/2,height/2-9]);
+  orbit(peers,width/2-99,height/2-47,-Math.PI/2);
+  const columns = Math.floor(width/166);
+  quiet.forEach((item,i) => positions.set(item.id,
+    [(i%columns+.5)*width/columns,height+44+Math.floor(i/columns)*78]));
+  const fullHeight = height+Math.ceil(quiet.length/columns)*78+(quiet.length ? 18 : 0);
+  const filter = new Set(visible.map(item => item.id));
+  const edges = [...links.values()].sort((a,b) => Number(a.incident)-Number(b.incident));
+  const live = edges.filter(link => link.live && (!selected || link.incident)).length;
+  const paths = edges.map(({from,to,live,incident}) => {
+    if (!positions.has(from) || !positions.has(to)) return "";
+    const [x,y] = positions.get(from), [u,v] = positions.get(to);
+    const bend = (known.get(from).report && known.get(to).report) ? 0 : Math.abs(u-x) > width*.42 ? .26 : .115;
+    const path = 'M' + x + ' ' + y + ' Q' + ((x+u)/2+(y-v)*bend) + ' ' +
+      ((y+v)/2+(u-x)*bend) + ' ' + u + ' ' + v;
+    const dim = selected ? !incident : !filter.has(from) && !filter.has(to);
+    return '<path class="wire' + (dim ? ' faint' : incident ? ' linked' : '') +
+      (live ? '' : ' configured') + '" d="' + path + '"/>';
+  }).join("");
+  function priority(item) {
+    if (!selected) return Number(filter.has(item.id));
+    return item === selected ? 2 : Number(adjacent.has(item.id));
+  }
+  const nodes = all.filter(item => positions.has(item.id)).sort((a,b) => priority(a)-priority(b)).map(item => {
+    const [x,y] = positions.get(item.id);
+    const direct = !!item.report;
+    const r = direct ? 21 : 15;
+    const inactive = direct ? stale(item.report) : !item.links.length;
+    const label = item.name.length > 21 ? item.name.slice(0,19) + '…' : item.name;
+    const span = Math.min(163, Math.max(56, label.length*7.7+16));
+    const name = esc(item.name);
+    return '<g transform="translate(' + x + ' ' + y + ')" class="vertex' +
+      (direct ? ' direct' : '') + (inactive ? ' quiet' : '') + (!priority(item) ? ' faint' : '') +
+      '" role="button" tabindex="0" data-device="' + esc(item.id) + '" aria-pressed="' +
+      (selected === item) + '" aria-label="' + name + '"><title>' + name + ' · ' + esc(item.id.slice(0,7)) +
+      '</title><circle class="halo" r="' + (r+5) + '"/><circle class="core" r="' + r + '"/>' +
+      '<svg x="-10.5" y="-10.5" width="21" height="21">' + deviceIcon(direct) + '</svg>' +
+      '<rect x="' + (-span/2) + '" y="' + (r+4) + '" width="' + span + '" height="21" rx="6"/>' +
+      '<text y="' + (r+19) + '" text-anchor="middle">' + esc(label) + '</text></g>';
+  }).join("");
+  return '<section class="swarm" aria-label="Swarm connections"><div class="swarm-top"><div><h2>' +
+    (selected ? esc(selected.name) : "Swarm") + '</h2><span>' + live +
+    (live === 1 ? ' live connection' : ' live connections') + '</span></div><div>' +
+    (selected ? '<button data-reset>Show all</button>' : '') +
+    '<button data-known aria-pressed="' + includeKnown + '">Include inactive peers</button></div></div>' +
+    '<div class="network"><svg width="' + width + '" viewBox="0 0 ' + width + ' ' + fullHeight + '" aria-label="Select a device to highlight its connections">' +
+    paths + nodes + '</svg></div><div class="map-key"><span>Direct report</span><span>Peer</span>' +
+    '<span>Live connection</span>' + (edges.some(edge => !edge.live) ? '<span>Configured only</span>' : '') +
+    '<small>Only links seen by reporting devices are shown.</small></div></section>';
+}
 const deviceIcon = direct => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   (direct ? '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2"/>' :
     '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 8l-4 7m8-7 4 7M8 18h8"/>') + '</svg>';
@@ -209,8 +292,8 @@ function devices() {
   const groups = [[],[],[]];
   for (const item of known.values()) {
     const labels = [...item.folders].map(id => rows.find(row => row.id === id)?.name);
-    if (!matches(...item.names, item.id, ...labels)) continue;
     item.name = item.report?.label || [...item.names][0] || item.id.slice(0,7);
+    if (!matches(...item.names, item.id, ...labels)) continue;
     groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
   }
   const headings = ["Direct reports", "Connected peers", "Other known peers"];
@@ -230,7 +313,7 @@ function devices() {
         item.folders.size + '</b></button>';
     }).join("");
   }).join("");
-  return '<div class="device-filter">' + filters + '</div>' + (current ?
+  return (known.size ? swarm(known,visible) : '') + '<div class="device-filter">' + filters + '</div>' + (current ?
     '<div class="directory"><div class="roster">' + roster + '</div>' + devicePanel(current) + '</div>' :
     empty("No devices match this filter.")) +
     '<p class="device-note">Only direct reports appear in Overview. A peer without a connection here may be online elsewhere.</p>';
@@ -295,15 +378,22 @@ function render() {
   const mapVisible = view === 1 && diskMap.enabled;
   $("input").hidden = mapVisible;
   const rosterTop = $(".roster")?.scrollTop || 0;
+  const mapLeft = $(".network")?.scrollLeft;
+  const mapFocus = focused.closest(".network");
   const profileTop = $(".device-profile")?.scrollTop || 0;
   if (mapVisible) diskMap.render();
   else $("#content").innerHTML = [overview, storage, activity, activity, devices][view](filtered);
+  if ($(".network")) {
+    const network = $(".network");
+    network.scrollLeft = mapLeft ?? (network.scrollWidth-network.clientWidth)/2;
+  }
   if ($(".roster")) {
     $(".roster").scrollTop = rosterTop;
     $(".device-profile").scrollTop = profileTop;
     if (focused.dataset.device || focused.dataset.group) {
       const attr = focused.dataset.device ? "device" : "group";
-      $('[data-' + attr + '="' + CSS.escape(focused.dataset[attr]) + '"]')?.focus({preventScroll:true});
+      const scope = mapFocus ? ".network " : attr === "device" ? ".roster " : "";
+      $(scope + '[data-' + attr + '="' + CSS.escape(focused.dataset[attr]) + '"]')?.focus({preventScroll:true});
     }
   }
   if ($(".panel")) $(".panel").scrollLeft = scroll;
@@ -325,20 +415,50 @@ nav.forEach((button,index) => button.onclick = () => {
   location.hash = pages[index];
 });
 window.onhashchange = () => showPage(Math.max(0,pages.indexOf(location.hash.slice(1))));
-$("input").oninput = render;
+$("input").oninput = () => {
+  if (view === 4) chosenDevice = null;
+  render();
+};
+$("#content").onkeydown = e => {
+  if (view !== 4) return;
+  if (e.key === "Escape") { chosenDevice = null; render(); }
+  if (e.target.matches(".vertex") && ["Enter"," "].includes(e.key)) {
+    e.preventDefault();
+    e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+  }
+};
 $("#content").onclick = e => {
   if (view === 1 && diskMap.enabled) return diskMap.click(e);
+  if (e.target.closest("[data-known]")) { includeKnown = !includeKnown; render(); return; }
+  if (e.target.closest("[data-reset]")) {
+    chosenDevice = null;
+    deviceGroup = -1;
+    $("input").value = "";
+    render();
+    return;
+  }
   const peer = e.target.closest("[data-device]");
   const group = e.target.closest("[data-group]");
+  const onMap = peer?.closest(".network");
   if (peer || group) {
-    if (peer) chosenDevice = peer.dataset.device;
+    if (peer) chosenDevice = onMap && chosenDevice === peer.dataset.device ? null : peer.dataset.device;
+    if (onMap) { deviceGroup = -1; $("input").value = ""; }
     if (group) {
+      chosenDevice = null;
       deviceGroup = Number(group.dataset.group);
       if ($(".roster")) $(".roster").scrollTop = 0;
     }
     if ($(".device-profile")) $(".device-profile").scrollTop = 0;
     render();
-    if (peer && matchMedia("(max-width:680px)").matches) $(".device-profile").scrollIntoView({block:"start"});
+    if (onMap) {
+      const row = $('.roster [aria-pressed=true]');
+      if (row) $(".roster").scrollTop += row.getBoundingClientRect().top - $(".roster").getBoundingClientRect().top - 45;
+    } else if (peer) {
+      const node = $('.network [aria-pressed=true]');
+      const map = $(".network");
+      if (node) map.scrollLeft += node.getBoundingClientRect().left - map.getBoundingClientRect().left - map.clientWidth/2 + node.getBoundingClientRect().width/2;
+      if (map.getBoundingClientRect().top < 0) $(".swarm").scrollIntoView({block:"start"});
+    }
     return;
   }
   const pin = e.target.closest("[data-pin]");
