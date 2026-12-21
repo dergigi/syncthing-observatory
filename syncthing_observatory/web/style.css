@@ -264,6 +264,8 @@ progress.low {--fill:var(--low)}
 progress.transfer {--fill:var(--transfer)}
 .source-heading {display:flex; justify-content:space-between; align-items:flex-start; gap:9px}
 .source-heading>div,.source-meta {display:flex; align-items:center; flex-wrap:wrap; gap:0 9px; overflow-wrap:anywhere}
+.device-link {color:inherit; text-decoration:none}
+.device-link:hover,.device-link:focus-visible {color:var(--green); text-decoration:underline; text-underline-offset:3px}
 .source-heading .status {flex:none; min-height:27px; max-width:55%; overflow-wrap:anywhere}
 .source-heading .issue-link:focus-visible {outline:2px solid var(--red); outline-offset:3px}
 .source-meta {justify-content:space-between; margin:4px 0 12px; font-size:12px}

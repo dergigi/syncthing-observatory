@@ -197,7 +197,9 @@ function source(r) {
   const state = !d ? statusMark(r.error || "Connecting", r.error ? "bad" : "") :
     stale(r) ? statusMark("Stale") : bad ? issueLink(r, bad) : statusMark("Reporting", "good");
   const origin = r.local ? "Local" : stale(r) ? "Stale" : "Reporting";
-  return '<article><div class="source-heading"><div><h2>' + esc(r.label) + '</h2>' +
+  const name = d ? '<a class="device-link" href="#devices/' + encodeURIComponent(d.id) + '">' +
+    esc(r.label) + '</a>' : esc(r.label);
+  return '<article><div class="source-heading"><div><h2>' + name + '</h2>' +
     (d && r.label !== origin ? '<small>' + origin + '</small>' : '') + '</div>' + state + '</div>' +
     (d ? '<p class="source-meta"><span>' + quantity(folders.length,"folder") + ' · ' +
       quantity(Object.values(d.links).filter(Boolean).length,"connection") + '</span><time>' +
@@ -504,7 +506,7 @@ function issues() {
     heading + list + '</section>' + panel + '</div>';
 }
 issueCompact.addEventListener("change", () => { if (view === 3) render(); });
-let chosenDevice = null, deviceGroup = -1;
+let chosenDevice = null, deviceGroup = -1, revealDevice = false;
 let includeKnown = false;
 const typeIcons = {
   Server:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2"/>',
@@ -791,7 +793,7 @@ function devicePanel(item) {
       (f ? '<span>' + bytes(f.localBytes) + '</span>' + (stale(report) ? statusMark("Stale") : status(f)) :
         '<small>' + (notes.join(" · ") || "No estimate") + '</small>') + '</div>';
   }).join("");
-  return '<section class="device-profile"><div class="device-heading">' + identity +
+  return '<section class="device-profile" tabindex="-1"><div class="device-heading">' + identity +
     deviceId(id) + '</div>' +
     connections + '<div class="device-folders"><div class="line">' +
     sortButton(scope,"name","Shared folders (" + count(folders.size) + ")") +
@@ -840,6 +842,9 @@ function devices() {
   groups.forEach(group => group.sort((a,b) => a.name.localeCompare(b.name)));
   const visible = deviceGroup < 0 ? groups.flat() : groups[deviceGroup];
   const current = visible.find(item => item.id === chosenDevice) || visible[0];
+  if (chosenDevice && !known.has(chosenDevice) && location.hash.startsWith("#devices/"))
+    return reports.length ? '<p class="empty">Device unavailable. <button data-reset>Show all devices</button></p>' :
+      empty("Waiting for device reports…");
   const filters = ["All", "Direct", "Connected peers", "Other peers"].map((label,i) =>
     '<button data-group="' + (i-1) + '" aria-pressed="' + (deviceGroup === i-1) + '">' +
     label + ' <b>' + (i ? groups[i-1].length : groups.flat().length) + '</b></button>').join("");
@@ -1176,8 +1181,8 @@ function render() {
   $("#sources").innerHTML = preview ? preview.html + reports.map(source).join("") : "";
   if (focused.matches(".swarm-preview")) $(".swarm-preview")?.focus({preventScroll:true});
   if (focused.dataset.drive) focusDrive(focused.dataset.drive);
-  if (focused.matches(".issue-link"))
-    [...document.querySelectorAll(".issue-link")].find(a => a.href === focused.href)?.focus({preventScroll:true});
+  if (focused.matches(".source-heading a"))
+    [...document.querySelectorAll(".source-heading a")].find(a => a.href === focused.href)?.focus({preventScroll:true});
   const unique = new Map();
   for (const r of reports) for (const [id,f] of entries(r)) {
     const row = unique.get(id) || {id, name:f.label, words:[], active:false, size:null};
@@ -1230,6 +1235,15 @@ function render() {
   if ($(".roster")) {
     $(".roster").scrollTop = rosterTop;
     $(".device-profile").scrollTop = profileTop;
+    if (revealDevice) {
+      revealDevice = false;
+      revealRosterRow();
+      centerDeviceNode();
+      const profile = $(".device-profile");
+      profile.scrollTop = 0;
+      profile.focus({preventScroll:true});
+      (matchMedia("(max-width:680px)").matches ? profile : $(".device-filter")).scrollIntoView({block:"start"});
+    }
     if (focused.dataset.copyId)
       $('[data-copy-id="' + CSS.escape(focused.dataset.copyId) + '"]')?.focus({preventScroll:true});
     if (focused.dataset.device || focused.dataset.group) {
@@ -1253,6 +1267,21 @@ function updateSearchPrompt() {
   input.placeholder = (view === 5 || view === 2) && narrowSearch.matches ? "Search" : input.getAttribute("aria-label");
 }
 narrowSearch.addEventListener("change",updateSearchPrompt);
+function selectDevice(id) {
+  chosenDevice = id;
+  revealDevice = false;
+  if (location.hash.startsWith("#devices/"))
+    history.replaceState(null, "", id ? "#devices/" + encodeURIComponent(id) : "#devices");
+}
+function revealRosterRow() {
+  const row = $('.roster [aria-pressed=true]');
+  if (row) $(".roster").scrollTop += row.getBoundingClientRect().top - $(".roster").getBoundingClientRect().top - 45;
+}
+function centerDeviceNode() {
+  const node = $('.network [aria-pressed=true]');
+  const map = $(".network");
+  if (node) map.scrollLeft += node.getBoundingClientRect().left - map.getBoundingClientRect().left - map.clientWidth/2 + node.getBoundingClientRect().width/2;
+}
 function showPage() {
   const [page, device] = location.hash.slice(1).split("/");
   view = Math.max(0, pages.indexOf(page === "transfers" ? "activity" : page));
@@ -1270,9 +1299,10 @@ function showPage() {
   updateSearchPrompt();
   nav.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.page === pages[view])));
   $("input").value = "";
-  const {drive, returnDrive, returnY, openSwarm, returnSwarm} = history.state || {};
-  if (view === 4 && openSwarm) {
-    chosenDevice = null;
+  const {drive, returnDrive, returnY, openSwarm, returnSwarm, returnDevice} = history.state || {};
+  revealDevice = page === "devices" && !!device;
+  if (view === 4 && (openSwarm || revealDevice)) {
+    chosenDevice = device || null;
     deviceGroup = -1;
     includeKnown = false;
   }
@@ -1282,6 +1312,9 @@ function showPage() {
       document.activeElement.matches(".indicators a")) {
     ($('.volume-bar [aria-pressed=true]') || $("#title")).focus({preventScroll:true});
     window.scrollTo(0, 0);
+  } else if (view === 0 && returnDevice) {
+    [...document.querySelectorAll(".device-link")].find(a => a.hash === returnDevice)?.focus({preventScroll:true});
+    window.scrollTo(0, returnY);
   } else if (view === 0 && returnSwarm) {
     $(".swarm-preview")?.focus({preventScroll:true});
     window.scrollTo(0, returnY);
@@ -1291,11 +1324,12 @@ function showPage() {
   }
 }
 $("#sources").onclick = e => {
-  if (e.target.closest(".swarm-preview")) {
+  const device = e.target.closest(".device-link");
+  if (device || e.target.closest(".swarm-preview")) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    history.replaceState({returnSwarm:true, returnY:window.scrollY}, "");
-    history.pushState({openSwarm:true}, "", "#devices");
+    history.replaceState({returnDevice:device?.hash, returnSwarm:!device, returnY:window.scrollY}, "");
+    history.pushState({openSwarm:!device}, "", device?.hash || "#devices");
     showPage();
     return;
   }
@@ -1327,12 +1361,12 @@ $("#loss-device").onchange = e => {
 };
 $("input").oninput = () => {
   if (view === 3) chosenIssue = null;
-  if (view === 4) chosenDevice = null;
+  if (view === 4) selectDevice(null);
   render();
 };
 $("#content").onkeydown = e => {
   if (view !== 4 || e.target.matches("select")) return;
-  if (e.key === "Escape") { chosenDevice = null; render(); }
+  if (e.key === "Escape") { selectDevice(null); render(); }
   if (e.target.matches(".vertex") && ["Enter"," "].includes(e.key)) {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
@@ -1425,7 +1459,7 @@ $("#content").onclick = e => {
   }
   if (e.target.closest("[data-known]")) { includeKnown = !includeKnown; render(); return; }
   if (e.target.closest("[data-reset]")) {
-    chosenDevice = null;
+    selectDevice(null);
     deviceGroup = -1;
     $("input").value = "";
     render();
@@ -1435,23 +1469,20 @@ $("#content").onclick = e => {
   const group = e.target.closest("[data-group]");
   const onMap = peer?.closest(".network");
   if (peer || group) {
-    if (peer) chosenDevice = onMap && chosenDevice === peer.dataset.device ? null : peer.dataset.device;
+    if (peer) selectDevice(onMap && chosenDevice === peer.dataset.device ? null : peer.dataset.device);
     if (onMap) { deviceGroup = -1; $("input").value = ""; }
     if (group) {
-      chosenDevice = null;
+      selectDevice(null);
       deviceGroup = Number(group.dataset.group);
       if ($(".roster")) $(".roster").scrollTop = 0;
     }
     if ($(".device-profile")) $(".device-profile").scrollTop = 0;
     render();
     if (onMap) {
-      const row = $('.roster [aria-pressed=true]');
-      if (row) $(".roster").scrollTop += row.getBoundingClientRect().top - $(".roster").getBoundingClientRect().top - 45;
+      revealRosterRow();
     } else if (peer) {
-      const node = $('.network [aria-pressed=true]');
-      const map = $(".network");
-      if (node) map.scrollLeft += node.getBoundingClientRect().left - map.getBoundingClientRect().left - map.clientWidth/2 + node.getBoundingClientRect().width/2;
-      if (map.getBoundingClientRect().top < 0) $(".swarm").scrollIntoView({block:"start"});
+      centerDeviceNode();
+      if ($(".network").getBoundingClientRect().top < 0) $(".swarm").scrollIntoView({block:"start"});
     }
     return;
   }

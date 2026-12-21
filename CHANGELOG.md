@@ -6,6 +6,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Select a device name on an Overview card to open its profile and highlight its connections in Devices. Back returns to the card.
+
 - Copy the full Syncthing device ID from the icon beside its short ID in Devices.
 
 - Observatory follows your system’s light or dark theme, including changes while the page is open.
