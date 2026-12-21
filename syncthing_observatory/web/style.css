@@ -361,7 +361,6 @@ dialog h3 {margin-top:22px}
   .device-share>div {grid-column:1/-1}
   .device-share>small {grid-column:1/-1; text-align:left; padding-left:38px}
   .device-share>span:not(.status) {padding-left:38px}
-  nav {gap:10px; font-size:12px; justify-content:space-between}
   .bar {gap:5px}
   .brand {font-size:19px}
   td,th {min-width:145px; padding:10px}
@@ -502,11 +501,17 @@ dialog h3 {margin-top:22px}
   nav {gap:12px; font-size:13px; justify-content:space-between}
   nav button .fa {font-size:13px}
 }
-@media(max-width:600px) {
-  nav {display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; margin:4px 0 14px; font-size:13px}
-  nav button {padding:11px 0 9px; min-height:44px}
+@media(max-width:680px) {
+  nav {gap:0; margin:4px 0 14px}
+  nav button {flex:1 0 0; min-height:48px; padding:12px 0 9px}
+  nav button[aria-pressed=true] {flex:0 0 auto; padding-inline:12px}
+  nav [data-icon]>.fa {font-size:17px; margin:0}
+  nav [aria-pressed=true]>.fa {margin-right:7px}
+  nav [aria-pressed=false] span {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  nav button:focus-visible {outline:2px solid var(--green); outline-offset:-3px}
 }
 @media(max-width:370px) {
-  nav {font-size:12px; column-gap:2px}
-  nav [data-icon]>.fa {font-size:12px; margin-right:4px}
+  nav {font-size:12px}
+  nav button[aria-pressed=true] {padding-inline:3px}
+  nav [aria-pressed=true]>.fa {margin-right:4px}
 }

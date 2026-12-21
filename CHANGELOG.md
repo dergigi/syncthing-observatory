@@ -52,7 +52,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 - Folder pins, sync states, issue types and device controls now use Font Awesome icons.
 
-- All six tabs pair labels with Font Awesome icons. Search fields have a magnifying glass and a shorter prompt on narrow Redundancy screens.
+- All six tabs use Font Awesome icons. On phones, only the active tab shows its label so navigation fits on one row. Search fields have a magnifying glass and a shorter prompt on narrow Redundancy screens.
 
 - Redundancy puts the 3-2-1 link and device loss simulation below the folder list. Starting a simulation brings the preview into view.
 
