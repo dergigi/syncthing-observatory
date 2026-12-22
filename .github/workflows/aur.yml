@@ -1,10 +1,18 @@
 name: AUR package
 on:
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the latest stable release to the AUR
+        type: boolean
+        default: false
   push:
     branches: [master]
     paths:
       - 'packaging/aur/**'
+      - 'packaging/*aur*'
       - .github/workflows/aur.yml
 
 permissions:
@@ -12,6 +20,9 @@ permissions:
 
 jobs:
   package:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    outputs:
+      tag: ${{ steps.prepare.outputs.tag }}
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     timeout-minutes: 12
@@ -21,6 +32,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare the latest stable release
+        id: prepare
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          tag=$(python packaging/update_aur.py "$TAG")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Build and install on Arch
         run: |
           useradd -m builder
@@ -31,7 +50,8 @@ jobs:
           pacman -U --noconfirm syncthing-observatory-*.pkg.tar.zst
           desktop-file-validate /usr/share/applications/syncthing-observatory.desktop
           bash -n /usr/lib/syncthing-observatory/launch
-          syncthing-observatory --version
+          version=$(sed -n 's/^pkgver=//p' PKGBUILD)
+          test "$(syncthing-observatory --version)" = "Observatory $version"
           syncthing-observatory install --help
           python -c "from syncthing_observatory.server import ROOT, ASSETS; assert all((ROOT / 'web' / f).is_file() for f, _ in ASSETS.values())"
       - uses: actions/upload-artifact@v4
@@ -45,3 +65,36 @@ jobs:
             /home/builder/launch
             /home/builder/syncthing-observatory.desktop
             /home/builder/syncthing-observatory-viewer.service
+
+  publish:
+    needs: package
+    if: needs.package.outputs.tag != '' && (github.event_name == 'release' || (inputs.publish && github.ref == 'refs/heads/master'))
+    runs-on: ubuntu-latest
+    concurrency: aur-publish
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: aur-package
+          path: ${{ runner.temp }}/aur-package
+      - name: Publish verified files to AUR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.package.outputs.tag }}
+          AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          GIT_AUTHOR_NAME: Observatory release bot
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/aur-key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "${AUR_KEY:?Missing AUR publishing key}" > "$key"
+          unset AUR_KEY
+          echo 'aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN' > "$RUNNER_TEMP/aur-host"
+          export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/aur-host -i $key"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          bash packaging/publish_aur.sh "$RUNNER_TEMP/aur-package" "$TAG"

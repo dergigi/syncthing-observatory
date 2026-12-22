@@ -147,6 +147,12 @@ The Syncthing GUI must be reachable over TCP on IPv4 loopback. Observatory needs
 
 The local report refreshes about every 25 seconds. If a check fails, Observatory marks the previous report as stale. When a volume has no name, Observatory uses the last part of its mount path. Folder scans run only on this computer.
 
+## Package updates
+
+The [Homebrew tap](https://github.com/dergigi/homebrew-tap) checks for stable releases hourly. Publishing a stable GitHub release triggers the [AUR workflow](https://github.com/dergigi/syncthing-observatory/actions/workflows/aur.yml). It updates the recipe for that build, checks the installed version on Arch, and publishes the tested package files to the AUR. The publishing job requires the `AUR_SSH_PRIVATE_KEY` repository secret for a registered AUR key.
+
+To retry, run **AUR package** on `master` and select **Publish the latest stable release to the AUR**. Leave it unchecked for a build without publishing.
+
 ## Project notes
 
 Observatory follows [Semantic Versioning](https://semver.org/). Its public interface consists of the documented command-line options and the [shared report format](design/reporting.md). Both may change during 0.x development.
