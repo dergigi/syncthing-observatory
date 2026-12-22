@@ -2,8 +2,9 @@ name: AUR package
 on:
   workflow_dispatch:
   push:
+    branches: [master]
     paths:
-      - packaging/aur/PKGBUILD
+      - 'packaging/aur/**'
       - .github/workflows/aur.yml
 
 permissions:
@@ -16,18 +17,20 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Install build dependencies
-        run: pacman -Syu --noconfirm --needed git python-build python-installer python-setuptools python-wheel
+        run: pacman -Syu --noconfirm --needed git systemd desktop-file-utils python-build python-installer python-setuptools python-wheel
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Build and install on Arch
         run: |
           useradd -m builder
-          install -Dm644 -o builder -g builder packaging/aur/PKGBUILD /home/builder/PKGBUILD
+          install -m644 -o builder -g builder packaging/aur/* /home/builder/
           cd /home/builder
           runuser -u builder -- makepkg --noconfirm
           runuser -u builder -- makepkg --printsrcinfo > .SRCINFO
           pacman -U --noconfirm syncthing-observatory-*.pkg.tar.zst
+          desktop-file-validate /usr/share/applications/syncthing-observatory.desktop
+          bash -n /usr/lib/syncthing-observatory/launch
           syncthing-observatory --version
           syncthing-observatory install --help
           python -c "from syncthing_observatory.server import ROOT, ASSETS; assert all((ROOT / 'web' / f).is_file() for f, _ in ASSETS.values())"
@@ -39,3 +42,6 @@ jobs:
           path: |
             /home/builder/.SRCINFO
             /home/builder/PKGBUILD
+            /home/builder/launch
+            /home/builder/syncthing-observatory.desktop
+            /home/builder/syncthing-observatory-viewer.service

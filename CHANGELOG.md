@@ -4,6 +4,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- The AUR package includes an Observatory launcher. On Omarchy it opens the dashboard in its own web app window and starts the local viewer on demand.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added
