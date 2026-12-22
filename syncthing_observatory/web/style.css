@@ -170,7 +170,10 @@ nav button[aria-pressed=true] {border-color:var(--green); color:var(--green)}
 .roster-details {display:grid; justify-items:end; gap:3px; max-width:110px; text-align:right}
 .device-version {color:var(--green); font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
 .device-version.muted {color:var(--muted); font-weight:400}
-.identity .device-version {margin-top:4px}
+.device-versions {display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:4px; overflow:hidden}
+/* Clip the separator when the second version wraps to the left edge. */
+.device-versions p + p {position:relative}
+.device-versions p + p::before {content:"·"; position:absolute; left:-16px; width:16px; text-align:center}
 .roster-details .fa {font-size:11px; margin-right:5px; color:var(--icon)}
 .routes .fa,#detail h3 .fa {color:var(--icon)}
 .roster b {color:var(--muted); font-weight:500; font-size:13px}

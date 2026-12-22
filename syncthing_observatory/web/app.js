@@ -835,8 +835,8 @@ function devicePanel(item) {
   const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
     item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report · ") + relativeTime(report.updated) :
     item.links.length ? "Connected peer" : "No connection observed") +
-    '</p><p class="device-version">Syncthing · ' + esc(versionText(item)) + '</p>' +
-    '<p class="device-version">Observatory · ' + esc(observatoryVersion(item)) + '</p></div></div>';
+    '</p><div class="device-versions"><p class="device-version">Syncthing ' + esc(versionText(item)) + '</p>' +
+    '<p class="device-version">Observatory ' + esc(observatoryVersion(item)) + '</p></div></div></div>';
   const links = direct ? Object.entries(report.data.links).filter(([,on]) => on).map(([peer]) =>
     reports.find(r => r.data?.id === peer)?.label || report.data.names[peer] || peer.slice(0,7)) : item.links;
   const summary = direct ? (stale(report) ? "Last observed connections" : "Connected peers") :

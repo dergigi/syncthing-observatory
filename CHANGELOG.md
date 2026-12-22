@@ -6,6 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Device profiles show Syncthing and Observatory versions side by side when space allows.
 - Homebrew checks for new stable releases hourly. Stable releases now trigger an Arch build and AUR publication after the package passes installation checks.
 
 ## [0.5.0] - 2026-12-22
