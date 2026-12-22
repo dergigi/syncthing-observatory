@@ -8,6 +8,10 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 - The AUR package includes an Observatory launcher. On Omarchy it opens the dashboard in its own web app window and starts the local viewer on demand.
 
+### Changed
+
+- Report times and last-seen times now show how long ago a device checked in. Hover over a time to see the exact date and time.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

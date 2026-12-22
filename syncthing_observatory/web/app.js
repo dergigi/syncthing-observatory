@@ -87,7 +87,23 @@ const nav = [...document.querySelectorAll("nav button")];
 const esc = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const count = n => n == null ? "—" : n.toLocaleString();
-const time = n => new Date(n * 1000).toLocaleTimeString();
+const relativeFormat = new Intl.RelativeTimeFormat(undefined, {style:"short"});
+const ageUnits = [
+  ["year", 365 * 86400], ["month", 30 * 86400], ["day", 86400],
+  ["hour", 3600], ["minute", 60], ["second", 1]
+];
+function relativeTime(timestamp) {
+  const date = new Date(timestamp * 1000);
+  if (!Number.isFinite(timestamp) || !(date.getTime() > 0)) return "—";
+  const seconds = (Date.now() - date.getTime()) / 1000;
+  let label = "just now";
+  if (seconds >= 10) {
+    const [unit, size] = ageUnits.find(([,size]) => seconds >= size);
+    label = relativeFormat.format(-Math.floor(seconds / size), unit);
+  }
+  return '<time datetime="' + date.toISOString() + '" title="' + esc(date.toLocaleString()) +
+    '">' + esc(label) + '</time>';
+}
 function bytes(n) {
   if (n == null) return "—";
   const i = Math.max(0, Math.min(5, Math.floor(Math.log10(n || 1) / 3)));
@@ -235,8 +251,8 @@ function source(r) {
   return '<article><div class="source-heading"><div><h2>' + name + '</h2>' +
     (d && r.label !== origin ? '<small>' + origin + '</small>' : '') + '</div>' + state + '</div>' +
     (d ? '<p class="source-meta"><span>' + quantity(folders.length,"folder") + ' · ' +
-      quantity(Object.values(d.links).filter(Boolean).length,"connection") + '</span><time>' +
-      (stale(r) ? new Date(r.updated*1000).toLocaleString() : time(r.updated)) + '</time></p>' +
+      quantity(Object.values(d.links).filter(Boolean).length,"connection") + '</span>' +
+      relativeTime(r.updated) + '</p>' +
       Object.entries(d.volumes).map(([id,v]) => disk(v,r,id)).join("") : "") +
     (d && r.error ? '<p class="source-error">' + esc(r.error) + '</p>' : '') + '</article>';
 }
@@ -482,8 +498,8 @@ function issueGroups() {
 }
 function issueDetails({r,kind,items}) {
   if (!items.length) {
-    const why = r.error || (r.updated ? "Last report " + new Date(r.updated*1000).toLocaleString() : "Waiting for a report");
-    return '<p>' + esc(why) + '</p>';
+    const why = r.error ? esc(r.error) : r.updated ? "Last report " + relativeTime(r.updated) : "Waiting for a report";
+    return '<p>' + why + '</p>';
   }
   const pending = kind === "Transfer errors" && items.every(({f}) => f.needBytes != null) ?
     items.reduce((sum,{f}) => sum + f.needBytes, 0) : 0;
@@ -799,7 +815,7 @@ function devicePanel(item) {
   const icon = '<span class="device-icon' + (state ? ' health-' + state.tone : '') + '">' +
     deviceIcon(item.type) + (state ? '<span class="sr-only">' + esc(state.label) + '</span>' : '') + '</span>';
   const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
-    item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report at ") + time(report.updated) :
+    item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report · ") + relativeTime(report.updated) :
     item.links.length ? "Connected peer" : "No connection observed") +
     '</p><p class="device-version">Syncthing · ' + esc(versionText(item)) + '</p></div></div>';
   const links = direct ? Object.entries(report.data.links).filter(([,on]) => on).map(([peer]) =>
@@ -952,8 +968,7 @@ function peerObservations(id,observations) {
   const local = reports.find(r => r.local && r.data && !stale(r));
   const seen = Date.parse(local?.data.lastSeen?.[id]);
   if (groups.has("Not connected") && seen > 0 && seen <= Date.now()) {
-    const when = new Date(seen).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
-    lines.push("Last seen by " + esc(local.label) + " · " + esc(when));
+    lines.push("Last seen by " + esc(local.label) + " · " + relativeTime(seen / 1000));
   }
   return lines;
 }
@@ -1007,7 +1022,7 @@ function copyDetails(c) {
     const disk = r.data.volumes[f.volume];
     const info = [disk ? volumeName(disk) : "", f.localFiles != null ? count(f.localFiles) + " files" : "",
       f.localBytes != null ? bytes(f.localBytes) : "", f.needBytes ? bytes(f.needBytes) + " pending" : "",
-      r.updated ? new Date(r.updated*1000).toLocaleString() : ""].filter(Boolean).join(" · ");
+      r.updated ? relativeTime(r.updated) : ""].filter(Boolean).join(" · ");
     const totals = (c.differs || reason === "Index mismatch") && f.globalFiles != null && f.globalBytes != null ?
       '<small>Global index · ' + quantity(f.globalFiles,"file") + ' · ' + quantity(f.globalBytes,"byte") + '</small>' : "";
     return '<div class="copy-source"><div><b>' + esc(r.label) + '</b><small>' + info + '</small>' + totals + '</div>' +
@@ -1159,7 +1174,7 @@ function detail() {
       (f.state === "paused" ? "" : ' · ' +
        count(f.localFiles) + ' local files · ' + bytes(f.localBytes) + ' indexed · ' +
        bytes(f.needBytes) + ' needed · ' + count(f.needDeletes) + ' pending deletions') + '</p>' +
-       (stale(r) ? "Last report " + time(r.updated) : progress(f)) + '</div>');
+       (stale(r) ? "Last report " + relativeTime(r.updated) : progress(f)) + '</div>');
     if (stale(r)) continue;
     for (const [id,p] of Object.entries(f.peers)) {
       if (reports.some(other => other.data?.id === id && other.data.folders[row.id] && !stale(other))) continue;

@@ -329,7 +329,7 @@ progress.transfer {--fill:var(--transfer)}
 .source-heading .status {flex:none; min-height:27px; max-width:55%; overflow-wrap:anywhere}
 .source-heading .issue-link:focus-visible {outline:2px solid var(--red); outline-offset:3px}
 .source-meta {justify-content:space-between; margin:4px 0 12px; font-size:12px}
-.source-meta time {white-space:nowrap}
+time {white-space:nowrap}
 .source-error {margin-top:12px; color:var(--red); overflow-wrap:anywhere}
 .disk {display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:7px 10px; padding-top:12px; line-height:1.35}
 .source-meta + .disk {border-top:1px solid var(--edge)}
