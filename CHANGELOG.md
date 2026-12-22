@@ -4,6 +4,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
 
 - Device profiles show the Observatory version that produced each report. Search Devices by version to find peers running the same release.
@@ -72,7 +74,8 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 - Optional reporters share status through Syncthing. Use `syncthing-observatory install` on macOS or Linux with systemd. The viewer distinguishes stale reports from live observations.
 - The interface follows the system theme and reduced-motion preference. The footer links to GitHub and shows the running version.
 
-[Unreleased]: https://github.com/dergigi/syncthing-observatory/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/dergigi/syncthing-observatory/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/dergigi/syncthing-observatory/compare/v0.1.0...v0.2.0
