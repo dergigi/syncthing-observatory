@@ -68,10 +68,10 @@ Choose a device under **Simulate device loss** below the list to see which folde
 
 The three-copy target comes from the [3-2-1 backup rule](https://www.backblaze.com/learning-center/3-2-1-backup-strategy). Keep three copies including the original, on two types of media, with one copy offsite.
 
-Each device can contribute one copy per folder. A device’s own folder report takes precedence over peer estimates.
+Observatory counts at most one copy per device. A device’s own report takes priority over estimates.
 
-- **Solid drive** — A recent report shows an accessible disk, an idle folder with files, matching local and global file counts and byte totals, and no errors or pending work. Encrypted replicas don’t qualify as direct copies.
-- **Outlined drive** — A connected peer shares the folder back and shows exactly 100% completion with zero pending bytes, items or deletions. The observer must have a recent report and a nonempty folder index. Conflicting folder totals or incomplete readings from connected observers leave the peer unconfirmed.
+- A **solid drive** means the device recently reported a current copy. The disk is accessible and the folder is idle, with no errors or pending work. The folder contains files, and its file count and byte total match Syncthing’s global index. Encrypted replicas don’t count as direct copies.
+- An **outlined drive** means another device estimates the copy is complete. The peer must be connected and share the folder back. Every recent report on that connection must show a nonempty index, exactly 100% completion and no pending bytes, items or deletions. If totals disagree or a reading is incomplete, the peer stays unconfirmed.
 
 Expand a folder to see which device supplied each estimate. **Last seen** records contact with the local Syncthing instance, independent of any folder. These timestamps stay out of shared reports.
 
@@ -127,11 +127,13 @@ For manual setup, share an empty folder with ID `observatory` outside other shar
 
 ### What’s in a report?
 
-Each device updates its own JSON file about once a minute. **Reports omit API keys, passwords, file names, file contents, full paths and raw error messages.**
+Each reporter updates its own JSON file about once a minute. It records the time of the check along with these details.
 
-- **Devices** — report time, names, IDs, Syncthing versions and connection status
-- **Folders** — labels, IDs, sharing peers, sync modes, file counts, sizes, progress estimates and error categories
-- **Disks** — volume names, capacity, used space and free space
+- Device names and IDs, Syncthing versions and connection status
+- Folder labels and IDs, which devices share each folder, sync modes, file counts, sizes, progress estimates and error categories
+- Volume names, capacity, used space and free space
+
+Reports leave out API keys, passwords, file names, file contents, full paths and raw error messages.
 
 Only invite trusted devices. Everyone in the report share can see these details, even for folders they don’t sync. Anyone with write access can change any report.
 
