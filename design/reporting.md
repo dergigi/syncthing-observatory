@@ -27,3 +27,7 @@ The versioned JSON contains the collection time, device ID, display names, conne
 The viewer uses the collection timestamp, never the sync arrival time. A stale report may indicate a suspended machine, a stopped reporter, a sync failure or an unavailable API. It does not establish that the device is offline. If the share itself stops syncing, the latest failure may never arrive. Keep clocks synchronized and verify important events on the source.
 
 Report folders are excluded from normal folder summaries. Directory scans are available only on the viewer’s own device. Local preferences remain separate from shared reports.
+
+## Device types
+
+The viewer saves each shared choice in `device-types/<full-device-ID>.json` inside the `observatory` share. Each file contains a single choice such as `{"type":"Tablet"}`. Selecting Automatic removes that device’s file. Only Send & Receive viewers write these files. Receive Only viewers can override a shared choice in their browser. The reporter leaves choices alone.

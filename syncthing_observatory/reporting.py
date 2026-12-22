@@ -69,6 +69,11 @@ def publish(config, data, label):
     payload = json.dumps(dict(version=1, label=label, data=data), allow_nan=False).encode()
     if len(payload) > LIMIT:
         raise ValueError("Report exceeds size limit")
+    write_json(target, payload, replace)
+
+
+def write_json(target, payload, replace):
+    path = target.parent
     with tempfile.NamedTemporaryFile(dir=path, prefix=".syncthing.", suffix=".tmp",
                                      delete=False) as f:
         temp = Path(f.name)
@@ -152,16 +157,58 @@ def validate(raw, expected):
                 local=False, error=None, updated=checked)
 
 
+def read_json(path, limit):
+    check(not path.is_symlink() and path.is_file())
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    with os.fdopen(fd, "rb") as file:
+        check(stat.S_ISREG(os.fstat(fd).st_mode))
+        payload = file.read(limit + 1)
+    check(len(payload) <= limit)
+    return json.loads(payload)
+
+
+DEVICE_TYPES = ("Server", "NAS", "Laptop", "Desktop", "Computer", "Phone", "Tablet", "Unknown")
+
+
+def type_directory(config):
+    path = directory(config) / "device-types"
+    check(not path.is_symlink() and (not path.exists() or path.is_dir()))
+    return path
+
+
+def read_type(target):
+    value = read_json(target, 256)
+    check(isinstance(value, dict) and value.get("type") in DEVICE_TYPES)
+    return value["type"]
+
+
+def shared_types(config, identities):
+    path = type_directory(config)
+    result = {}
+    for identity in identities:
+        try:
+            result[identity] = read_type(path / (device(identity) + ".json"))
+        except (ValueError, OSError):
+            continue
+    return result
+
+
+def save_type(config, identity, value):
+    check(config["type"] == "sendreceive" and (value == "" or value in DEVICE_TYPES))
+    target = type_directory(config) / (device(identity) + ".json")
+    exists = os.path.lexists(target)
+    if exists:
+        read_type(target)  # Leave unrelated files and symlinks alone.
+    if value:
+        target.parent.mkdir(exist_ok=True)
+        write_json(target, json.dumps({"type": value}).encode(), exists)
+    elif exists:
+        target.unlink()
+
+
 def read_report(path, peer=None):
     try:
-        if path.is_symlink() or not path.is_file():
-            raise ValueError()
-        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
-        with os.fdopen(fd, "rb") as file:
-            check(stat.S_ISREG(os.fstat(fd).st_mode))
-            payload = file.read(LIMIT + 1)
-        check(len(payload) <= LIMIT)
-        return validate(json.loads(payload), peer)
+        return validate(read_json(path, LIMIT), peer)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError):
         return None
 

@@ -92,11 +92,11 @@ Search by Syncthing version in **Devices**. Your browser remembers the last vers
 
 ### Device types
 
-Select a device on the map or in the list and use **Device type** to change its icon. Your browser remembers the choice by device ID, so you can rename the device without losing it.
+Select a device on the map or in the list and choose **Device type**. With the `observatory` share set to **Send & Receive**, your choice follows the device ID across renames and syncs to other viewers. Choose **Automatic** to clear the shared choice.
 
-Choose **Automatic** to use your inventory if you have one. Otherwise, Observatory guesses from the device name. A question mark means it’s a guess. If the name is ambiguous, you’ll see Unknown.
+On **Receive Only** viewers, your choice applies to this browser. Choose **Automatic** to follow the shared choice again. Without a report share, your browser remembers your choices locally.
 
-You can keep an optional inventory in `~/.config/syncthing-observatory/device-types.json` outside the project. It maps full Syncthing IDs to `Server`, `NAS`, `Laptop`, `Desktop`, `Computer`, `Phone`, `Tablet` or `Unknown`. Use Computer if you’re unsure what kind it is. Observatory reads the file on each refresh.
+When there’s no choice for a device, Observatory guesses from its name. A question mark marks a guess. Ambiguous names show Unknown.
 
 ## Disk map
 

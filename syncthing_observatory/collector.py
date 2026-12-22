@@ -224,7 +224,7 @@ def collect(api, publishing=False, label=None):
     except OSError:
         pass
     # These descriptors stay inside the local viewer process.
-    incoming = [({"path":config["path"]}, peer, (names.get(peer) or peer[:7]) if peer else None)
+    incoming = [({"path":config["path"], "type":config["type"]}, peer, (names.get(peer) or peer[:7]) if peer else None)
                 for config, role, peer in channels if role in ("receive", "shared")]
     total = connections.get("total") or {}
     traffic = dict(sampled=sampled, started=system.get("startTime"),

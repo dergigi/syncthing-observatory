@@ -10,7 +10,12 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Changed
 
+- Device type choices now sync through the Observatory share. Receive Only viewers and viewers without a share can still choose icons locally. Set previous browser or inventory choices again in Devices.
 - Report times and last-seen times now show how long ago a device checked in. Hover over a time to see the exact date and time.
+
+### Removed
+
+- Observatory no longer reads the manual device inventory file.
 
 ## [0.4.0] - 2026-12-21
 

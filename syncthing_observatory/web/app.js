@@ -570,19 +570,22 @@ const typeIcons = {
   Unknown:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.1"/>'
 };
 const types = Object.keys(typeIcons);
-const typeKey = "syncthing-observatory.device-types";
+const typeKey = "syncthing-observatory.local-device-types";
 function loadTypes() {
   try {
     const saved = JSON.parse(localStorage.getItem(typeKey));
     return new Map(Object.entries(saved || {}).filter(([,type]) => types.includes(type)));
   } catch { return new Map(); }
 }
-let overrides = loadTypes(), typeWarning = false;
+let overrides = loadTypes(), savingType = null, typeError = null;
+function typeMode() {
+  return reports[0]?.typeMode || "local";
+}
 function classify(item) {
-  const manual = overrides.get(item.id);
+  const manual = typeMode() === "local" && overrides.get(item.id);
   if (manual) return {type:manual, origin:"This browser"};
-  const saved = reports.map(r => r.deviceTypes?.[item.id]).find(type => types.includes(type));
-  if (saved) return {type:saved, origin:"Inventory"};
+  const shared = reports[0]?.sharedTypes?.[item.id];
+  if (types.includes(shared)) return {type:shared, origin:"Shared"};
   const patterns = [
     ["Tablet", /\b(tablet|ipad\w*|galaxy tab)\b/],
     ["Phone", /\b(phone|iphone\w*|smartphone|pixel *(?:[0-9]\w*|fold)|galaxy [asz]\d+\w*)\b/],
@@ -597,11 +600,17 @@ function classify(item) {
   return guesses.length === 1 ? {type:guesses[0][0],origin:"Estimated"} : {type:"Unknown",origin:"Unclassified"};
 }
 function typeEditor(item) {
-  return '<label class="type-picker">Device type<select data-type-id="' + esc(item.id) + '">' +
+  const mode = typeMode();
+  const choice = mode === "local" ? overrides.get(item.id) : reports[0]?.sharedTypes?.[item.id];
+  const scope = mode === "shared" ? "Applies to swarm" : "This browser only";
+  const note = mode === "unavailable" ? "Share unavailable" :
+    savingType === item.id ? "Saving…" : typeError?.id === item.id ? typeError.message :
+    (choice ? "" : item.type + " · " + item.origin + " · ") + scope;
+  return '<label class="type-picker">Device type<select data-type-id="' + esc(item.id) +
+    '" data-mode="' + mode + '"' + (savingType || mode === "unavailable" ? " disabled" : "") + '>' +
     '<option value="">Automatic</option>' + types.map(type => '<option' +
-      (overrides.get(item.id) === type ? " selected" : "") + '>' + type + '</option>').join("") +
-    '</select></label><small>' + (typeWarning ? "Temporary · storage unavailable" :
-      overrides.has(item.id) ? "Saved in this browser" : item.type + " · " + item.origin) + '</small>';
+      (choice === type ? " selected" : "") + '>' + type + '</option>').join("") +
+    '</select></label><small>' + note + '</small>';
 }
 const versionKey = "syncthing-observatory.versions";
 const versionHistory = new Map();
@@ -1424,15 +1433,36 @@ $("#content").onkeydown = e => {
     e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
   }
 };
-$("#content").onchange = e => {
-  const id = e.target.dataset.typeId;
-  if (!id) return;
-  if (types.includes(e.target.value)) overrides.set(id,e.target.value);
-  else overrides.delete(id);
-  try {
-    localStorage.setItem(typeKey,JSON.stringify(Object.fromEntries(overrides)));
-    typeWarning = false;
-  } catch { typeWarning = true; }
+$("#content").onchange = async e => {
+  const {typeId:id, mode} = e.target.dataset;
+  if (!id || savingType) return;
+  if (mode !== typeMode()) return render();
+  const type = e.target.value;
+  typeError = null;
+  if (mode === "shared") {
+    savingType = id;
+    render();
+    try {
+      const result = await fetch("/api/device-type", {
+        method:"POST", headers:{"X-Observatory":"1","Content-Type":"application/json"},
+        body:JSON.stringify({id,type}), signal:AbortSignal.timeout(5000)
+      });
+      if (!result.ok) throw Error();
+      if (reports[0]?.sharedTypes) reports[0].sharedTypes[id] = type;
+    } catch {
+      typeError = {id,message:"Couldn’t save to share. Try again."};
+    } finally {
+      savingType = null;
+    }
+  } else if (mode === "local") {
+    if (type) overrides.set(id,type);
+    else overrides.delete(id);
+    try {
+      localStorage.setItem(typeKey,JSON.stringify(Object.fromEntries(overrides)));
+    } catch {
+      typeError = {id,message:"Temporary · storage unavailable"};
+    }
+  }
   render();
   $(".swarm [aria-pressed=true].vertex")?.focus({preventScroll:true});
 };

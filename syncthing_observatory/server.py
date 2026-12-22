@@ -11,10 +11,9 @@ import webbrowser
 from urllib.parse import parse_qs
 
 from . import __version__
-from .reporting import SHARED_ID, incoming_reports
+from .reporting import SHARED_ID, incoming_reports, save_type, shared_types
 
 ROOT = Path(__file__).resolve().parent
-DEVICE_TYPES = Path.home() / ".config" / "syncthing-observatory" / "device-types.json"
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/observatory.svg": ("observatory.svg", "image/svg+xml"),
           "/slices.js": ("slices.js", "text/javascript"),
@@ -118,28 +117,73 @@ def scan_tree(sources, query):
         SCAN_LOCK.release()
 
 
+def type_share(local):
+    return next((config for config, peer, _ in local.incoming if peer is None), None)
+
+
+def can_edit_types(local, config):
+    report = local.report
+    return (config["type"] == "sendreceive" and not report["error"]
+            and report["updated"] and time.time() - report["updated"] <= 65)
+
+
+def known_ids(reports):
+    ids = set()
+    for report in reports:
+        data = report["data"]
+        if data:
+            ids.add(data["id"])
+            ids.update(data["names"])
+            for folder in data["folders"].values():
+                ids.update(folder["peers"])
+    return ids
+
+
 def snapshot(sources):
-    """Attach private inventory types only to identities seen in each report."""
-    try:
-        inventory = json.loads(DEVICE_TYPES.read_text())
-    except (OSError, ValueError):
-        inventory = {}
-    if not isinstance(inventory, dict):
-        inventory = {}
-    reports = []
     local = sources[0]
     incoming = incoming_reports(local.incoming, (local.report["data"] or {}).get("id"))
-    for report in [local.report, *incoming]:
-        data = report["data"]
-        ids = set(data["names"]) | {data["id"]} if data else set()
-        types = {i: inventory[i] for i in ids if isinstance(inventory.get(i), str)}
-        reports.append(dict(report, deviceTypes=types))
+    reports = [dict(local.report), *incoming]
+    config = type_share(local)
+    if config:
+        try:
+            reports[0]["sharedTypes"] = shared_types(config, known_ids(reports))
+            reports[0]["typeMode"] = ("shared" if can_edit_types(local, config) else
+                                      "local" if config["type"] == "receiveonly" else "unavailable")
+        except (OSError, ValueError):
+            reports[0]["typeMode"] = "unavailable"
     return reports
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+    def do_POST(self):
+        host = "127.0.0.1:%s" % self.server.server_port
+        if (self.path != "/api/device-type" or self.headers.get("Host") != host
+                or self.headers.get("Origin") != "http://" + host
+                or self.headers.get("X-Observatory") != "1"
+                or self.headers.get_content_type() != "application/json"):
+            return self.send_error(403)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 512:
+                return self.send_error(400)
+            request = json.loads(self.rfile.read(size))
+            local = self.server.sources[0]
+            config = type_share(local)
+            if not config or not can_edit_types(local, config):
+                return self.send_error(403)
+            reports = [local.report, *incoming_reports(local.incoming, local.report["data"]["id"])]
+            if request["id"] not in known_ids(reports):
+                return self.send_error(400)
+            save_type(config, request["id"], request["type"])
+        except (ValueError, KeyError, TypeError):
+            return self.send_error(400)
+        except OSError:
+            return self.send_error(503)
+        self.send_response(204)
+        self.end_headers()
 
     def do_GET(self):
         if self.headers.get("Host") != "127.0.0.1:%s" % self.server.server_port:
