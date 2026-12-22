@@ -6,6 +6,7 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ### Added
 
+- Devices running Observatory on macOS or Linux can report their hardware category automatically. Manual choices take priority.
 - The AUR package includes an Observatory launcher. On Omarchy it opens the dashboard in its own web app window and starts the local viewer on demand.
 
 ### Changed

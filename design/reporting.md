@@ -31,3 +31,5 @@ Report folders are excluded from normal folder summaries. Directory scans are av
 ## Device types
 
 The viewer saves each shared choice in `device-types/<full-device-ID>.json` inside the `observatory` share. Each file contains a single choice such as `{"type":"Tablet"}`. Selecting Automatic removes that device’s file. Only Send & Receive viewers write these files. Receive Only viewers can override a shared choice in their browser. The reporter leaves choices alone.
+
+The optional `data.hardwareType` field describes the reporting device only. Accepted values are `Laptop`, `Desktop`, `Server` and `Tablet`. The viewer prefers an explicit choice over hardware detection and uses the name as a last resort.

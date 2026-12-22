@@ -151,9 +151,12 @@ def validate(raw, expected):
                             nested=f.get("nested") is True, issue=text(f["issue"] or ""),
                             label=text(f["label"]), mode=text(f["mode"]),
                             state=text(f["state"] or "unknown"))
+    hardware = data.get("hardwareType")
+    if hardware not in ("Laptop", "Desktop", "Server", "Tablet"):
+        hardware = None
     return dict(label=text(raw["label"] or names.get(identity) or identity[:7]),
                 data=dict(id=identity, names=names, links=links, versions=versions, volumes=volumes,
-                          folders=folders, checked=checked),
+                          folders=folders, checked=checked, hardwareType=hardware),
                 local=False, error=None, updated=checked)
 
 

@@ -140,6 +140,34 @@ def volume(path, volumes):
         return None
 
 
+def hardware_type():
+    """Only return a broad category. Firmware details stay on this device."""
+    try:
+        if sys.platform == "darwin":
+            raw = subprocess.check_output(
+                ["/usr/sbin/system_profiler", "SPHardwareDataType", "-json"],
+                timeout=3, stderr=subprocess.DEVNULL)
+            name = json.loads(raw)["SPHardwareDataType"][0]["machine_name"]
+            if isinstance(name, str) and name.startswith("MacBook"):
+                return "Laptop"
+            if name in ("iMac", "iMac Pro", "Mac mini", "Mac Studio", "Mac Pro"):
+                return "Desktop"
+        elif sys.platform == "linux":
+            # SMBIOS system enclosure types. Leave ambiguous chassis unclassified.
+            chassis = int(Path("/sys/class/dmi/id/chassis_type").read_text())
+            if chassis in (8, 9, 10, 14, 31):
+                return "Laptop"
+            if chassis in (3, 4, 6, 7, 13, 35, 36):
+                return "Desktop"
+            if chassis in (17, 23, 28, 29):
+                return "Server"
+            if chassis == 30:
+                return "Tablet"
+    except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def collect(api, publishing=False, label=None):
     system = api.get("system/status")
     me = system["myID"]
@@ -209,6 +237,9 @@ def collect(api, publishing=False, label=None):
             for other, parent in roots.items() if other != fid)
     data = dict(id=me, names=names, links=connected, versions=versions, volumes=volumes,
                 folders=folders, checked=int(time.time()))
+    detected = hardware_type()
+    if detected:
+        data["hardwareType"] = detected
     if publishing:
         outgoing = [config for config, role, _ in channels if role == "publish" or
                     (role == "shared" and config["type"] == "sendreceive")]

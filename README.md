@@ -96,7 +96,7 @@ Select a device on the map or in the list and choose **Device type**. With the `
 
 On **Receive Only** viewers, your choice applies to this browser. Choose **Automatic** to follow the shared choice again. Without a report share, your browser remembers your choices locally.
 
-When there’s no choice for a device, Observatory guesses from its name. A question mark marks a guess. Ambiguous names show Unknown.
+Automatic uses the device’s own hardware category when available. Observatory checks the Mac model family on macOS and the chassis type on Linux. Only the category goes into the report. If a device has no reporter or its hardware is inconclusive, Observatory guesses from its name. A question mark indicates a guess. Ambiguous names show Unknown.
 
 ## Disk map
 
@@ -127,7 +127,7 @@ For manual setup, share an empty folder with ID `observatory` outside other shar
 
 Each reporter updates its own JSON file about once a minute. It records the time of the check along with these details.
 
-- Device names and IDs, Syncthing versions and connection status
+- Device names and IDs, detected device type when available, Syncthing versions and connection status
 - Folder labels and IDs, which devices share each folder, sync modes, file counts, sizes, progress estimates and error categories
 - Volume names, capacity, used space and free space
 

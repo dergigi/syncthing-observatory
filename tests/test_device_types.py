@@ -2,7 +2,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from syncthing_observatory.reporting import save_type, shared_types
+from unittest.mock import patch
+
+from syncthing_observatory.collector import hardware_type
+from syncthing_observatory.reporting import save_type, shared_types, validate
 
 
 class SharedTypes(unittest.TestCase):
@@ -42,3 +45,28 @@ class SharedTypes(unittest.TestCase):
         with self.assertRaises(ValueError):
             save_type(self.config, self.ids[0], "")
         self.assertEqual(path.read_text(), "unrelated")
+
+
+class Detection(unittest.TestCase):
+    def test_mac(self):
+        with patch("sys.platform", "darwin"), patch("subprocess.check_output") as run:
+            run.return_value = b'{"SPHardwareDataType":[{"machine_name":"MacBook Air"}]}'
+            self.assertEqual(hardware_type(), "Laptop")
+            run.side_effect = OSError()
+            self.assertIsNone(hardware_type())
+
+    def test_chassis(self):
+        with patch("sys.platform", "linux"), patch.object(Path, "read_text") as read:
+            for code, expected in [(10, "Laptop"), (3, "Desktop"), (23, "Server"),
+                                   (30, "Tablet"), (2, None)]:
+                read.return_value = str(code)
+                self.assertEqual(hardware_type(), expected)
+
+    def test_report(self):
+        data = dict(id="-".join(["CCCCCCC"] * 8), checked=1, names={}, links={},
+                    folders={}, volumes={})
+        for category in ("Desktop", "unexpected", None):
+            data["hardwareType"] = category
+            report = validate(dict(version=1, label="Fern", data=data), None)
+            self.assertEqual(report["data"]["hardwareType"],
+                             "Desktop" if category == "Desktop" else None)

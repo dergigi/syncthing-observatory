@@ -586,6 +586,8 @@ function classify(item) {
   if (manual) return {type:manual, origin:"This browser"};
   const shared = reports[0]?.sharedTypes?.[item.id];
   if (types.includes(shared)) return {type:shared, origin:"Shared"};
+  const detected = item.report?.data.hardwareType;
+  if (types.includes(detected)) return {type:detected, origin:"Detected"};
   const patterns = [
     ["Tablet", /\b(tablet|ipad\w*|galaxy tab)\b/],
     ["Phone", /\b(phone|iphone\w*|smartphone|pixel *(?:[0-9]\w*|fold)|galaxy [asz]\d+\w*)\b/],
