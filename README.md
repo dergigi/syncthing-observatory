@@ -20,6 +20,8 @@ brew install dergigi/tap/syncthing-observatory
 yay -S syncthing-observatory
 ```
 
+On **Omarchy**, press **Super + Space** and search for **Observatory**. It opens in its own window and starts the viewer if needed. Closing the window leaves the viewer running. To stop the launcher’s viewer, run `systemctl --user stop syncthing-observatory-viewer`.
+
 ## Run locally
 
 With Syncthing running, start Observatory under the same account.
