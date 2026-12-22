@@ -151,12 +151,16 @@ def validate(raw, expected):
                             nested=f.get("nested") is True, issue=text(f["issue"] or ""),
                             label=text(f["label"]), mode=text(f["mode"]),
                             state=text(f["state"] or "unknown"))
+    version = data.get("observatoryVersion")
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,10}){2}", version):
+        version = None
     hardware = data.get("hardwareType")
     if hardware not in ("Laptop", "Desktop", "Server", "Tablet"):
         hardware = None
     return dict(label=text(raw["label"] or names.get(identity) or identity[:7]),
                 data=dict(id=identity, names=names, links=links, versions=versions, volumes=volumes,
-                          folders=folders, checked=checked, hardwareType=hardware),
+                          folders=folders, checked=checked, hardwareType=hardware,
+                          observatoryVersion=version),
                 local=False, error=None, updated=checked)
 
 

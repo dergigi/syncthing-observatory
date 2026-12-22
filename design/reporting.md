@@ -24,6 +24,8 @@ Each reporter writes a temporary file and publishes the completed JSON under a f
 
 The versioned JSON contains the collection time, device ID, display names, connection state, folder membership, normalized folder status, counts, peer estimates and volume summaries. Credentials, configuration paths, raw errors, directory trees and file lists stay local. The viewer cannot request commands from the reporter.
 
+The optional `data.observatoryVersion` string identifies the Observatory package that collected the report. It uses plain `MAJOR.MINOR.PATCH`. The top-level `version` remains the report format number.
+
 The viewer uses the collection timestamp, never the sync arrival time. A stale report may indicate a suspended machine, a stopped reporter, a sync failure or an unavailable API. It does not establish that the device is offline. If the share itself stops syncing, the latest failure may never arrive. Keep clocks synchronized and verify important events on the source.
 
 Report folders are excluded from normal folder summaries. Directory scans are available only on the viewer’s own device. Local preferences remain separate from shared reports.

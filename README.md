@@ -88,7 +88,7 @@ Red rings flag folder errors. Amber rings flag local changes, unknown folder sta
 
 A solid line means at least one device with a current report saw the connection. Dashed lines show which peers the selected device is configured to connect to. Turn on **Include inactive peers** to see other known devices. If neither end reports to Observatory, the map can’t tell whether they’re connected.
 
-Search by Syncthing version in **Devices**. Your browser remembers the last version seen for each device.
+In **Devices**, search by Syncthing or Observatory version. The device profile shows which Observatory version produced the latest report. Older reports may omit it. Your browser remembers the last Syncthing version seen for each device.
 
 ### Device types
 
@@ -127,7 +127,7 @@ For manual setup, share an empty folder with ID `observatory` outside other shar
 
 Each reporter updates its own JSON file about once a minute. It records the time of the check along with these details.
 
-- Device names and IDs, detected device type when available, Syncthing versions and connection status
+- Device names and IDs, detected device type when available, Syncthing versions, Observatory version and connection status
 - Folder labels and IDs, which devices share each folder, sync modes, file counts, sizes, progress estimates and error categories
 - Volume names, capacity, used space and free space
 

@@ -819,6 +819,13 @@ async function copyDeviceId(id) {
     button.nextElementSibling.textContent = "";
   },1500);
 }
+function observatoryVersion(item) {
+  const report = item.report;
+  if (!report) return "No report";
+  const version = report.data.observatoryVersion;
+  if (!version) return "Version not reported";
+  return (stale(report) ? "Last seen · " : "") + "v" + version;
+}
 function devicePanel(item) {
   const {id,report,folders} = item;
   const direct = !!report;
@@ -828,7 +835,8 @@ function devicePanel(item) {
   const identity = '<div class="identity">' + icon + '<div><h2>' + esc(item.name) + '</h2><p>' +
     item.type + ' · ' + (direct ? (stale(report) ? "Last report " : "Direct report · ") + relativeTime(report.updated) :
     item.links.length ? "Connected peer" : "No connection observed") +
-    '</p><p class="device-version">Syncthing · ' + esc(versionText(item)) + '</p></div></div>';
+    '</p><p class="device-version">Syncthing · ' + esc(versionText(item)) + '</p>' +
+    '<p class="device-version">Observatory · ' + esc(observatoryVersion(item)) + '</p></div></div>';
   const links = direct ? Object.entries(report.data.links).filter(([,on]) => on).map(([peer]) =>
     reports.find(r => r.data?.id === peer)?.label || report.data.names[peer] || peer.slice(0,7)) : item.links;
   const summary = direct ? (stale(report) ? "Last observed connections" : "Connected peers") :
@@ -899,7 +907,7 @@ function devices() {
   for (const item of known.values()) {
     const labels = [...item.folders].map(id => rows.find(row => row.id === id)?.name);
     item.version = versionFor(item.id);
-    if (!matches(...item.names, item.id, item.type, versionText(item), ...labels)) continue;
+    if (!matches(...item.names, item.id, item.type, versionText(item), observatoryVersion(item), ...labels)) continue;
     groups[item.report ? 0 : item.links.length ? 1 : 2].push(item);
   }
   const headings = ["Direct reports", "Connected peers", "Other known peers"];

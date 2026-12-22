@@ -14,9 +14,10 @@ from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 
 if __package__:
-    from . import reporting
+    from . import __version__, reporting
 else:
     import reporting
+    from __init__ import __version__
 
 
 def discover():
@@ -235,7 +236,7 @@ def collect(api, publishing=False, label=None):
             and folders[other]["volume"] == folders[fid]["volume"]
             and folders[other]["localBytes"] is not None
             for other, parent in roots.items() if other != fid)
-    data = dict(id=me, names=names, links=connected, versions=versions, volumes=volumes,
+    data = dict(id=me, observatoryVersion=__version__, names=names, links=connected, versions=versions, volumes=volumes,
                 folders=folders, checked=int(time.time()))
     detected = hardware_type()
     if detected:
