@@ -604,15 +604,13 @@ function classify(item) {
 function typeEditor(item) {
   const mode = typeMode();
   const choice = mode === "local" ? overrides.get(item.id) : reports[0]?.sharedTypes?.[item.id];
-  const scope = mode === "shared" ? "Applies to swarm" : "This browser only";
   const note = mode === "unavailable" ? "Share unavailable" :
-    savingType === item.id ? "Saving…" : typeError?.id === item.id ? typeError.message :
-    (choice ? "" : item.type + " · " + item.origin + " · ") + scope;
+    savingType === item.id ? "Saving…" : typeError?.id === item.id ? typeError.message : "";
   return '<label class="type-picker">Device type<select data-type-id="' + esc(item.id) +
     '" data-mode="' + mode + '"' + (savingType || mode === "unavailable" ? " disabled" : "") + '>' +
     '<option value="">Automatic</option>' + types.map(type => '<option' +
       (choice === type ? " selected" : "") + '>' + type + '</option>').join("") +
-    '</select></label><small>' + note + '</small>';
+    '</select></label>' + (note ? '<small role="status">' + note + '</small>' : '');
 }
 const versionKey = "syncthing-observatory.versions";
 const versionHistory = new Map();
