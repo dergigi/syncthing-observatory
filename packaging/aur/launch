@@ -22,8 +22,10 @@ if command -v omarchy-launch-webapp >/dev/null; then
   window=(omarchy-launch-webapp "$url")
 elif command -v chromium >/dev/null; then
   window=(chromium --app="$url")
+elif command -v xdg-open >/dev/null; then
+  window=(xdg-open "$url")
 else
-  fail "Install Chromium to open the app, or run syncthing-observatory in a terminal."
+  fail "Install Chromium or xdg-utils to open the app, or run syncthing-observatory in a terminal."
 fi
 
 if ! viewer_ready; then

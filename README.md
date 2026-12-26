@@ -20,7 +20,21 @@ brew install dergigi/tap/syncthing-observatory
 yay -S syncthing-observatory
 ```
 
-On **Omarchy**, press **Super + Space** and search for **Observatory**. It opens in its own window and starts the viewer if needed. Closing the window leaves the viewer running. To stop the launcher’s viewer, run `systemctl --user stop syncthing-observatory-viewer`.
+**Debian or Ubuntu** · download the `.deb` from the [latest release](https://github.com/dergigi/syncthing-observatory/releases/latest)
+
+```sh
+sudo apt install ./syncthing-observatory_*_all.deb
+```
+
+**Fedora** · download the `.rpm` from the [latest release](https://github.com/dergigi/syncthing-observatory/releases/latest)
+
+```sh
+sudo dnf install ./syncthing-observatory-*.noarch.rpm
+```
+
+The `.deb` and `.rpm` need Python 3.8+ and don’t update themselves. Install the newer file to upgrade.
+
+The Linux packages add **Observatory** to your app menu. On **Omarchy**, press **Super + Space** and search for it. With Omarchy or Chromium it opens in its own window, otherwise in your default browser. It starts the viewer if needed. Closing the window leaves the viewer running. To stop the launcher’s viewer, run `systemctl --user stop syncthing-observatory-viewer`.
 
 ## Run locally
 
@@ -152,6 +166,8 @@ The local report refreshes about every 25 seconds. If a check fails, Observatory
 The [Homebrew tap](https://github.com/dergigi/homebrew-tap) checks for stable releases hourly. Publishing a stable GitHub release triggers the [AUR workflow](https://github.com/dergigi/syncthing-observatory/actions/workflows/aur.yml). It updates the recipe for that build, checks the installed version on Arch, and publishes the tested package files to the AUR. The publishing job requires the `AUR_SSH_PRIVATE_KEY` repository secret for a registered AUR key.
 
 To retry, run **AUR package** on `master` and select **Publish the latest stable release to the AUR**. Leave it unchecked for a build without publishing.
+
+A stable release also triggers the [Linux packages workflow](https://github.com/dergigi/syncthing-observatory/actions/workflows/packages.yml). It builds the `.deb` and `.rpm`, installs them on Debian, Ubuntu, Fedora and openSUSE, and attaches them to the release. To build both into `dist/` yourself, run `bash packaging/build_packages.sh` with `dpkg-deb` and `rpmbuild` installed.
 
 ## Project notes
 

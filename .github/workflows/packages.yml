@@ -1,0 +1,90 @@
+name: Linux packages
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'packaging/**'
+      - .github/workflows/packages.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Build
+        run: bash packaging/build_packages.sh
+      - name: Check the release version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test -f "dist/syncthing-observatory_${TAG#v}_all.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          if-no-files-found: error
+          path: |
+            dist/*.deb
+            dist/*.rpm
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:stable
+            install: apt-get update && apt-get install -y ./*.deb
+          - image: ubuntu:22.04
+            install: apt-get update && apt-get install -y ./*.deb
+          - image: fedora:latest
+            install: dnf install -y ./*.rpm
+          - image: opensuse/leap:16.0
+            install: zypper --non-interactive install --allow-unsigned-rpm ./*.rpm
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+      - name: Install
+        run: ${{ matrix.install }}
+      - name: Check the installed viewer
+        run: |
+          syncthing-observatory --version
+          syncthing-observatory install --help
+          bash -n /usr/lib/syncthing-observatory/launch
+          syncthing-observatory --no-browser &
+          for path in "" app.js slices.js style.css observatory.svg; do
+            curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null "http://127.0.0.1:8765/$path"
+          done
+
+  publish:
+    needs: test
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+      - name: Attach the tested packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" ./*.deb ./*.rpm
