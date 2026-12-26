@@ -4,8 +4,13 @@ Notable changes are recorded here following [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+### Added
+
+- Stable releases include a `.deb` for Debian and Ubuntu and an `.rpm` for Fedora and openSUSE. Both add Observatory to the app menu.
+
 ### Changed
 
+- The Linux app launcher opens the dashboard in your default browser when Chromium isn’t installed.
 - The device type picker now shows a message only while saving or when there’s a problem.
 - Device profiles show Syncthing and Observatory versions side by side when space allows.
 - Homebrew checks for new stable releases hourly. Stable releases now trigger an Arch build and AUR publication after the package passes installation checks.
