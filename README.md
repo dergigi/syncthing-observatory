@@ -30,7 +30,7 @@ With Syncthing running, start Observatory under the same account.
 syncthing-observatory
 ```
 
-[The dashboard](http://127.0.0.1:8765/) opens in your browser. Press Ctrl-C to stop.
+Observatory opens the dashboard in your browser and prints its address in the terminal. Press Ctrl-C to stop.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/overview-light.png">
