@@ -41,6 +41,7 @@ jobs:
   test:
     needs: build
     strategy:
+      fail-fast: false
       matrix:
         include:
           - image: debian:stable
@@ -49,7 +50,7 @@ jobs:
             install: apt-get update && apt-get install -y ./*.deb
           - image: fedora:latest
             install: dnf install -y ./*.rpm
-          - image: opensuse/tumbleweed
+          - image: opensuse/leap:16.0
             install: zypper --non-interactive install --allow-unsigned-rpm ./*.rpm
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
